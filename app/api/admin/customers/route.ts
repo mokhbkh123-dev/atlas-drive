@@ -10,6 +10,14 @@ function clean(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+/**
+ * Every rejection carries a `code` so the admin renders the message in the
+ * visitor's language instead of this server-side French sentence.
+ */
+function fail(code: string, message: string) {
+  return NextResponse.json({ success: false, code, error: message }, { status: 400 });
+}
+
 /** Staff-facing directory; used by the customer list and the create form. */
 export async function GET(req: NextRequest) {
   const auth = await apiAuth("customers");
@@ -46,39 +54,27 @@ export async function POST(req: NextRequest) {
     const notes = clean(body.notes);
 
     if (!name || !phone) {
-      return NextResponse.json(
-        { success: false, error: "Le nom et le téléphone sont obligatoires" },
-        { status: 400 }
-      );
+      return fail("REQUIRED_FIELDS", "Le nom et le téléphone sont obligatoires");
     }
     if (name.length > 120) {
-      return NextResponse.json(
-        { success: false, error: "Le nom ne peut pas dépasser 120 caractères" },
-        { status: 400 }
-      );
+      return fail("FIELD_TOO_LONG", "Le nom ne peut pas dépasser 120 caractères");
     }
     if (phone.replace(/\D/g, "").length < 6) {
-      return NextResponse.json(
-        { success: false, error: "Numéro de téléphone invalide" },
-        { status: 400 }
-      );
+      return fail("INVALID_PHONE", "Numéro de téléphone invalide");
     }
     if (email && !EMAIL_RE.test(email)) {
-      return NextResponse.json(
-        { success: false, error: "Adresse email invalide" },
-        { status: 400 }
-      );
+      return fail("INVALID_EMAIL", "Adresse email invalide");
     }
     if (licenseNumber.length > 50) {
-      return NextResponse.json(
-        { success: false, error: "Le numéro de permis est trop long" },
-        { status: 400 }
+      return fail(
+        "FIELD_TOO_LONG",
+        "Le numéro de permis est trop long"
       );
     }
     if (notes.length > 2000) {
-      return NextResponse.json(
-        { success: false, error: "Les notes ne peuvent pas dépasser 2000 caractères" },
-        { status: 400 }
+      return fail(
+        "FIELD_TOO_LONG",
+        "Les notes ne peuvent pas dépasser 2000 caractères"
       );
     }
 
@@ -93,6 +89,7 @@ export async function POST(req: NextRequest) {
           success: false,
           code: "CUSTOMER_EXISTS",
           error: `Un client avec ce téléphone existe déjà : ${existing.name}`,
+          existingName: existing.name,
           customerId: existing.id,
         },
         { status: 409 }
@@ -126,7 +123,11 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("Create customer error:", error);
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Erreur serveur" },
+      {
+        success: false,
+        code: "SERVER_ERROR",
+        error: error instanceof Error ? error.message : "Erreur serveur",
+      },
       { status: 500 }
     );
   }

@@ -2,8 +2,7 @@ import { prisma } from "@/lib/prisma";
 import BookingForm from "./BookingForm";
 import { notFound } from "next/navigation";
 import { cityParam, cityName, getDict, resolveLocale } from "@/i18n";
-import { getOwnerWhatsAppNumber } from "@/lib/whatsapp";
-import { dateParam } from "@/lib/utils";
+import { dateParam, placeParam, timeParam } from "@/lib/utils";
 
 export default async function BookingPage({
   params,
@@ -13,15 +12,31 @@ export default async function BookingPage({
   searchParams: Promise<{
     carId?: string;
     pickupDate?: string;
+    pickupTime?: string;
     returnDate?: string;
+    returnTime?: string;
     city?: string;
+    returnCity?: string;
+    pickupLocation?: string;
+    returnLocation?: string;
   }>;
 }) {
   const lang = await resolveLocale(params);
   const dict = getDict(lang);
 
-  const { carId, pickupDate, returnDate, city: rawCity } = await searchParams;
+  const {
+    carId,
+    pickupDate,
+    pickupTime,
+    returnDate,
+    returnTime,
+    city: rawCity,
+    returnCity: rawReturnCity,
+    pickupLocation,
+    returnLocation,
+  } = await searchParams;
   const city = cityParam(rawCity);
+  const returnCity = cityParam(rawReturnCity);
 
   let car = null;
   if (carId) {
@@ -59,8 +74,6 @@ export default async function BookingPage({
     })),
   }));
 
-  const whatsappNumber = await getOwnerWhatsAppNumber();
-
   return (
     <div className="bg-cream">
       <section className="relative overflow-hidden border-b border-line bg-cream-2 py-12 sm:py-16">
@@ -81,10 +94,16 @@ export default async function BookingPage({
           cars={serializedCars}
           selectedCarId={car?.id ?? carId}
           lang={lang}
-          whatsappNumber={whatsappNumber}
-          initialPickupAt={dateParam(pickupDate)}
-          initialReturnAt={dateParam(returnDate)}
-          initialPickupLocation={city ? cityName(dict, city) : undefined}
+          initialPickupDate={dateParam(pickupDate)}
+          initialPickupTime={timeParam(pickupTime)}
+          initialReturnDate={dateParam(returnDate)}
+          initialReturnTime={timeParam(returnTime)}
+          initialPickupLocation={
+            placeParam(pickupLocation) ?? (city ? cityName(dict, city) : undefined)
+          }
+          initialReturnLocation={
+            placeParam(returnLocation) ?? (returnCity ? cityName(dict, returnCity) : undefined)
+          }
         />
       </section>
     </div>

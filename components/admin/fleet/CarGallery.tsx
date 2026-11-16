@@ -3,14 +3,21 @@
 import { useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/admin/ui";
 import type { CarFormImage } from "./types";
-import Image from "next/image";
 
 export function CarGallery({
   images,
+  title,
+  coverLabel,
 }: {
   images: CarFormImage[];
+  title: string;
+  coverLabel: string;
 }) {
-  const [active, setActive] = useState(0);
+  // Open on the cover, not on whichever row happens to be first.
+  const [active, setActive] = useState(() => {
+    const cover = images.findIndex((image) => image.isCover);
+    return cover >= 0 ? cover : 0;
+  });
 
   if (images.length === 0) {
     return null;
@@ -21,7 +28,7 @@ export function CarGallery({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Gallery</CardTitle>
+        <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-gray-100">
@@ -29,7 +36,7 @@ export function CarGallery({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={current.url}
-              alt={current.alt || "Vehicle image"}
+              alt={current.alt || title}
               className="h-full w-full object-cover"
             />
           ) : null}
@@ -41,6 +48,7 @@ export function CarGallery({
                 key={idx}
                 type="button"
                 onClick={() => setActive(idx)}
+                aria-label={img.isCover ? `${coverLabel} — ${img.alt}` : img.alt}
                 className={`relative h-16 w-24 overflow-hidden rounded-md border ${
                   idx === active ? "border-admin-navy ring-2 ring-admin-navy/20" : "border-admin-line"
                 }`}
@@ -49,9 +57,14 @@ export function CarGallery({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={img.url}
-                    alt={img.alt || "Thumbnail"}
+                    alt={img.alt || title}
                     className="h-full w-full object-cover"
                   />
+                ) : null}
+                {img.isCover ? (
+                  <span className="absolute bottom-0 end-0 rounded-s bg-admin-navy px-1.5 py-0.5 text-[10px] font-medium text-white">
+                    {coverLabel}
+                  </span>
                 ) : null}
               </button>
             ))}

@@ -4,6 +4,7 @@ import { UserCog, UserPlus, ShieldCheck } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireModule } from "@/lib/rbac";
 import { getDict, resolveLocale } from "@/i18n";
+import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -27,8 +28,7 @@ export default async function AdminStaffPage({
     console.error("Load users error:", error);
   }
 
-  const formatDate = (d: Date | null) =>
-    d ? d.toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "en" ? "en-GB" : "fr-FR") : "—";
+  const formatDay = (d: Date | null) => (d ? formatDate(d, lang) : "—");
 
   return (
     <div className="space-y-5">
@@ -48,12 +48,12 @@ export default async function AdminStaffPage({
           <table className="w-full text-sm">
             <thead className="bg-[#111b27]">
               <tr>
-                <th className="px-4 py-3 text-left font-medium text-[#b5c0cd]">{t.columns.name}</th>
-                <th className="px-4 py-3 text-left font-medium text-[#b5c0cd]">{t.columns.email}</th>
-                <th className="px-4 py-3 text-left font-medium text-[#b5c0cd]">{t.columns.role}</th>
-                <th className="px-4 py-3 text-left font-medium text-[#b5c0cd]">{t.columns.status}</th>
-                <th className="px-4 py-3 text-left font-medium text-[#b5c0cd]">{t.columns.createdAt}</th>
-                <th className="px-4 py-3 text-left font-medium text-[#b5c0cd]">{t.columns.lastLogin}</th>
+                <th className="px-4 py-3 text-start font-medium text-[#b5c0cd]">{t.columns.name}</th>
+                <th className="px-4 py-3 text-start font-medium text-[#b5c0cd]">{t.columns.email}</th>
+                <th className="px-4 py-3 text-start font-medium text-[#b5c0cd]">{t.columns.role}</th>
+                <th className="px-4 py-3 text-start font-medium text-[#b5c0cd]">{t.columns.status}</th>
+                <th className="px-4 py-3 text-start font-medium text-[#b5c0cd]">{t.columns.createdAt}</th>
+                <th className="px-4 py-3 text-start font-medium text-[#b5c0cd]">{t.columns.lastLogin}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#202c3a]">
@@ -80,8 +80,8 @@ export default async function AdminStaffPage({
                         {u.isActive ? t.status.active : t.status.inactive}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-[#b5c0cd]">{formatDate(u.createdAt)}</td>
-                    <td className="px-4 py-3 text-[#b5c0cd]">{formatDate(u.lastLoginAt)}</td>
+                    <td className="px-4 py-3 text-[#b5c0cd]">{formatDay(u.createdAt)}</td>
+                    <td className="px-4 py-3 text-[#b5c0cd]">{formatDay(u.lastLoginAt)}</td>
                   </tr>
                 ))
               )}

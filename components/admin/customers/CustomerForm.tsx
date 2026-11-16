@@ -15,7 +15,7 @@ import {
   Textarea,
   useToast,
 } from "@/components/admin/ui";
-import { getDict, type Locale } from "@/i18n";
+import { getDict, tApiError, type Locale } from "@/i18n";
 
 type FormState = {
   name: string;
@@ -37,9 +37,7 @@ export default function CustomerForm({ lang }: { lang: Locale }) {
   const router = useRouter();
   const { toast } = useToast();
   const dict = getDict(lang);
-  const t = dict.customers as Record<string, unknown>;
-  const label = (key: string, fallback: string) =>
-    typeof t[key] === "string" ? (t[key] as string) : fallback;
+  const t = dict.customers.form;
 
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY);
@@ -52,11 +50,11 @@ export default function CustomerForm({ lang }: { lang: Locale }) {
 
   function validate(): boolean {
     const next: Partial<Record<keyof FormState, string>> = {};
-    if (!form.name.trim()) next.name = "Le nom est obligatoire";
-    if (!form.phone.trim()) next.phone = "Le téléphone est obligatoire";
-    else if (form.phone.replace(/\D/g, "").length < 6) next.phone = "Numéro invalide";
+    if (!form.name.trim()) next.name = t.requiredName;
+    if (!form.phone.trim()) next.phone = t.requiredPhone;
+    else if (form.phone.replace(/\D/g, "").length < 6) next.phone = t.invalidPhone;
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      next.email = "Adresse email invalide";
+      next.email = t.invalidEmail;
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -72,15 +70,15 @@ export default function CustomerForm({ lang }: { lang: Locale }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Erreur");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        throw new Error(tApiError(dict, data?.code, data));
       }
-      toast("Client enregistré avec succès");
+      toast(t.saved);
       router.push(`/${lang}/admin/customers`);
       router.refresh();
     } catch (err) {
-      toast(err instanceof Error ? err.message : "Erreur lors de l'enregistrement");
+      toast(err instanceof Error && err.message ? err.message : t.saveError);
     } finally {
       setLoading(false);
     }
@@ -90,15 +88,15 @@ export default function CustomerForm({ lang }: { lang: Locale }) {
     <form onSubmit={onSubmit} noValidate>
       <Card>
         <CardHeader>
-          <CardTitle>Informations du client</CardTitle>
+          <CardTitle>{t.cardTitle}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
-          <Field htmlFor="customer-name" label={label("name", "Nom complet")} error={errors.name}>
+          <Field htmlFor="customer-name" label={t.name} error={errors.name}>
             <Input
               id="customer-name"
               value={form.name}
               onChange={(e) => update("name", e.target.value)}
-              placeholder="Ex. Youssef Bennani"
+              placeholder={t.namePlaceholder}
               autoComplete="name"
               required
             />
@@ -106,9 +104,9 @@ export default function CustomerForm({ lang }: { lang: Locale }) {
 
           <Field
             htmlFor="customer-phone"
-            label={label("phone", "Téléphone")}
+            label={t.phone}
             error={errors.phone}
-            hint="Numéro utilisé pour identifier le client"
+            hint={t.phoneHint}
           >
             <Input
               id="customer-phone"
@@ -122,7 +120,7 @@ export default function CustomerForm({ lang }: { lang: Locale }) {
             />
           </Field>
 
-          <Field htmlFor="customer-email" label={label("email", "Adresse email")} error={errors.email}>
+          <Field htmlFor="customer-email" label={t.email} error={errors.email}>
             <Input
               id="customer-email"
               type="email"
@@ -135,28 +133,28 @@ export default function CustomerForm({ lang }: { lang: Locale }) {
 
           <Field
             htmlFor="customer-license"
-            label={label("licenseNumber", "Numéro de permis")}
-            hint="Facultatif"
+            label={t.licenseNumber}
+            hint={t.licenseHint}
           >
             <Input
               id="customer-license"
               value={form.licenseNumber}
               onChange={(e) => update("licenseNumber", e.target.value)}
-              placeholder="Permis de conduire"
+              placeholder={t.licensePlaceholder}
             />
           </Field>
 
           <Field
             htmlFor="customer-notes"
-            label={label("notes", "Notes")}
+            label={t.notes}
             className="md:col-span-2"
-            hint="Informations internes (facultatif)"
+            hint={t.notesHint}
           >
             <Textarea
               id="customer-notes"
               value={form.notes}
               onChange={(e) => update("notes", e.target.value)}
-              placeholder="Préférences, remarques, historique…"
+              placeholder={t.notesPlaceholder}
             />
           </Field>
 
@@ -167,11 +165,11 @@ export default function CustomerForm({ lang }: { lang: Locale }) {
               onClick={() => router.back()}
               disabled={loading}
             >
-              Annuler
+              {t.cancel}
             </Button>
             <Button type="submit" disabled={loading || !form.name.trim() || !form.phone.trim()}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Enregistrer
+              {t.save}
             </Button>
           </div>
         </CardContent>

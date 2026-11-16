@@ -1,10 +1,17 @@
 import Link from "next/link";
-import { ArrowUpRight, CarFront } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
 import { getDict, canonicalEnum, type Locale } from "@/i18n";
 
-type CategoryKey = "sport" | "sedan" | "suv" | "supercar" | "automatic" | "budget";
+type CategoryKey =
+  | "sport"
+  | "sedan"
+  | "suv"
+  | "supercar"
+  | "automatic"
+  | "utility"
+  | "budget";
 
 type CarRow = Awaited<ReturnType<typeof loadCars>>[number];
 
@@ -40,7 +47,8 @@ export default async function CarCategories({ lang }: { lang: Locale }) {
   const sortedPrices = cars
     .map((car) => Number(car.dailyPrice))
     .sort((a, b) => a - b);
-  const budgetCeiling = sortedPrices[Math.floor((sortedPrices.length - 1) / 2)] ?? 0;
+  const budgetCeiling =
+    sortedPrices[Math.max(0, Math.floor(sortedPrices.length / 2) - 1)] ?? 0;
 
   const definitions: {
     key: CategoryKey;
@@ -68,6 +76,11 @@ export default async function CarCategories({ lang }: { lang: Locale }) {
       match: (car) => canonicalEnum("category", car.category) === "Supercar",
     },
     {
+      key: "utility",
+      href: `/${lang}/cars?category=Utility`,
+      match: (car) => canonicalEnum("category", car.category) === "Utility",
+    },
+    {
       key: "automatic",
       href: `/${lang}/cars?transmission=Automatique`,
       match: (car) => canonicalEnum("transmission", car.transmission) === "Automatique",
@@ -85,7 +98,6 @@ export default async function CarCategories({ lang }: { lang: Locale }) {
     key: CategoryKey;
     href: string;
     image: string | null;
-    count: number;
     name: string;
     description: string;
   }[] = [];
@@ -109,7 +121,6 @@ export default async function CarCategories({ lang }: { lang: Locale }) {
       key: definition.key,
       href: definition.href,
       image,
-      count: matching.length,
       name: t.categories[definition.key].name,
       description: t.categories[definition.key].desc,
     });
@@ -119,75 +130,70 @@ export default async function CarCategories({ lang }: { lang: Locale }) {
 
   return (
     <div className="container-site" aria-labelledby="categories-title">
-      <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
-          <p className="eyebrow">{t.categoriesEyebrow}</p>
-          <h2 id="categories-title" className="heading-display mt-3 text-3xl sm:text-4xl">
+          <p className="eyebrow eyebrow-light">{t.categoriesEyebrow}</p>
+          <h2
+            id="categories-title"
+            className="heading-display mt-2 text-[26px] text-white sm:text-[30px] lg:text-[32px]"
+          >
             {t.categoriesTitle}
           </h2>
-          <p className="mt-3 text-sm leading-7 text-muted">{t.categoriesSubtitle}</p>
+          <p className="mt-2 text-[13px] leading-6 text-white/65">{t.categoriesSubtitle}</p>
         </div>
 
         <Link
           href={`/${lang}/cars`}
-          className="inline-flex min-h-10 items-center gap-2 self-start text-xs font-semibold text-forest-ink transition-colors hover:text-bronze-dark md:self-auto"
+          className="inline-flex min-h-8 shrink-0 items-center gap-1.5 self-start whitespace-nowrap text-[11.5px] font-semibold text-bronze-light transition-colors hover:text-white md:self-auto"
         >
           {t.fleetSeeAll}
           <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((card) => {
-          const countLabel =
-            card.count === 1
-              ? t.categoriesCountOne
-              : t.categoriesCountMany.replace("{count}", String(card.count));
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-3.5">
+        {cards.map((card, index) => (
+          <Link
+            key={card.key}
+            href={card.href}
+            className="group relative isolate flex h-[150px] flex-col justify-end overflow-hidden rounded-xl border border-forest-deep/40 bg-forest-deep p-3 shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] sm:h-[180px] sm:p-4"
+          >
+            {card.image ? (
+              <img
+                src={card.image}
+                alt=""
+                loading={index < 2 ? "eager" : "lazy"}
+                decoding="async"
+                className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+              />
+            ) : (
+              <span
+                aria-hidden
+                className="zellige absolute inset-0 -z-10 bg-gradient-to-br from-forest-soft via-forest to-forest-deep"
+              />
+            )}
+            <span
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-deep via-forest-deep/55 to-transparent"
+            />
 
-          return (
-            <Link
-              key={card.key}
-              href={card.href}
-              className="card-site card-hover group flex flex-col overflow-hidden"
-            >
-              <div className="relative aspect-[16/10] overflow-hidden bg-cream-2">
-                {card.image ? (
-                  <img
-                    src={card.image}
-                    alt={card.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center">
-                    <CarFront className="h-12 w-12 text-line-strong" aria-hidden />
-                  </div>
-                )}
-                <span className="chip absolute start-3 top-3 !border-transparent !bg-paper/90 !text-ink">
-                  <span className="h-1.5 w-1.5 rounded-full bg-bronze" aria-hidden />
-                  {countLabel}
-                </span>
-              </div>
-
-              <div className="flex flex-1 flex-col p-5">
-                <h3 className="text-lg font-semibold tracking-tight text-ink">{card.name}</h3>
-                <p className="mt-2 flex-1 text-sm leading-6 text-muted">{card.description}</p>
-
-                <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
-                  <span className="btn-dark !min-h-9 !px-3.5 !text-[11px]">
-                    {t.categoriesCta}
-                    <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
+            <span className="flex items-end justify-between gap-3">
+              <span className="min-w-0">
+                <h3 className="line-clamp-2 font-display text-[16px] font-bold leading-tight text-white sm:line-clamp-1 sm:text-[17px]">
+                  {card.name}
+                </h3>
+                <span className="mt-1 hidden sm:block">
+                  <span className="line-clamp-2 text-[12px] leading-5 text-white/70">
+                    {card.description}
                   </span>
-                  <span
-                    aria-hidden
-                    className="h-0.5 w-8 rounded-full bg-bronze/50 transition-all duration-300 group-hover:w-12"
-                  />
-                </div>
-              </div>
-            </Link>
-          );
-        })}
+                </span>
+              </span>
+              <span className="absolute end-3 top-3 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-bronze/60 bg-forest-deep/35 text-bronze-light transition-colors duration-200 group-hover:border-bronze group-hover:bg-bronze group-hover:text-bronze-foreground sm:static sm:h-8 sm:w-8 sm:bg-transparent">
+                <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100 sm:h-4 sm:w-4" aria-hidden />
+              </span>
+            </span>
+          </Link>
+        ))}
       </div>
     </div>
   );

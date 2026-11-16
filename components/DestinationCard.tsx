@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
@@ -32,17 +33,17 @@ export default function DestinationCard({
   return (
     <Link
       href={`/${lang}/destinations#${item.slug}`}
-      className={`card-site card-hover group relative block overflow-hidden ${
-        variant === "compact" ? "aspect-[4/3]" : "aspect-[16/11]"
+      className={`group relative isolate block overflow-hidden rounded-xl border border-black/10 bg-forest-deep shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] ${
+        variant === "compact" ? "h-[150px] sm:h-[170px]" : "aspect-[4/3] lg:aspect-[3/4]"
       }`}
     >
       {image ? (
-        <img
+        <Image
           src={image}
           alt={item.name}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+          fill
+          sizes="(min-width: 1024px) 25vw, 50vw"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
         />
       ) : (
         <span
@@ -53,19 +54,43 @@ export default function DestinationCard({
 
       <span
         aria-hidden
-        className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
+        className="absolute inset-0 bg-gradient-to-t from-forest-deep via-forest-deep/45 to-forest-deep/5"
+      />
+      <span
+        aria-hidden
+        className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-gradient-to-t from-forest-deep/70 via-transparent to-transparent"
       />
 
-      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 sm:p-5">
-        <span>
-          <span className="block font-display text-lg font-bold text-white sm:text-xl">
+      <span
+        className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 ${
+          variant === "compact" ? "p-4" : "p-5"
+        }`}
+      >
+        <span className="min-w-0">
+          {variant === "compact" ? null : (
+            <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-bronze-light">
+              {item.tagline}
+            </span>
+          )}
+          <span
+            className={`block font-display font-bold leading-tight text-white ${
+              variant === "compact" ? "text-[18px]" : "mt-1.5 text-[22px]"
+            }`}
+          >
             {item.name}
           </span>
-          <span className="mt-1 block text-xs font-medium text-bronze-light">
-            {item.tagline}
-          </span>
+          {variant === "compact" ? null : (
+            <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/70 transition-colors group-hover:text-bronze-light">
+              {ctaLabel}
+              <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
+            </span>
+          )}
         </span>
-        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/35 text-white transition-colors group-hover:border-bronze-light group-hover:bg-bronze group-hover:text-bronze-foreground">
+        <span
+          className={`inline-flex shrink-0 items-center justify-center rounded-full border border-white/35 text-white transition-colors duration-200 group-hover:border-bronze group-hover:bg-bronze group-hover:text-bronze-foreground ${
+            variant === "compact" ? "h-8 w-8" : "h-9 w-9"
+          }`}
+        >
           <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
         </span>
       </span>

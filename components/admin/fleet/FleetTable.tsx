@@ -2,13 +2,18 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
+  Archive,
+  ArchiveRestore,
   Car,
   ChevronDown,
+  Copy,
   Download,
   Eye,
   Pencil,
   Search,
+  Send,
   Users,
   X,
 } from "lucide-react";
@@ -21,6 +26,7 @@ import {
   buttonClass,
   type Column,
 } from "@/components/admin/ui";
+import { useToast } from "@/components/admin/ui/toast";
 import { getDict, canonicalEnum, tEnum, type Locale } from "@/i18n";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
@@ -29,6 +35,7 @@ import {
   availabilityLabel,
   availabilityTone,
   carStatusTone,
+  fleetError,
 } from "./helpers";
 import type { FleetLocationOption, FleetRow } from "./types";
 
@@ -83,6 +90,8 @@ export default function FleetTable({
 }) {
   const dict = getDict(lang);
   const t = dict.fleet.list;
+  const router = useRouter();
+  const { toast } = useToast();
 
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -90,6 +99,7 @@ export default function FleetTable({
   const [transmission, setTransmission] = useState("");
   const [fuel, setFuel] = useState("");
   const [location, setLocation] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const hasFilters =
     query.trim() !== "" ||
@@ -156,6 +166,52 @@ export default function FleetTable({
       headers,
       data
     );
+  }
+
+  /** One-click lifecycle change: the API only needs the new status. */
+  async function changeStatus(row: FleetRow, next: string, message: string) {
+    setBusyId(row.id);
+    try {
+      const res = await fetch(`/api/admin/cars/${row.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: next }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast(fleetError(dict, data.code, data.error), "error");
+        return;
+      }
+      toast(message, "success");
+      router.refresh();
+    } catch {
+      toast(dict.fleet.errors.GENERIC, "error");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function duplicateRow(row: FleetRow) {
+    setBusyId(row.id);
+    try {
+      const res = await fetch(`/api/admin/cars/${row.id}/duplicate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nameSuffix: t.duplicateSuffix }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast(fleetError(dict, data.code, data.error), "error");
+        return;
+      }
+      toast(t.duplicated, "success");
+      router.push(`/${lang}/admin/cars/${data.car.id}#edit`);
+      router.refresh();
+    } catch {
+      toast(dict.fleet.errors.GENERIC, "error");
+    } finally {
+      setBusyId(null);
+    }
   }
 
   const columns: Column<FleetRow>[] = [
@@ -291,26 +347,76 @@ export default function FleetTable({
     {
       key: "actions",
       header: t.columns.actions,
-      cell: (row) => (
-        <div className="flex items-center gap-1">
-          <Link
-            href={`/${lang}/admin/cars/${row.id}`}
-            aria-label={`${t.view} — ${row.name}`}
-            title={t.view}
-            className={buttonClass("ghost", "sm")}
-          >
-            <Eye className="h-4 w-4" aria-hidden />
-          </Link>
-          <Link
-            href={`/${lang}/admin/cars/${row.id}#edit`}
-            aria-label={`${t.edit} — ${row.name}`}
-            title={t.edit}
-            className={buttonClass("ghost", "sm")}
-          >
-            <Pencil className="h-4 w-4" aria-hidden />
-          </Link>
-        </div>
-      ),
+      cell: (row) => {
+        const busy = busyId === row.id;
+        const action = (label: string) => `${label} — ${row.name}`;
+        return (
+          <div className="flex items-center gap-1">
+            <Link
+              href={`/${lang}/admin/cars/${row.id}`}
+              aria-label={action(t.view)}
+              title={t.view}
+              className={buttonClass("ghost", "sm")}
+            >
+              <Eye className="h-4 w-4" aria-hidden />
+            </Link>
+            <Link
+              href={`/${lang}/admin/cars/${row.id}#edit`}
+              aria-label={action(t.edit)}
+              title={t.edit}
+              className={buttonClass("ghost", "sm")}
+            >
+              <Pencil className="h-4 w-4" aria-hidden />
+            </Link>
+            <button
+              type="button"
+              onClick={() => duplicateRow(row)}
+              disabled={busy}
+              aria-label={action(t.duplicate)}
+              title={t.duplicate}
+              className={buttonClass("ghost", "sm")}
+            >
+              <Copy className="h-4 w-4" aria-hidden />
+            </button>
+            {row.status === "ARCHIVED" ? (
+              <button
+                type="button"
+                onClick={() => changeStatus(row, "DRAFT", dict.fleet.toasts.unarchived)}
+                disabled={busy}
+                aria-label={action(t.unarchive)}
+                title={t.unarchive}
+                className={buttonClass("ghost", "sm")}
+              >
+                <ArchiveRestore className="h-4 w-4" aria-hidden />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => changeStatus(row, "ARCHIVED", dict.fleet.toasts.archived)}
+                disabled={busy}
+                aria-label={action(t.archive)}
+                title={t.archive}
+                className={buttonClass("ghost", "sm")}
+              >
+                <Archive className="h-4 w-4" aria-hidden />
+              </button>
+            )}
+            {row.status !== "PUBLISHED" ? (
+              <button
+                type="button"
+                onClick={() => changeStatus(row, "PUBLISHED", dict.fleet.toasts.published)}
+                disabled={busy}
+                aria-label={action(t.publish)}
+                title={t.publish}
+                className={buttonClass("ghost", "sm")}
+              >
+                <Send className="h-4 w-4" aria-hidden />
+              </button>
+            ) : null}
+          </div>
+        );
+      },
+      className: "w-44 whitespace-nowrap",
     },
   ];
 

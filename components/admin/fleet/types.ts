@@ -35,6 +35,7 @@ export type FleetLocationOption = {
 export type CarFormImage = {
   url: string;
   alt: string;
+  isCover: boolean;
 };
 
 export type CarFormCar = {
@@ -55,6 +56,12 @@ export type CarFormCar = {
   description: string | null;
   plateNumber: string | null;
   vin: string | null;
+  internalCode: string | null;
+  internalNotes: string | null;
+  operationalStatus: string;
+  registrationDate: string | null;
+  insuranceExpiryAt: string | null;
+  technicalInspectionAt: string | null;
   airConditioning: boolean;
   mileage: number | null;
   features: string[];

@@ -81,6 +81,43 @@ export function citySelectOptions(
   return destinations.map((item) => ({ value: item.slug, label: item.name }));
 }
 
+/**
+ * Airports served for rental pickup, keyed by the city they belong to. Adding
+ * one only needs a line here plus its title in `i18n/sections/search.ts`; the
+ * option keeps the city's own value, so the fleet filter and the booking
+ * request still receive a place the rest of the app understands.
+ */
+export const CITY_AIRPORTS = [
+  { key: "agadir", city: "agadir" },
+  { key: "marrakech", city: "marrakech" },
+] as const;
+
+export type AirportKey = (typeof CITY_AIRPORTS)[number]["key"];
+
+/**
+ * Split the city options into "airports" and "cities" for the grouped select.
+ * A city that owns an airport is offered once, as the airport.
+ */
+export function groupLocationOptions(
+  cities: { value: string; label: string }[],
+  airportLabels: Record<AirportKey, string>
+): { airports: { value: string; label: string }[]; cities: { value: string; label: string }[] } {
+  const airports: { value: string; label: string }[] = [];
+  const claimed = new Set<string>();
+
+  for (const airport of CITY_AIRPORTS) {
+    const match = cities.find(
+      (option) =>
+        cityKey(option.value) === airport.city || cityKey(option.label) === airport.city
+    );
+    if (!match || claimed.has(match.value)) continue;
+    airports.push({ value: match.value, label: airportLabels[airport.key] });
+    claimed.add(match.value);
+  }
+
+  return { airports, cities: cities.filter((option) => !claimed.has(option.value)) };
+}
+
 function readField(body: Record<string, unknown>, key: string, partial: boolean) {
   if (partial && !(key in body)) return undefined;
   return cleanText(body[key]);

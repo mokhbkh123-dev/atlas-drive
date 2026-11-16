@@ -12,51 +12,39 @@ export async function PATCH(
   if (!auth.ok) return auth.response;
   try {
     const { id } = await params;
-    const { status, cancellationReason } = await req.json();
+    const body = await req.json().catch(() => null);
+    const status = body?.status;
+    const cancellationReason = body?.cancellationReason;
 
     const validStatuses = ["PENDING", "CONFIRMED", "READY_FOR_PICKUP", "REJECTED", "CANCELLED", "IN_PROGRESS", "COMPLETED"];
-    if (!validStatuses.includes(status)) {
+    if (!validStatuses.includes(status) || (cancellationReason != null && typeof cancellationReason !== "string")) {
       return NextResponse.json(
         { error: "Statut invalide", code: "INVALID_STATUS" },
         { status: 400 }
       );
     }
 
-    const booking = await prisma.booking.findUnique({
-      where: { id },
-      include: { car: true },
-    });
-
-    if (!booking) {
-      return NextResponse.json(
-        { error: "Réservation introuvable", code: "BOOKING_NOT_FOUND" },
-        { status: 404 }
-      );
-    }
-
-    // Confirming hands the vehicle to a customer, so the period must be free of
-    // both other bookings and maintenance work.
-    const confirming = status === "CONFIRMED" && booking.status !== "CONFIRMED";
-
-    const updateData: Prisma.BookingUncheckedUpdateInput = { status: status as BookingStatus };
-    if (confirming && !booking.confirmedById) {
-      updateData.confirmedById = auth.user.id;
-    }
-    if (status === "IN_PROGRESS" && !booking.pickedUpAt) {
-      updateData.pickedUpAt = new Date();
-    }
-    if (status === "COMPLETED" && !booking.returnedAt) {
-      updateData.returnedAt = new Date();
-    }
-    if (status === "CANCELLED") {
-      updateData.cancelledAt = new Date();
-      if (cancellationReason) {
-        updateData.cancellationReason = cancellationReason;
-      }
-    }
-
     const updated = await prisma.$transaction(async (tx) => {
-      if (confirming) {
+      const booking = await tx.booking.findUnique({ where: { id } });
+      if (!booking) return null;
+
+      const reservesVehicle = RESERVED_BOOKING_STATUSES.includes(status as BookingStatus);
+      const updateData: Prisma.BookingUncheckedUpdateInput = { status: status as BookingStatus };
+      if (reservesVehicle && !booking.confirmedById) {
+        updateData.confirmedById = auth.user.id;
+      }
+      if (status === "IN_PROGRESS" && !booking.pickedUpAt) {
+        updateData.pickedUpAt = new Date();
+      }
+      if (status === "COMPLETED" && !booking.returnedAt) {
+        updateData.returnedAt = new Date();
+      }
+      if (status === "CANCELLED") {
+        updateData.cancelledAt = new Date();
+        if (cancellationReason) updateData.cancellationReason = cancellationReason.trim();
+      }
+
+      if (reservesVehicle) {
         const conflict = await findPeriodConflict(tx, {
           carId: booking.carId,
           pickupAt: booking.pickupAt,
@@ -70,6 +58,13 @@ export async function PATCH(
 
       return tx.booking.update({ where: { id }, data: updateData });
     });
+
+    if (!updated) {
+      return NextResponse.json(
+        { error: "Réservation introuvable", code: "BOOKING_NOT_FOUND" },
+        { status: 404 }
+      );
+    }
 
     return NextResponse.json({ success: true, booking: updated });
   } catch (error) {

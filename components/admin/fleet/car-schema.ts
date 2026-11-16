@@ -7,15 +7,23 @@ export const CAR_CATEGORIES = ["Sport", "SUV", "Berline", "Supercar"] as const;
 export const CAR_TRANSMISSIONS = ["Automatique", "Manuelle"] as const;
 export const CAR_FUELS = ["Essence", "Diesel", "Hybride", "Électrique"] as const;
 export const CAR_STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
+/**
+ * Manual fleet availability. `RENTED` is deliberately absent: it is derived
+ * from live bookings, so letting an agent set it by hand would create a
+ * second, contradictory source of truth.
+ */
+export const CAR_OPERATIONAL_STATUSES = ["AVAILABLE", "MAINTENANCE", "UNAVAILABLE"] as const;
 
 export type CarCategory = (typeof CAR_CATEGORIES)[number];
 export type CarTransmission = (typeof CAR_TRANSMISSIONS)[number];
 export type CarFuel = (typeof CAR_FUELS)[number];
 export type CarStatusValue = (typeof CAR_STATUSES)[number];
+export type CarOperationalStatus = (typeof CAR_OPERATIONAL_STATUSES)[number];
 
 export type CarImagePayload = {
   url: string;
   alt: string | null;
+  isCover: boolean;
 };
 
 export type CarPayload = {
@@ -35,11 +43,17 @@ export type CarPayload = {
   description: string | null;
   plateNumber: string | null;
   vin: string | null;
+  internalCode: string | null;
+  internalNotes: string | null;
+  registrationDate: Date | null;
+  insuranceExpiryAt: Date | null;
+  technicalInspectionAt: Date | null;
   airConditioning: boolean;
   mileage: number | null;
   features: string[];
   locationId: string | null;
   status: CarStatusValue;
+  operationalStatus: CarOperationalStatus;
   images: CarImagePayload[];
 };
 
@@ -224,7 +238,7 @@ export function parseCarPayload(input: unknown): CarParseResult {
       if (alt && alt.length > 250) {
         return fail("Le texte alternatif est trop long");
       }
-      images.push({ url, alt });
+      images.push({ url, alt, isCover: raw.isCover === true });
     }
     if (images.length > 20) {
       return fail("Trop d'images (20 maximum)");
@@ -244,6 +258,63 @@ export function parseCarPayload(input: unknown): CarParseResult {
   const vin = text("vin");
   if (vin.length > 64) {
     return fail("Le numéro VIN est trop long");
+  }
+
+  const internalCode = text("internalCode");
+  if (internalCode.length > 32) {
+    return fail("Le code interne est trop long");
+  }
+
+  const internalNotes = text("internalNotes");
+  if (internalNotes.length > 2000) {
+    return fail("Les notes internes sont trop longues");
+  }
+
+  // Date-only strings are pinned to UTC midnight so the stored value never
+  // shifts with the server timezone.
+  const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+  const dateErrors: string[] = [];
+  const parseDateField = (key: string, label: string): Date | null => {
+    const raw = input[key];
+    if (raw === undefined || raw === null || raw === "") return null;
+    if (typeof raw !== "string" && typeof raw !== "number") {
+      dateErrors.push(`${label} invalide`);
+      return null;
+    }
+    const normalized =
+      typeof raw === "string" && DATE_ONLY.test(raw.trim())
+        ? `${raw.trim()}T00:00:00.000Z`
+        : raw;
+    const value = new Date(normalized);
+    if (Number.isNaN(value.getTime())) {
+      dateErrors.push(`${label} invalide`);
+      return null;
+    }
+    const year = value.getUTCFullYear();
+    if (year < 1900 || year > 2100) {
+      dateErrors.push(`${label} hors plage (1900-2100)`);
+      return null;
+    }
+    return value;
+  };
+
+  const registrationDate = parseDateField(
+    "registrationDate",
+    "La date d'immatriculation"
+  );
+  const insuranceExpiryAt = parseDateField(
+    "insuranceExpiryAt",
+    "L'échéance d'assurance"
+  );
+  const technicalInspectionAt = parseDateField(
+    "technicalInspectionAt",
+    "La date de la visite technique"
+  );
+  if (dateErrors.length > 0) return fail(dateErrors[0]);
+
+  const operationalStatusRaw = text("operationalStatus") || "AVAILABLE";
+  if (!isOneOf(CAR_OPERATIONAL_STATUSES, operationalStatusRaw)) {
+    return fail("Statut opérationnel invalide");
   }
 
   const locationId = text("locationId");
@@ -267,14 +338,27 @@ export function parseCarPayload(input: unknown): CarParseResult {
       description: description || null,
       plateNumber: plateNumber || null,
       vin: vin || null,
+      internalCode: internalCode || null,
+      internalNotes: internalNotes || null,
+      registrationDate,
+      insuranceExpiryAt,
+      technicalInspectionAt,
       airConditioning,
       mileage,
       features,
       locationId: locationId || null,
       status: statusRaw,
+      operationalStatus: operationalStatusRaw,
       images,
     },
   };
+}
+
+/** The cover is the flagged image, else the first — the flag is never unset. */
+export function coverIndexOf(images: CarImagePayload[]): number {
+  // First image is the cover when none is flagged.
+  const index = images.findIndex((image) => image.isCover);
+  return index >= 0 ? index : 0;
 }
 
 /** Extract Prisma's error code without importing the runtime namespace. */
@@ -288,4 +372,27 @@ export function prismaErrorCode(error: unknown): string | null {
     return (error as { code: string }).code;
   }
   return null;
+}
+
+/** Column names behind a P2002, so the message can name the right field. */
+export function uniqueViolationTarget(error: unknown): string[] {
+  const target = (error as { meta?: { target?: unknown } })?.meta?.target;
+  if (Array.isArray(target)) return target.map(String);
+  if (typeof target === "string") return [target];
+  return [];
+}
+
+/** Car has three unique columns; a P2002 must not always blame the plate. */
+export function uniqueConflict(error: unknown): {
+  code: string;
+  message: string;
+} {
+  const target = uniqueViolationTarget(error);
+  if (target.includes("internalCode")) {
+    return {
+      code: "INTERNAL_CODE_TAKEN",
+      message: "Ce code interne est déjà utilisé",
+    };
+  }
+  return { code: "PLATE_TAKEN", message: "Cette immatriculation est déjà utilisée" };
 }

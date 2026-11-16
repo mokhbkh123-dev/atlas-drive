@@ -23,6 +23,12 @@ export default async function AdminSettingsPage({
     contact_email: dict.contact.emailValue,
     contact_address: dict.contact.addressValue,
     contact_hours: dict.contact.hoursValue,
+    facebook_url: "",
+    instagram_url: "",
+    tiktok_url: "",
+    youtube_url: "",
+    // No rate until the owner states one: an invoice is issued tax free.
+    invoice_tax_rate: "",
   } as const;
 
   const t = dict.admin.settings;
@@ -32,6 +38,13 @@ export default async function AdminSettingsPage({
     hint: t.hints[key],
     value: stored[key] ?? defaults[key],
     stored: Boolean(stored[key]),
+    type: key.endsWith("_url") ? "url" as const
+      : key === "whatsapp_number" ? "tel" as const
+      : key === "contact_email" ? "email" as const
+      : "text" as const,
+    section: key.endsWith("_url") ? "social" as const
+      : key === "invoice_tax_rate" ? "billing" as const
+      : "contact" as const,
   }));
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";

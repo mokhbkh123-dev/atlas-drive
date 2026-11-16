@@ -12,11 +12,15 @@ export function CarDetailActions({
   dict,
   carId,
   status,
+  canHardDelete,
+  duplicateSuffix,
 }: {
   lang: string;
   dict: Dictionary;
   carId: string;
   status: string;
+  canHardDelete: boolean;
+  duplicateSuffix: string;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -24,9 +28,11 @@ export function CarDetailActions({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const t = dict.fleet.detail;
   const isArchived = status === "ARCHIVED";
+  const isPublished = status === "PUBLISHED";
 
-  async function updateStatus(nextStatus: "ARCHIVED" | "DRAFT") {
+  async function updateStatus(nextStatus: string, message: string) {
     setLoading(true);
     try {
       const res = await fetch(`/api/admin/cars/${carId}`, {
@@ -39,18 +45,36 @@ export function CarDetailActions({
         toast(fleetError(dict, data.code, data.error), "error");
         return;
       }
-      toast(
-        isArchived
-          ? dict.fleet.toasts.unarchived
-          : dict.fleet.toasts.archived,
-        "success"
-      );
+      toast(message, "success");
       router.refresh();
     } catch {
       toast(dict.fleet.errors.GENERIC, "error");
     } finally {
       setLoading(false);
       setArchiveOpen(false);
+    }
+  }
+
+  async function duplicateCar() {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/admin/cars/${carId}/duplicate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nameSuffix: duplicateSuffix }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast(fleetError(dict, data.code, data.error), "error");
+        return;
+      }
+      toast(dict.fleet.list.duplicated, "success");
+      router.push(`/${lang}/admin/cars/${data.car.id}#edit`);
+      router.refresh();
+    } catch {
+      toast(dict.fleet.errors.GENERIC, "error");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -87,38 +111,57 @@ export function CarDetailActions({
           }
         }}
       >
-        {dict.fleet.detail.edit}
+        {t.edit}
       </Button>
+      <Button variant="secondary" onClick={duplicateCar} disabled={loading}>
+        {t.duplicate}
+      </Button>
+      {!isPublished ? (
+        <Button
+          variant="primary"
+          onClick={() => updateStatus("PUBLISHED", dict.fleet.toasts.published)}
+          disabled={loading}
+        >
+          {t.publish}
+        </Button>
+      ) : null}
       {isArchived ? (
-        <Button variant="secondary" onClick={() => updateStatus("DRAFT")} disabled={loading}>
-          {dict.fleet.detail.unarchive}
+        <Button
+          variant="secondary"
+          onClick={() => updateStatus("DRAFT", dict.fleet.toasts.unarchived)}
+          disabled={loading}
+        >
+          {t.unarchive}
         </Button>
       ) : (
         <Button variant="secondary" onClick={() => setArchiveOpen(true)} disabled={loading}>
-          {dict.fleet.detail.archive}
+          {t.archive}
         </Button>
       )}
-      <Button variant="danger" onClick={() => setDeleteOpen(true)} disabled={loading}>
-        {dict.fleet.detail.delete}
-      </Button>
+      {/* Hard delete destroys the vehicle history: archive is the default exit. */}
+      {canHardDelete ? (
+        <Button variant="danger" onClick={() => setDeleteOpen(true)} disabled={loading}>
+          {t.delete}
+        </Button>
+      ) : null}
 
       <ConfirmDialog
         open={archiveOpen}
         onClose={() => setArchiveOpen(false)}
-        title={dict.fleet.detail.archiveTitle}
-        description={dict.fleet.detail.archiveDescription}
-        confirmLabel={dict.fleet.detail.archive}
+        title={t.archiveTitle}
+        description={t.archiveDescription}
+        confirmLabel={t.archive}
         cancelLabel={dict.fleet.form.cancel}
         destructive={false}
-        onConfirm={() => updateStatus("ARCHIVED")}
+        onConfirm={() => updateStatus("ARCHIVED", dict.fleet.toasts.archived)}
         loading={loading}
       />
       <ConfirmDialog
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
-        title={dict.fleet.detail.deleteTitle}
-        description={dict.fleet.detail.deleteDescription}
-        confirmLabel={dict.fleet.detail.delete}
+        title={t.deleteTitle}
+        description={t.deleteDescription}
+        confirmLabel={t.delete}
         cancelLabel={dict.fleet.form.cancel}
         destructive
         onConfirm={deleteCar}

@@ -4,7 +4,7 @@ const fr = {
   eyebrow: "À Propos",
   tagline: "Puissance • Prestige • Performance",
   intro1:
-    "ATLAS DRIVE est une plateforme professionnelle de location de voitures premium au Maroc. Notre mission est de fournir un service d'exception alliant élégance, performance et fiabilité.",
+    "GESTCAR est une plateforme professionnelle de location de voitures premium au Maroc. Notre mission est de fournir un service d'exception alliant élégance, performance et fiabilité.",
   intro2:
     "Nous sélectionnons rigoureusement chaque véhicule de notre flotte pour vous offrir une expérience de conduite incomparable, adaptée à vos exigences les plus élevées.",
   statsFleet: "Véhicules disponibles",
@@ -22,7 +22,7 @@ export const about: Record<Locale, typeof fr> = {
     eyebrow: "About Us",
     tagline: "Power • Prestige • Performance",
     intro1:
-      "ATLAS DRIVE is a professional premium car rental platform in Morocco. Our mission is to provide an exceptional service combining elegance, performance and reliability.",
+      "GESTCAR is a professional premium car rental platform in Morocco. Our mission is to provide an exceptional service combining elegance, performance and reliability.",
     intro2:
       "We rigorously select every vehicle in our fleet to offer you an incomparable driving experience, tailored to your highest expectations.",
     statsFleet: "Vehicles available",
@@ -33,7 +33,7 @@ export const about: Record<Locale, typeof fr> = {
     eyebrow: "من نحن",
     tagline: "قوة • فخامة • أداء",
     intro1:
-      "ATLAS DRIVE منصة احترافية لتأجير السيارات الفاخرة في المغرب. مهمتنا تقديم خدمة استثنائية تمزج بالأناقة والأداء والموثوقية.",
+      "GESTCAR منصة احترافية لتأجير السيارات الفاخرة في المغرب. مهمتنا تقديم خدمة استثنائية تمزج بالأناقة والأداء والموثوقية.",
     intro2:
       "نختار كل سيارة في أسطولنا بعناية صارمة لنقدم لك تجربة قيادة لا مثيل لها، تلبي أعلى توقعاتك.",
     statsFleet: "سيارات متوفرة",

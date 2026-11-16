@@ -51,6 +51,8 @@ prisma/*.db-journal
 
 # local archives, scratch tooling and database backups (not part of the app)
 /_scratch/
+/backups/
+/public/uploads/
 *.zip
 *.db.backup
 *.db.backup.*

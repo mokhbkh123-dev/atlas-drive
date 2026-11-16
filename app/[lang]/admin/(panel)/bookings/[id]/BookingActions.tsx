@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { getDict, type Locale } from "@/i18n";
+import { getDict, tApiError, type Locale } from "@/i18n";
 import { Button, Card, CardContent, CardHeader, CardTitle } from "@/components/admin/ui";
 
 export default function BookingActions({ lang, bookingId, status }: { lang: Locale; bookingId: string; status: string }) {
@@ -23,12 +23,8 @@ export default function BookingActions({ lang, bookingId, status }: { lang: Loca
       if (res.ok) {
         router.refresh();
       } else {
-        const data = await res.json();
-        setError(
-          data.code
-            ? dict.apiErrors[data.code as keyof typeof dict.apiErrors] ?? data.error
-            : data.error || dict.apiErrors.GENERIC_ERROR
-        );
+        const data = await res.json().catch(() => null);
+        setError(tApiError(dict, data?.code, data));
       }
     } catch (error) {
       console.error(error);

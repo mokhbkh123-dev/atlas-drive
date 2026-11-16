@@ -120,13 +120,13 @@ export default async function DestinationsPage({
 
                   {!hasPhoto ? (
                     <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
-                      <MapPin className="h-3.5 w-3.5 text-bronze" aria-hidden />
+                      <MapPin className="h-3.5 w-3.5 text-bronze-dark" aria-hidden />
                       {dict.destinations.imageMissing}
                     </p>
                   ) : null}
 
                   <div className="mt-4 flex items-start gap-2 border-t border-line pt-4">
-                    <Route className="mt-0.5 h-4 w-4 shrink-0 text-bronze" aria-hidden />
+                    <Route className="mt-0.5 h-4 w-4 shrink-0 text-bronze-dark" aria-hidden />
                     <p className="text-xs leading-5">
                       <span className="me-1.5 font-bold uppercase tracking-[0.1em] text-ink">
                         {dict.destinations.roadTip}

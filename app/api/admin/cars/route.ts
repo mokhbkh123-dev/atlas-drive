@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import {
+  coverIndexOf,
   parseCarPayload,
+  uniqueConflict,
   prismaErrorCode,
 } from "@/components/admin/fleet/car-schema";
 import { logActivity } from "@/lib/activity";
@@ -58,6 +60,7 @@ export async function POST(req: NextRequest) {
     const slug = await uniqueSlug(
       slugify(`${data.brand}-${data.model}-${data.name}`)
     );
+    const coverIndex = coverIndexOf(data.images);
 
     const car = await prisma.car.create({
       data: {
@@ -78,9 +81,12 @@ export async function POST(req: NextRequest) {
         description: data.description,
         plateNumber: data.plateNumber,
         vin: data.vin,
-        internalCode: (data as any).internalCode || null,
-        internalNotes: (data as any).internalNotes || null,
-        operationalStatus: (data as any).operationalStatus || "AVAILABLE",
+        internalCode: data.internalCode,
+        internalNotes: data.internalNotes,
+        operationalStatus: data.operationalStatus,
+        registrationDate: data.registrationDate,
+        insuranceExpiryAt: data.insuranceExpiryAt,
+        technicalInspectionAt: data.technicalInspectionAt,
         airConditioning: data.airConditioning,
         mileage: data.mileage,
         features: JSON.stringify(data.features),
@@ -93,7 +99,7 @@ export async function POST(req: NextRequest) {
                   url: image.url,
                   alt: image.alt,
                   sortOrder: index,
-                  isPrimary: index === 0,
+                  isPrimary: index === coverIndex,
                 })),
               }
             : undefined,
@@ -112,11 +118,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, car }, { status: 201 });
   } catch (error) {
     if (prismaErrorCode(error) === "P2002") {
+      const conflict = uniqueConflict(error);
       return NextResponse.json(
-        {
-          error: "Cette immatriculation est déjà utilisée",
-          code: "PLATE_TAKEN",
-        },
+        { error: conflict.message, code: conflict.code },
         { status: 409 }
       );
     }

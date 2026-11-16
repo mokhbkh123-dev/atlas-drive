@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Users } from "lucide-react";
 
 import { requireModule } from "@/lib/rbac";
-import { resolveLocale } from "@/i18n";
+import { getDict, resolveLocale } from "@/i18n";
 import CustomerForm from "@/components/admin/customers/CustomerForm";
 
 export default async function NewCustomerPage({
@@ -12,6 +12,7 @@ export default async function NewCustomerPage({
 }) {
   const lang = await resolveLocale(params);
   await requireModule(lang, "customers");
+  const t = getDict(lang).customers.form;
 
   return (
     <div className="space-y-5">
@@ -20,15 +21,15 @@ export default async function NewCustomerPage({
           href={`/${lang}/admin/customers`}
           className="inline-flex items-center gap-1 text-xs text-[#8190a1] hover:text-[#f4f5f7]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Retour
+          <ArrowLeft className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
+          {t.back}
         </Link>
-        <h1 className="text-lg font-semibold text-[#f4f5f7]">Nouveau client</h1>
+        <h1 className="text-lg font-semibold text-[#f4f5f7]">{t.pageTitle}</h1>
       </div>
 
       <p className="flex items-center gap-2 text-sm text-[#8190a1]">
         <Users className="h-4 w-4" />
-        Enregistrez un client dans le répertoire de l&apos;agence.
+        {t.pageSubtitle}
       </p>
 
       <CustomerForm lang={lang} />

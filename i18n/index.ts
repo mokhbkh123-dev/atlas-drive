@@ -205,6 +205,38 @@ export function tEnum(
   return map[canonicalEnum(group, value)] ?? value;
 }
 
+/**
+ * Localized message for an API error `code`. Every route answers with a French
+ * `error` string next to the code; the code is what lets an English or Arabic
+ * admin read it, and the raw message stays the fallback for codes no
+ * dictionary covers yet. `{days}` and `{name}` are filled from the payload so a
+ * rule such as the minimum rental duration cannot drift away from the server
+ * constant, and a duplicate record can still be named.
+ */
+export function tApiError(
+  dict: Dictionary,
+  code: string | null | undefined,
+  data?: {
+    error?: string;
+    days?: number;
+    minDays?: number;
+    existingName?: string;
+  } | null
+): string {
+  const template = code
+    ? (dict.apiErrors as Record<string, string | undefined>)[code]
+    : undefined;
+  if (!template) return data?.error || dict.apiErrors.GENERIC_ERROR;
+  const days = data?.minDays ?? data?.days;
+  return template.replace(/\{days\}|\{name\}/g, (token) =>
+    token === "{days}"
+      ? days === undefined
+        ? ""
+        : String(days)
+      : data?.existingName || ""
+  );
+}
+
 // Pickup cities travel in the URL as a destination slug so the value survives a
 // language change; every locale's own spelling is registered as an alias so
 // links written before that still resolve.

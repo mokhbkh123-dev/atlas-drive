@@ -86,6 +86,11 @@ model Car {
   internalNotes String?
   airConditioning Boolean @default(false)
   mileage     Int?
+  // Compliance documents. Maintenance history stays in `Maintenance`, which
+  // already carries startAt/endAt/nextServiceAt — no duplicate date here.
+  registrationDate    DateTime?
+  insuranceExpiryAt   DateTime?
+  technicalInspectionAt DateTime?
   features    String?   // JSON array of feature labels
   locationId  String?
   location    Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)

@@ -5,57 +5,62 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------------------------------------------------------------------------
-   ATLAS DRIVE — public site tokens.
+   GESTCAR — public site tokens.
    Light: clean cream, fir green, deep bronze (AA contrast on every pairing).
    Dark: same identity, inverted surfaces. Components below read these tokens
    only, so adding a rule here styles the whole public site at once.
 --------------------------------------------------------------------------- */
 :root {
-  --background: #fbf8f1;
-  --foreground: #14231d;
-  --accent: #96691a;
+  /* Brand palette: primary green, header green, deep footer green, premium
+     gold, ivory and warm neutrals. */
+  --background: #faf8f4;
+  --foreground: #202a25;
+  --accent: #8a6522;
   --accent-foreground: #ffffff;
 
-  --forest: #123a2b;
-  --forest-deep: #0b241a;
-  --forest-soft: #1e5a41;
-  --forest-tint: #e9f1ea;
+  --forest: #062b22;
+  --forest-deep: #03251d;
+  --forest-soft: #0b392d;
+  --forest-tint: #eaf1eb;
+  --header: #103b2f;
   /* Foreground use of the green (icons, "clear filters" links) — in dark mode
      this becomes a light green while --forest stays a dark band colour. */
-  --forest-ink: #123a2b;
+  --forest-ink: #0b3a2c;
 
-  --bronze: #96691a;
-  --bronze-dark: #7c5512;
-  --bronze-light: #c9a257;
-  --bronze-soft: rgba(150, 105, 26, 0.13);
-  --bronze-foreground: #ffffff;
+  /* Premium gold is a fill/accent colour; small text on ivory uses
+     --bronze-dark so it still clears AA. */
+  --bronze: #c69b45;
+  --bronze-dark: #8a6522;
+  --bronze-light: #d9b363;
+  --bronze-soft: rgba(198, 155, 69, 0.14);
+  --bronze-foreground: #062b22;
 
-  --cream: #fbf8f1;
-  --cream-2: #f2ecdf;
+  --cream: #faf8f4;
+  --cream-2: #f4f0e8;
   --paper: #ffffff;
 
-  --ink: #14231d;
-  --muted: #5c6b62;
-  --line: #e7e1d2;
-  --line-strong: #d3c9b4;
+  --ink: #202a25;
+  --muted: #68736f;
+  --line: #e8e2d7;
+  --line-strong: #d3c9b7;
 
-  --placeholder: #93a097;
-  --shadow-card: 0 1px 2px rgba(20, 35, 29, 0.05);
-  --shadow-lift: 0 22px 44px -30px rgba(20, 35, 29, 0.35);
-  --shadow-raised: 0 24px 60px -45px rgba(20, 35, 29, 0.6);
-  --shadow-brand: 0 10px 26px -16px rgba(150, 105, 26, 0.85);
+  --placeholder: #8d9a92;
+  --shadow-card: 0 1px 2px rgba(6, 43, 34, 0.04), 0 10px 24px -22px rgba(6, 43, 34, 0.28);
+  --shadow-lift: 0 18px 36px -28px rgba(6, 43, 34, 0.35);
+  --shadow-raised: 0 22px 48px -34px rgba(6, 43, 34, 0.5);
+  --shadow-brand: 0 12px 26px -18px rgba(198, 155, 69, 0.7);
   --paper-grid-image:
-    linear-gradient(rgba(20, 35, 29, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(20, 35, 29, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(32, 42, 37, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(32, 42, 37, 0.045) 1px, transparent 1px);
   --rule-gold-image: linear-gradient(
     90deg,
-    rgba(150, 105, 26, 0.65),
-    rgba(150, 105, 26, 0.12) 60%,
+    rgba(198, 155, 69, 0.7),
+    rgba(198, 155, 69, 0.14) 60%,
     transparent
   );
   --zellige-image:
-    radial-gradient(circle at 50% 50%, rgba(201, 162, 87, 0.16) 0 6px, transparent 7px),
-    radial-gradient(circle at 0 0, rgba(201, 162, 87, 0.1) 0 6px, transparent 7px);
+    radial-gradient(circle at 50% 50%, rgba(198, 155, 69, 0.16) 0 6px, transparent 7px),
+    radial-gradient(circle at 0 0, rgba(198, 155, 69, 0.1) 0 6px, transparent 7px);
 
   --badge-foreground: #ffffff;
   --badge-sport: #a8322d;
@@ -73,50 +78,50 @@
 /* Night: same hues, pulled toward the green-black end so bronze still reads
    as the brand accent rather than as plain yellow-on-grey. */
 .dark {
-  --background: #0e1512;
-  --foreground: #e8efe9;
-  --accent: #c9a257;
-  --accent-foreground: #10201a;
+  --background: #0b1411;
+  --foreground: #e9efe9;
+  --accent: #e2c185;
+  --accent-foreground: #0b1411;
 
-  --forest: #17332a;
-  --forest-deep: #0a120e;
-  --forest-soft: #24402f;
-  --forest-tint: #18261f;
-  --forest-ink: #a4d6ba;
+  --forest: #0d2a21;
+  --forest-deep: #061712;
+  --forest-soft: #16493a;
+  --forest-tint: #14251d;
+  --forest-ink: #a6d5ba;
 
-  --bronze: #c9a257;
+  --bronze: #d8b069;
   /* The ramp inverts: on a dark canvas the "dark" stop has to go brighter. */
-  --bronze-dark: #dcb975;
-  --bronze-light: #e6cd97;
-  --bronze-soft: rgba(201, 162, 87, 0.16);
-  --bronze-foreground: #10201a;
+  --bronze-dark: #eccf95;
+  --bronze-light: #f2dfb4;
+  --bronze-soft: rgba(216, 176, 105, 0.16);
+  --bronze-foreground: #0b1411;
 
-  --cream: #0e1512;
-  --cream-2: #131c17;
-  --paper: #16211c;
+  --cream: #0b1411;
+  --cream-2: #111d18;
+  --paper: #14211b;
 
-  --ink: #e8efe9;
-  --muted: #9fb0a6;
-  --line: #263329;
-  --line-strong: #3a4a3f;
+  --ink: #e9efe9;
+  --muted: #a0b1a7;
+  --line: #25332b;
+  --line-strong: #3b4c41;
 
   --placeholder: #6f8177;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-lift: 0 22px 44px -26px rgba(0, 0, 0, 0.8);
   --shadow-raised: 0 24px 60px -40px rgba(0, 0, 0, 0.85);
-  --shadow-brand: 0 10px 26px -16px rgba(201, 162, 87, 0.5);
+  --shadow-brand: 0 10px 26px -16px rgba(216, 176, 105, 0.5);
   --paper-grid-image:
-    linear-gradient(rgba(232, 239, 233, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(232, 239, 233, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(233, 239, 233, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(233, 239, 233, 0.05) 1px, transparent 1px);
   --rule-gold-image: linear-gradient(
     90deg,
-    rgba(201, 162, 87, 0.55),
-    rgba(201, 162, 87, 0.14) 60%,
+    rgba(216, 176, 105, 0.55),
+    rgba(216, 176, 105, 0.14) 60%,
     transparent
   );
   --zellige-image:
-    radial-gradient(circle at 50% 50%, rgba(230, 205, 151, 0.12) 0 6px, transparent 7px),
-    radial-gradient(circle at 0 0, rgba(230, 205, 151, 0.07) 0 6px, transparent 7px);
+    radial-gradient(circle at 50% 50%, rgba(242, 223, 180, 0.12) 0 6px, transparent 7px),
+    radial-gradient(circle at 0 0, rgba(242, 223, 180, 0.07) 0 6px, transparent 7px);
 
   --badge-foreground: #10201a;
   --badge-sport: #e0625b;
@@ -142,12 +147,22 @@
   --color-forest-soft: var(--forest-soft);
   --color-forest-tint: var(--forest-tint);
   --color-forest-ink: var(--forest-ink);
+  --color-header: var(--header);
 
   --color-bronze: var(--bronze);
   --color-bronze-dark: var(--bronze-dark);
   --color-bronze-light: var(--bronze-light);
   --color-bronze-soft: var(--bronze-soft);
   --color-bronze-foreground: var(--bronze-foreground);
+
+  /* Public footer palette. Fixed hex values on purpose: the reference design
+     is the same deep green / gold in light and night mode, unlike the tokens
+     above. Only components/Footer.tsx uses them. */
+  --color-footer-bg: #03251d;
+  --color-footer-gold: #c69b45;
+  --color-footer-gold-hover: #d9b363;
+  --color-footer-line: rgba(198, 155, 69, 0.24);
+  --color-footer-muted: #c4cfc8;
 
   --color-cream: var(--cream);
   --color-cream-2: var(--cream-2);
@@ -158,11 +173,11 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
 
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter), var(--font-noto-arabic), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display);
   --font-mono: var(--font-geist-mono);
 
-  /* Admin panel design system — Atlas Drive Dark Gold (unchanged). */
+  /* Admin panel design system — GESTCAR Dark Gold (unchanged). */
   --color-admin-navy: #080d14;
   --color-admin-navy-2: #030609;
   --color-admin-navy-3: #0d141e;
@@ -184,6 +199,27 @@
   --color-admin-warning: #f4c34f;
   --color-admin-danger: #fa655e;
   --color-admin-neutral: #a9b2bf;
+
+  /* Admin "panel" palette — the approved black-green/gold mockup.
+     Deliberately separate from --color-admin-* above: those tokens are used by
+     ~300 class names across every other admin page, and repointing them would
+     re-skin pages this task must not redesign. Only the panel chrome (sidebar,
+     top bar, page background) and the dashboard consume these. Values sampled
+     from the reference artwork. */
+  --color-panel-rail: #010d0a;
+  --color-panel-bg: #04140f;
+  --color-panel-surface: #071a14;
+  --color-panel-surface-2: #0c2219;
+  --color-panel-line: #123024;
+  --color-panel-gold: #e0a62d;
+  --color-panel-gold-light: #f2c757;
+  --color-panel-gold-soft: rgba(224, 166, 45, 0.12);
+  --color-panel-ink: #f5f7f4;
+  --color-panel-muted: #a9bcaf;
+  --color-panel-muted-2: #7d9385;
+  --color-panel-success: #2fd07f;
+  --color-panel-warning: #f0932b;
+  --color-panel-danger: #ef5350;
 }
 
 /* Inter for the admin workspace (public site keeps Geist + Playfair). */
@@ -197,15 +233,15 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 7.5rem;
+  scroll-padding-top: 5rem;
 }
 
 body {
   background: var(--cream);
   color: var(--ink);
-  /* --font-noto-arabic supplies Arabic glyphs (Playfair/Geist have no arabic subset). */
-  font-family: var(--font-geist-sans), var(--font-noto-arabic), system-ui,
-    -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Inter carries the UI; Noto Sans Arabic supplies AR glyphs. */
+  font-family: var(--font-inter), var(--font-geist-sans), var(--font-noto-arabic),
+    system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -218,8 +254,14 @@ body {
 
 /* Visible, elegant keyboard focus everywhere. */
 *:focus-visible {
-  outline: 2px solid var(--bronze);
+  outline: 2px solid var(--bronze-dark);
   outline-offset: 3px;
+}
+
+/* Gold focus ring on the dark green chrome. */
+.site-header *:focus-visible,
+.site-footer *:focus-visible {
+  outline-color: var(--bronze-light);
 }
 
 @layer components {
@@ -227,7 +269,7 @@ body {
     width: 100%;
     max-width: 80rem;
     margin-inline: auto;
-    padding-inline: 1.25rem;
+    padding-inline: 1rem;
   }
 
   @media (min-width: 640px) {
@@ -252,32 +294,32 @@ body {
     font-family: var(--font-display), var(--font-noto-arabic), Georgia, serif;
     font-weight: 700;
     letter-spacing: -0.015em;
-    line-height: 1.12;
+    line-height: 1.15;
     color: var(--ink);
   }
 
   [dir="rtl"] .font-display,
   [dir="rtl"] .heading-display {
-    font-family: var(--font-geist-sans), var(--font-noto-arabic), system-ui, sans-serif;
+    font-family: var(--font-inter), var(--font-noto-arabic), system-ui, sans-serif;
     letter-spacing: 0;
   }
 
   .eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    font-size: 0.75rem;
+    gap: 0.65rem;
+    font-size: 0.6875rem;
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.19em;
     text-transform: uppercase;
-    /* bronze-dark, not bronze: 12px caps on the cream-2 bands need the extra
-       stop to clear AA (4.1:1 vs 5.6:1). */
+    /* bronze-dark, not bronze: 11px caps on the cream-2 bands need the extra
+       stop to clear AA (5.2:1 vs 2.6:1). */
     color: var(--bronze-dark);
   }
 
   .eyebrow::before {
     content: "";
-    width: 1.75rem;
+    width: 2.25rem;
     height: 1px;
     background: currentColor;
     opacity: 0.7;
@@ -296,23 +338,23 @@ body {
   .btn-outline,
   .btn-outline-dark {
     display: inline-flex;
-    min-height: 2.75rem;
+    min-height: 2.5rem;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     border-radius: 0.5rem;
-    padding: 0.7rem 1.4rem;
+    padding: 0.6rem 1.25rem;
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     line-height: 1.2;
     text-align: center;
     transition:
-      background-color 180ms ease,
-      border-color 180ms ease,
-      color 180ms ease,
-      transform 180ms ease,
-      box-shadow 180ms ease;
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease,
+      transform 200ms ease,
+      box-shadow 200ms ease;
   }
 
   .btn-primary {
@@ -323,8 +365,8 @@ body {
   }
 
   .btn-primary:hover {
-    background: var(--bronze-dark);
-    border-color: var(--bronze-dark);
+    background: var(--bronze-light);
+    border-color: var(--bronze-light);
     transform: translateY(-1px);
   }
 
@@ -332,6 +374,7 @@ body {
     background: var(--forest);
     border: 1px solid var(--forest);
     color: #ffffff;
+    box-shadow: 0 12px 26px -20px rgba(8, 47, 37, 0.9);
   }
 
   .btn-dark:hover {
@@ -342,12 +385,12 @@ body {
 
   .btn-outline {
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.42);
     color: #ffffff;
   }
 
   .btn-outline:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.12);
     border-color: #ffffff;
   }
 
@@ -358,7 +401,7 @@ body {
   }
 
   .btn-outline-dark:hover {
-    border-color: var(--bronze);
+    border-color: var(--bronze-dark);
     color: var(--bronze-dark);
     background: var(--bronze-soft);
   }
@@ -379,8 +422,16 @@ body {
 
   .card-hover:hover {
     border-color: var(--line-strong);
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     box-shadow: var(--shadow-lift);
+  }
+
+  /* Frosted panel for controls laid over imagery. */
+  .glass-panel {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 
   .field {
@@ -391,12 +442,12 @@ body {
     border: 1px solid var(--line-strong);
     background: var(--paper);
     padding: 0.65rem 0.9rem;
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     line-height: 1.5;
     color: var(--ink);
     transition:
-      border-color 180ms ease,
-      box-shadow 180ms ease;
+      border-color 200ms ease,
+      box-shadow 200ms ease;
   }
 
   .field::placeholder {

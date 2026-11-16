@@ -58,22 +58,22 @@ export default function FleetGrid({
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/${lang}/cars`}
-          className="btn-outline-dark inline-flex items-center gap-2 !min-h-10 !text-xs"
+          className="btn-outline-dark inline-flex items-center gap-2 !min-h-9 !text-[11.5px]"
         >
-          <ListFilter className="h-4 w-4" aria-hidden />
+          <ListFilter className="h-3.5 w-3.5" aria-hidden />
           {dict.cars.filter}
         </Link>
 
-        <label className="flex items-center gap-2 text-xs text-muted">
-          <SlidersHorizontal className="h-4 w-4 text-bronze" aria-hidden />
+        <label className="flex items-center gap-2 text-[11.5px] text-muted">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-bronze-dark" aria-hidden />
           <span className="font-semibold">{dict.cars.sortBy}</span>
           <select
             value={sort}
             onChange={(event) => setSort(event.target.value as SortKey)}
-            className="field !min-h-10 !w-auto !py-1.5 !text-xs"
+            className="field !min-h-9 !w-auto !py-1 !text-[11.5px]"
           >
             {options.map((option) => (
               <option key={option.value} value={option.value}>
@@ -87,17 +87,20 @@ export default function FleetGrid({
       {sorted.length === 0 ? (
         <p className="card-site p-10 text-center text-sm text-muted">{dict.cars.empty}</p>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 md:gap-[18px] lg:grid-cols-3">
           {sorted.map((car, index) => (
-            <CarCard key={car.id} car={car} lang={lang} eager={index < 4} searchContext={searchContext} />
+            <CarCard key={car.id} car={car} lang={lang} eager={index < 3} searchContext={searchContext} />
           ))}
         </div>
       )}
 
-      <div className="mt-8 flex justify-center lg:justify-end">
-        <Link href={`/${lang}/cars`} className="btn-outline-dark inline-flex items-center gap-2">
+      <div className="mt-5 flex justify-center lg:justify-end">
+        <Link
+          href={`/${lang}/cars`}
+          className="btn-outline-dark inline-flex items-center gap-2 !min-h-9 !text-[11.5px]"
+        >
           {dict.home.fleetSeeAll}
-          <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
         </Link>
       </div>
     </div>

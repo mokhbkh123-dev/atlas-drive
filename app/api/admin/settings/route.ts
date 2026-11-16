@@ -1,7 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { apiAuth } from "@/lib/rbac";
 import { SETTING_KEYS, type SettingKey } from "@/lib/settings";
+
+const SOCIAL_URL_RULE = {
+  maxLength: 2048,
+  parse: (raw: string): string | null => {
+    const value = raw.trim();
+    if (!value) return "";
+    if (!/^https?:\/\//i.test(value) || /[\s\\]/.test(value)) return null;
+    try {
+      const url = new URL(value);
+      if (url.username || url.password) return null;
+      return url.toString();
+    } catch {
+      return null;
+    }
+  },
+};
 
 /**
  * Rules per key. `parse` returns the value to store, or null when the input is
@@ -34,6 +51,21 @@ const RULES: Record<SettingKey, { maxLength: number; parse: (raw: string) => str
   contact_hours: {
     maxLength: 160,
     parse: (raw) => raw.trim() || "",
+  },
+  facebook_url: SOCIAL_URL_RULE,
+  instagram_url: SOCIAL_URL_RULE,
+  tiktok_url: SOCIAL_URL_RULE,
+  youtube_url: SOCIAL_URL_RULE,
+  invoice_tax_rate: {
+    maxLength: 8,
+    parse: (raw) => {
+      const trimmed = raw.trim().replace(",", ".");
+      // A blank field means "reset"; "0" is a rate the owner actually chose.
+      if (!trimmed) return "";
+      const value = Number(trimmed);
+      if (!Number.isFinite(value) || value < 0 || value > 100) return null;
+      return String(Math.round(value * 100) / 100);
+    },
   },
 };
 
@@ -91,7 +123,7 @@ export async function PATCH(req: NextRequest) {
     const value = rule.parse(raw);
     if (value === null) {
       return NextResponse.json(
-        { error: `Valeur invalide pour ${key}`, code: "INVALID_SETTING_VALUE" },
+        { error: `Valeur invalide pour ${key}`, code: rule === SOCIAL_URL_RULE ? "INVALID_SOCIAL_URL" : "INVALID_SETTING_VALUE" },
         { status: 400 }
       );
     }
@@ -110,6 +142,8 @@ export async function PATCH(req: NextRequest) {
             })
       )
     );
+
+    revalidatePath("/[lang]/(public)", "layout");
 
     const rows = await prisma.siteSetting.findMany({
       where: { key: { in: [...SETTING_KEYS] } },

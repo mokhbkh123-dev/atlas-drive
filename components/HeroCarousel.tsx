@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export type HeroSlide = {
@@ -27,21 +26,25 @@ export default function HeroCarousel({
 }) {
   const [index, setIndex] = useState(0);
   const [auto, setAuto] = useState(true);
+  const reducedMotion = useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false,
+  );
 
   const count = slides.length;
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) setAuto(false);
-  }, []);
-
-  useEffect(() => {
-    if (!auto || count < 2) return;
+    if (!auto || reducedMotion || count < 2) return;
     const timer = window.setInterval(() => {
       setIndex((value) => (value + 1) % count);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [auto, count]);
+  }, [auto, reducedMotion, count]);
 
   if (count === 0) {
     return (
@@ -73,8 +76,9 @@ export default function HeroCarousel({
                 src={slide.imageUrl}
                 alt={slide.alt}
                 loading={slideIndex === 0 ? "eager" : "lazy"}
+                fetchPriority={slideIndex === 0 ? "high" : "auto"}
                 decoding="async"
-                className="h-full w-full object-cover object-[70%_50%] lg:object-[60%_50%]"
+                className="h-full w-full object-cover object-[64%_42%] sm:object-[66%_45%] lg:object-[62%_50%]"
               />
             ) : (
               <div
@@ -84,7 +88,10 @@ export default function HeroCarousel({
             )}
           </div>
         ))}
-        <div className="absolute inset-0 bg-gradient-to-r from-forest-deep/95 via-forest-deep/70 to-forest-deep/25" />
+        {/* Left-side green wash keeps the copy readable while the vehicle
+            stays visible on the right. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-forest-deep via-forest-deep/80 to-forest-deep/30 sm:hidden" />
+        <div className="absolute inset-0 hidden bg-gradient-to-r from-forest-deep via-forest-deep/70 to-transparent sm:block" />
         <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/80 via-transparent to-forest-deep/30" />
       </div>
 
@@ -110,7 +117,7 @@ export default function HeroCarousel({
       )}
 
       {count > 1 && (
-        <div className="absolute bottom-20 start-1/2 z-10 flex -translate-x-1/2 items-center gap-2">
+        <div className="absolute bottom-[4.75rem] start-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 rtl:translate-x-1/2 lg:flex">
           {slides.map((slide, slideIndex) => (
             <button
               key={slide.id}
@@ -125,15 +132,6 @@ export default function HeroCarousel({
           ))}
         </div>
       )}
-
-      {/* The active vehicle is offered as a caption under the headline. */}
-      <Link
-        href={slides[index].href}
-        className="absolute bottom-20 end-4 z-10 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/85 backdrop-blur transition-colors hover:border-bronze-light hover:text-bronze-light sm:end-6"
-      >
-        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-bronze-light" />
-        {slides[index].name}
-      </Link>
 
       {children}
     </>

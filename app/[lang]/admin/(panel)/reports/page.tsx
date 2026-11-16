@@ -167,8 +167,8 @@ export default async function AdminReportsPage({
   ];
 
   const cell = "px-3 py-2 text-xs";
-  const head = "px-3 py-2 text-left text-[11px] font-medium uppercase tracking-wide text-[#8190a1]";
-  const num = "px-3 py-2 text-right text-xs tabular-nums";
+  const head = "px-3 py-2 text-start text-[11px] font-medium uppercase tracking-wide text-[#8190a1]";
+  const num = "px-3 py-2 text-end text-xs tabular-nums";
 
   return (
     <div className="space-y-5">
@@ -241,11 +241,11 @@ export default async function AdminReportsPage({
             <thead>
               <tr className="border-b border-[#202c3a]">
                 <th className={head}>{t.monthly.month}</th>
-                <th className={`${head} text-right`}>{t.monthly.bookings}</th>
-                <th className={`${head} text-right`}>{t.monthly.estimated}</th>
-                <th className={`${head} text-right`}>{t.monthly.collected}</th>
-                <th className={`${head} text-right`}>{t.monthly.expenses}</th>
-                <th className={`${head} text-right`}>{t.monthly.net}</th>
+                <th className={`${head} text-end`}>{t.monthly.bookings}</th>
+                <th className={`${head} text-end`}>{t.monthly.estimated}</th>
+                <th className={`${head} text-end`}>{t.monthly.collected}</th>
+                <th className={`${head} text-end`}>{t.monthly.expenses}</th>
+                <th className={`${head} text-end`}>{t.monthly.net}</th>
               </tr>
             </thead>
             <tbody>
@@ -288,8 +288,8 @@ export default async function AdminReportsPage({
               <thead>
                 <tr className="border-b border-[#202c3a]">
                   <th className={head}>{t.topCars.car}</th>
-                  <th className={`${head} text-right`}>{t.topCars.bookings}</th>
-                  <th className={`${head} text-right`}>{t.topCars.amount}</th>
+                  <th className={`${head} text-end`}>{t.topCars.bookings}</th>
+                  <th className={`${head} text-end`}>{t.topCars.amount}</th>
                 </tr>
               </thead>
               <tbody>
@@ -316,8 +316,8 @@ export default async function AdminReportsPage({
               <thead>
                 <tr className="border-b border-[#202c3a]">
                   <th className={head}>{t.statusSplit.status}</th>
-                  <th className={`${head} text-right`}>{t.statusSplit.bookings}</th>
-                  <th className={`${head} text-right`}>{t.statusSplit.amount}</th>
+                  <th className={`${head} text-end`}>{t.statusSplit.bookings}</th>
+                  <th className={`${head} text-end`}>{t.statusSplit.amount}</th>
                 </tr>
               </thead>
               <tbody>
@@ -345,8 +345,8 @@ export default async function AdminReportsPage({
             <thead>
               <tr className="border-b border-[#202c3a]">
                 <th className={head}>{t.expenseSplit.category}</th>
-                <th className={`${head} text-right`}>{t.expenseSplit.count}</th>
-                <th className={`${head} text-right`}>{t.expenseSplit.amount}</th>
+                <th className={`${head} text-end`}>{t.expenseSplit.count}</th>
+                <th className={`${head} text-end`}>{t.expenseSplit.amount}</th>
               </tr>
             </thead>
             <tbody>

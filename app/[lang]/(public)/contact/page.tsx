@@ -72,7 +72,7 @@ export default async function ContactPage({
             <p className="eyebrow">{dict.contact.eyebrow}</p>
             <h1 className="heading-display mt-4 text-balance text-4xl sm:text-5xl lg:text-[3.25rem]">
               {dict.contact.title}{" "}
-              <span className="text-bronze">{dict.contact.titleHighlight}</span>
+              <span className="text-bronze-dark">{dict.contact.titleHighlight}</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-8 text-muted">
               {dict.contact.subtitle}
@@ -119,7 +119,7 @@ export default async function ContactPage({
                         <a
                           href={buildWhatsAppUrl(
                             whatsappNumber,
-                            `ATLAS DRIVE - ${dict.contact.eyebrow}`
+                            `GESTCAR - ${dict.contact.eyebrow}`
                           )}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -173,7 +173,7 @@ export default async function ContactPage({
                 <ContactForm
                   lang={lang}
                   agencyEmail={email}
-                  subject={`ATLAS DRIVE - ${dict.contact.eyebrow}`}
+                  subject={`GESTCAR - ${dict.contact.eyebrow}`}
                   labels={{
                     intro: dict.booking.subtitle,
                     name: dict.booking.labels.name,

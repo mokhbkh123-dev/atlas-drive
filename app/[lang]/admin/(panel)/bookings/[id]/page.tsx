@@ -4,6 +4,7 @@ import { requireModule } from "@/lib/rbac";
 import { notFound } from "next/navigation";
 import BookingActions from "./BookingActions";
 import PaymentForm from "./PaymentForm";
+import InvoiceAction from "./InvoiceAction";
 
 import { resolveLocale, getDict, tEnum } from "@/i18n";
 
@@ -14,7 +15,11 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
   const { id } = await params;
   const booking = await prisma.booking.findUnique({
     where: { id },
-    include: { car: true, payments: { orderBy: { paidAt: "desc" } } },
+    include: {
+      car: true,
+      payments: { orderBy: { paidAt: "desc" } },
+      invoice: { select: { id: true, number: true } },
+    },
   });
 
   if (!booking) {
@@ -146,6 +151,16 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
       {!closed && remaining > 0.001 && (
         <div className="mt-6">
           <PaymentForm lang={lang} bookingId={booking.id} remaining={remaining} />
+        </div>
+      )}
+
+      {!closed && (
+        <div className="mt-6">
+          <InvoiceAction
+            lang={lang}
+            bookingId={booking.id}
+            invoice={booking.invoice}
+          />
         </div>
       )}
 

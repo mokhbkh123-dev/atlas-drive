@@ -122,7 +122,7 @@ export default function ContactForm({
       </button>
 
       <p className="flex items-start gap-2 text-xs leading-5 text-muted">
-        <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-bronze" aria-hidden />
+        <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-bronze-dark" aria-hidden />
         <span>
           {copy.note}{" "}
           <a

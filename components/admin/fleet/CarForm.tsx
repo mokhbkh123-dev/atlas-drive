@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowDown,
   ArrowUp,
   Image as ImageIcon,
+  Link as LinkIcon,
   Plus,
+  Star,
   Trash2,
+  Upload,
 } from "lucide-react";
 
 import {
-  Badge,
   Button,
   Card,
   CardContent,
@@ -29,6 +31,7 @@ import { getDict, tEnum, type Locale } from "@/i18n";
 import {
   CAR_CATEGORIES,
   CAR_FUELS,
+  CAR_OPERATIONAL_STATUSES,
   CAR_STATUSES,
   CAR_TRANSMISSIONS,
 } from "./car-schema";
@@ -38,6 +41,12 @@ import type {
   CarFormImage,
   FleetLocationOption,
 } from "./types";
+
+// Mirrors lib/uploads.ts. The server is the authority; these only give the
+// admin an immediate message instead of a round-trip failure.
+const MAX_IMAGES = 20;
+const MAX_BYTES = 5 * 1024 * 1024;
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 type FormValues = {
   brand: string;
@@ -54,6 +63,9 @@ type FormValues = {
   internalCode: string;
   internalNotes: string;
   operationalStatus: string;
+  registrationDate: string;
+  insuranceExpiryAt: string;
+  technicalInspectionAt: string;
   airConditioning: boolean;
   mileage: string;
   dailyPrice: string;
@@ -65,7 +77,7 @@ type FormValues = {
   locationId: string;
 };
 
-function initialValues(car?: any): FormValues {
+function initialValues(car?: CarFormCar): FormValues {
   return {
     brand: car?.brand ?? "",
     model: car?.model ?? "",
@@ -81,6 +93,9 @@ function initialValues(car?: any): FormValues {
     internalCode: car?.internalCode ?? "",
     internalNotes: car?.internalNotes ?? "",
     operationalStatus: car?.operationalStatus ?? "AVAILABLE",
+    registrationDate: car?.registrationDate ?? "",
+    insuranceExpiryAt: car?.insuranceExpiryAt ?? "",
+    technicalInspectionAt: car?.technicalInspectionAt ?? "",
     airConditioning: car?.airConditioning ?? false,
     mileage: car?.mileage != null ? String(car.mileage) : "",
     dailyPrice: car ? String(car.dailyPrice) : "",
@@ -112,13 +127,10 @@ function TextField({
 }
 
 function ImagePreview({ src, alt }: { src: string; alt: string }) {
-  const [failed, setFailed] = useState(false);
+  // Keyed by URL, so a new image is never stuck on the previous one's error.
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
 
-  useEffect(() => {
-    setFailed(false);
-  }, [src]);
-
-  if (!src || failed) {
+  if (!src || brokenSrc === src) {
     return (
       <span className="flex h-full w-full items-center justify-center text-admin-muted">
         <ImageIcon className="h-5 w-5" aria-hidden />
@@ -127,12 +139,14 @@ function ImagePreview({ src, alt }: { src: string; alt: string }) {
   }
 
   return (
+    // Uploaded files are same-origin /uploads/...; remote URLs are admin-provided,
+    // exactly like the public gallery which also uses <img>.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
       alt={alt}
       className="h-full w-full object-cover"
-      onError={() => setFailed(true)}
+      onError={() => setBrokenSrc(src)}
     />
   );
 }
@@ -156,13 +170,17 @@ export default function CarForm({
   const [images, setImages] = useState<CarFormImage[]>(() =>
     (car?.images ?? []).map((image) => ({
       url: image.url,
-      alt: image.alt ?? "",
+      alt: image.alt,
+      isCover: image.isCover,
     }))
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [imageErrors, setImageErrors] = useState<Record<number, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(0);
+  const [dragActive, setDragActive] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [locations, setLocations] = useState<FleetLocationOption[] | null>(
     null
@@ -214,6 +232,23 @@ export default function CarForm({
     });
   }
 
+  /** Exactly one cover, and the first image becomes the cover by default. */
+  function setCover(index: number) {
+    setImages((previous) =>
+      previous.map((image, i) => ({ ...image, isCover: i === index }))
+    );
+  }
+
+  function appendImage(image: CarFormImage) {
+    setImages((previous) => {
+      const next = [...previous, image];
+      if (!next.some((item) => item.isCover) && next.length > 0) {
+        next[0] = { ...next[0], isCover: true };
+      }
+      return next;
+    });
+  }
+
   function moveImage(index: number, direction: -1 | 1) {
     setImages((previous) => {
       const target = index + direction;
@@ -228,7 +263,14 @@ export default function CarForm({
   }
 
   function removeImage(index: number) {
-    setImages((previous) => previous.filter((_, i) => i !== index));
+    setImages((previous) => {
+      const next = previous.filter((_, i) => i !== index);
+      // Losing the cover must not leave the gallery without one.
+      if (next.length > 0 && !next.some((image) => image.isCover)) {
+        next[0] = { ...next[0], isCover: true };
+      }
+      return next;
+    });
     setImageErrors({});
   }
 
@@ -236,6 +278,55 @@ export default function CarForm({
     setFeatures((previous) =>
       previous.map((feature, i) => (i === index ? value : feature))
     );
+  }
+
+  function rejectFile(file: File): string | null {
+    if (!ACCEPTED_TYPES.includes(file.type)) return v.fileType;
+    if (file.size > MAX_BYTES) return v.fileTooLarge;
+    return null;
+  }
+
+  async function uploadFiles(files: File[]) {
+    const room = MAX_IMAGES - images.length;
+    if (room <= 0) {
+      toast.error(v.maxImages);
+      return;
+    }
+    const accepted = files.slice(0, room);
+    if (files.length > room) toast.error(v.maxImages);
+
+    for (const file of accepted) {
+      const problem = rejectFile(file);
+      if (problem) {
+        toast.error(`${file.name}: ${problem}`);
+        continue;
+      }
+      const body = new FormData();
+      body.append("file", file);
+      body.append("kind", "car");
+
+      setUploading((previous) => previous + 1);
+      try {
+        const response = await fetch("/api/admin/uploads", {
+          method: "POST",
+          body,
+        });
+        const data = (await response.json().catch(() => ({}))) as {
+          url?: string;
+          code?: string;
+          error?: string;
+        };
+        if (!response.ok || !data.url) {
+          toast.error(fleetError(dict, data.code, data.error) || t.uploadFailed);
+          continue;
+        }
+        appendImage({ url: data.url, alt: file.name, isCover: false });
+      } catch {
+        toast.error(t.uploadFailed);
+      } finally {
+        setUploading((previous) => Math.max(0, previous - 1));
+      }
+    }
   }
 
   function cancel() {
@@ -317,7 +408,7 @@ export default function CarForm({
         nextImageErrors[index] = v.url;
         return;
       }
-      cleanedImages.push({ url, alt });
+      cleanedImages.push({ url, alt, isCover: image.isCover });
     });
 
     setErrors(next);
@@ -355,6 +446,12 @@ export default function CarForm({
         doors: Number(values.doors),
         plateNumber: values.plateNumber.trim() || null,
         vin: values.vin.trim() || null,
+        internalCode: values.internalCode.trim() || null,
+        internalNotes: values.internalNotes.trim() || null,
+        operationalStatus: values.operationalStatus,
+        registrationDate: values.registrationDate || null,
+        insuranceExpiryAt: values.insuranceExpiryAt || null,
+        technicalInspectionAt: values.technicalInspectionAt || null,
         airConditioning: values.airConditioning,
         mileage: values.mileage.trim() ? Number(values.mileage) : null,
         dailyPrice: Number(values.dailyPrice),
@@ -372,6 +469,7 @@ export default function CarForm({
         images: cleanedImages.map((image) => ({
           url: image.url,
           alt: image.alt || null,
+          isCover: image.isCover,
         })),
       };
 
@@ -516,6 +614,16 @@ export default function CarForm({
             maxLength={64}
             autoComplete="off"
           />
+          <TextField
+            id="car-internal-code"
+            label={t.fields.internalCode}
+            error={errors.internalCode}
+            value={values.internalCode}
+            onChange={(event) => update("internalCode", event.target.value)}
+            placeholder="AD-042"
+            maxLength={32}
+            autoComplete="off"
+          />
         </CardContent>
       </Card>
 
@@ -633,6 +741,53 @@ export default function CarForm({
                   : t.airConditioningOff}
               </span>
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>{t.sections.documents}</CardTitle>
+            <p className="mt-1 text-xs text-admin-muted">
+              {t.sections.documentsHint}
+            </p>
+          </div>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <TextField
+            id="car-registration-date"
+            label={t.fields.registrationDate}
+            type="date"
+            value={values.registrationDate}
+            onChange={(event) => update("registrationDate", event.target.value)}
+          />
+          <TextField
+            id="car-insurance-expiry"
+            label={t.fields.insuranceExpiryAt}
+            type="date"
+            value={values.insuranceExpiryAt}
+            onChange={(event) => update("insuranceExpiryAt", event.target.value)}
+          />
+          <TextField
+            id="car-technical-inspection"
+            label={t.fields.technicalInspectionAt}
+            type="date"
+            value={values.technicalInspectionAt}
+            onChange={(event) =>
+              update("technicalInspectionAt", event.target.value)
+            }
+          />
+          <div className="sm:col-span-2 lg:col-span-3">
+            <Field label={t.fields.internalNotes} htmlFor="car-internal-notes">
+              <Textarea
+                id="car-internal-notes"
+                rows={3}
+                value={values.internalNotes}
+                onChange={(event) => update("internalNotes", event.target.value)}
+                maxLength={2000}
+              />
+            </Field>
           </div>
         </CardContent>
       </Card>
@@ -818,22 +973,85 @@ export default function CarForm({
             </p>
           </div>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-4">
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept={ACCEPTED_TYPES.join(",")}
+            className="sr-only"
+            aria-label={t.uploadLabel}
+            onChange={(event) => {
+              void uploadFiles(Array.from(event.target.files ?? []));
+              event.target.value = "";
+            }}
+          />
+
+          <div
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragActive(true);
+            }}
+            onDragLeave={() => setDragActive(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragActive(false);
+              void uploadFiles(Array.from(event.dataTransfer.files ?? []));
+            }}
+            className={cn(
+              "flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors",
+              dragActive
+                ? "border-admin-navy-3 bg-admin-navy/5"
+                : "border-admin-line bg-slate-50/40"
+            )}
+          >
+            <p className="text-xs text-admin-muted">{t.uploadHint}</p>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                disabled={uploading > 0 || images.length >= MAX_IMAGES}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload className="h-4 w-4" aria-hidden />
+                {uploading > 0 ? t.uploading : t.uploadLabel}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={images.length >= MAX_IMAGES}
+                onClick={() =>
+                  appendImage({ url: "", alt: "", isCover: false })
+                }
+              >
+                <LinkIcon className="h-4 w-4" aria-hidden />
+                {t.addImage}
+              </Button>
+            </div>
+          </div>
+
           {images.length === 0 ? (
             <p className="text-sm text-admin-muted">{t.noImages}</p>
           ) : null}
 
           {images.map((image, index) => (
             <div
-              key={index}
+              key={`${index}-${image.url}`}
               className="rounded-lg border border-admin-line bg-slate-50/40 p-3"
             >
               <div className="flex flex-col gap-3 sm:flex-row">
-                <div className="h-20 w-28 shrink-0 overflow-hidden rounded-lg border border-admin-line bg-slate-100">
+                <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg border border-admin-line bg-slate-100">
                   <ImagePreview
                     src={image.url.trim()}
                     alt={image.alt || dict.fleet.detail.gallery.alt}
                   />
+                  {image.isCover ? (
+                    <span className="absolute bottom-1 start-1 rounded bg-admin-navy px-1.5 py-0.5 text-[10px] font-medium text-white">
+                      {t.primaryImage}
+                    </span>
+                  ) : null}
                 </div>
                 <div className="min-w-0 flex-1 space-y-2">
                   <Field
@@ -868,11 +1086,21 @@ export default function CarForm({
                   </Field>
                 </div>
                 <div className="flex items-center gap-1 sm:flex-col sm:items-end">
-                  {index === 0 ? (
-                    <Badge tone="navy">{t.primaryImage}</Badge>
-                  ) : null}
+                  <Button
+                    type="button"
+                    variant={image.isCover ? "primary" : "ghost"}
+                    size="sm"
+                    aria-label={t.setCover}
+                    title={t.setCover}
+                    aria-pressed={image.isCover}
+                    disabled={image.isCover}
+                    onClick={() => setCover(index)}
+                  >
+                    <Star className="h-4 w-4" aria-hidden />
+                  </Button>
                   <div className="flex items-center gap-1">
                     <Button
+                      type="button"
                       variant="ghost"
                       size="sm"
                       aria-label={t.moveUp}
@@ -883,6 +1111,7 @@ export default function CarForm({
                       <ArrowUp className="h-4 w-4" aria-hidden />
                     </Button>
                     <Button
+                      type="button"
                       variant="ghost"
                       size="sm"
                       aria-label={t.moveDown}
@@ -893,6 +1122,7 @@ export default function CarForm({
                       <ArrowDown className="h-4 w-4" aria-hidden />
                     </Button>
                     <Button
+                      type="button"
                       variant="ghost"
                       size="sm"
                       aria-label={t.removeImage}
@@ -906,17 +1136,6 @@ export default function CarForm({
               </div>
             </div>
           ))}
-
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() =>
-              setImages((previous) => [...previous, { url: "", alt: "" }])
-            }
-          >
-            <Plus className="h-4 w-4" aria-hidden />
-            {t.addImage}
-          </Button>
         </CardContent>
       </Card>
 
@@ -929,11 +1148,10 @@ export default function CarForm({
             </p>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
           <Field
             label={t.fields.status}
             htmlFor="car-status"
-            className="max-w-md"
           >
             <Select
               id="car-status"
@@ -943,6 +1161,24 @@ export default function CarForm({
               {statusOptions.map((value) => (
                 <option key={value} value={value}>
                   {tEnum(dict, "carStatus", value)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field
+            label={t.fields.operationalStatus}
+            htmlFor="car-operational-status"
+          >
+            <Select
+              id="car-operational-status"
+              value={values.operationalStatus}
+              onChange={(event) =>
+                update("operationalStatus", event.target.value)
+              }
+            >
+              {CAR_OPERATIONAL_STATUSES.map((value) => (
+                <option key={value} value={value}>
+                  {tEnum(dict, "operationalStatus", value)}
                 </option>
               ))}
             </Select>

@@ -37,6 +37,12 @@ const fr = {
     PUBLISHED: "Publié",
     ARCHIVED: "Archivé",
   },
+  /** Car.operationalStatus — manual availability, RENTED stays derived. */
+  operationalStatus: {
+    AVAILABLE: "Disponible",
+    MAINTENANCE: "En maintenance",
+    UNAVAILABLE: "Indisponible",
+  },
   /** Booking.source enum values. */
   bookingSource: {
     WEB: "Site web",
@@ -146,6 +152,11 @@ export const enums: Record<Locale, typeof fr> = {
       PUBLISHED: "Published",
       ARCHIVED: "Archived",
     },
+    operationalStatus: {
+      AVAILABLE: "Available",
+      MAINTENANCE: "In maintenance",
+      UNAVAILABLE: "Unavailable",
+    },
     bookingSource: {
       WEB: "Website",
       ADMIN: "Admin panel",
@@ -237,6 +248,11 @@ export const enums: Record<Locale, typeof fr> = {
       DRAFT: "مسودة",
       PUBLISHED: "منشور",
       ARCHIVED: "مؤرشف",
+    },
+    operationalStatus: {
+      AVAILABLE: "متاحة",
+      MAINTENANCE: "قيد الصيانة",
+      UNAVAILABLE: "غير متاحة",
     },
     bookingSource: {
       WEB: "الموقع",

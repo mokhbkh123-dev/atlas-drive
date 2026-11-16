@@ -16,6 +16,7 @@ import {
   UserCog,
   Wrench,
   CalendarDays,
+  FileText,
   X,
   LayoutDashboard,
   Globe,
@@ -41,6 +42,7 @@ type NavKey =
   | "dashboard"
   | "fleet"
   | "reservations"
+  | "invoices"
   | "maintenance"
   | "customers"
   | "locations"
@@ -61,6 +63,7 @@ const ATLAS_NAV: { key: NavKey; href: string; icon: LucideIcon }[] = [
   { key: "dashboard", href: "/admin", icon: LayoutDashboard },
   { key: "fleet", href: "/admin/cars", icon: Car },
   { key: "reservations", href: "/admin/bookings", icon: CalendarDays },
+  { key: "invoices", href: "/admin/invoices", icon: FileText },
   { key: "maintenance", href: "/admin/maintenance", icon: Wrench },
   { key: "customers", href: "/admin/customers", icon: Users },
   { key: "locations", href: "/admin/locations", icon: MapPin },
@@ -208,7 +211,7 @@ export default function AdminShell({
           </svg>
           {!collapsed ? (
             <div className="text-center">
-              <div className="text-sm font-bold tracking-[0.25em] uppercase text-white">ATLAS DRIVE</div>
+              <div className="text-sm font-bold tracking-[0.25em] uppercase text-white">GESTCAR</div>
               <div className="text-[9px] font-medium uppercase tracking-[0.4em] text-[#e5b94f]/90 mt-0.5">CAR RENTAL</div>
             </div>
           ) : null}
@@ -236,10 +239,10 @@ export default function AdminShell({
           )}
         >
           {collapsed ? (
-            <PanelLeftOpen className="h-4 w-4" aria-hidden />
+            <PanelLeftOpen className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
           ) : (
             <>
-              <PanelLeftClose className="h-4 w-4 shrink-0" aria-hidden />
+              <PanelLeftClose className="h-4 w-4 shrink-0 rtl:-scale-x-100" aria-hidden />
               <span className="truncate text-xs">{t.sidebar.collapse}</span>
             </>
           )}
@@ -259,7 +262,7 @@ export default function AdminShell({
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 start-0 z-40 hidden flex-col bg-[#030609] border-r border-white/5 transition-[width] duration-200 lg:flex",
+          "fixed inset-y-0 start-0 z-40 hidden flex-col bg-[#030609] border-e border-white/5 transition-[width] duration-200 lg:flex print:hidden",
           collapsed ? "w-[76px]" : "w-[230px]"
         )}
       >
@@ -291,11 +294,11 @@ export default function AdminShell({
       {/* Workspace */}
       <div
         className={cn(
-          "flex min-h-screen flex-1 flex-col transition-[margin] duration-200",
+          "flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-200 print:ms-0",
           collapsed ? "lg:ms-[76px]" : "lg:ms-[230px]"
         )}
       >
-        <header className="sticky top-0 z-30 border-b border-[#202c3a] bg-[#080d14]">
+        <header className="sticky top-0 z-30 border-b border-[#202c3a] bg-[#080d14] print:hidden">
           <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
             <button
               type="button"
@@ -364,7 +367,7 @@ export default function AdminShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-6">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-6 print:p-0">{children}</main>
       </div>
     </div>
   );

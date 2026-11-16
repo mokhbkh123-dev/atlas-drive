@@ -8,11 +8,11 @@ const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const SUFFIX_LENGTH = 7;
 
 /**
- * Public booking reference: `AD` + YYMMDD + 7 crypto-random characters.
+ * Public booking reference: `GC` + YYMMDD + 7 crypto-random characters.
  * The date half stays readable for staff; the suffix carries the entropy, so
  * guessing one reservation does not reveal its neighbours.
  */
-export function generateRef(prefix = "AD"): string {
+export function generateRef(prefix = "GC"): string {
   const date = new Date();
   const y = String(date.getFullYear()).slice(-2);
   const m = String(date.getMonth() + 1).padStart(2, "0");

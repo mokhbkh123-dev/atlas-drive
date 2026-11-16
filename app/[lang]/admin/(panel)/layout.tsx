@@ -26,7 +26,12 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const lang = await resolveLocale(params);
-  return { title: getDict(lang).adminLayout.meta.title };
+  return {
+    title: getDict(lang).adminLayout.meta.title,
+    // Spec §14: nothing inside the panel may reach a search index, whatever
+    // session the crawler happens to present.
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function PanelLayout({

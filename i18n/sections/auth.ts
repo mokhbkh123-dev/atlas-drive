@@ -2,7 +2,7 @@ import type { Locale } from "../config";
 
 const fr = {
   meta: {
-    title: "Connexion - ATLAS DRIVE Admin",
+    title: "Connexion - GESTCAR Admin",
   },
   title: "Espace d'administration",
   subtitle: "Connectez-vous pour continuer",
@@ -36,7 +36,7 @@ export const auth: Record<Locale, typeof fr> = {
   fr,
   en: {
     meta: {
-      title: "Sign in - ATLAS DRIVE Admin",
+      title: "Sign in - GESTCAR Admin",
     },
     title: "Administration",
     subtitle: "Sign in to continue",
@@ -63,7 +63,7 @@ export const auth: Record<Locale, typeof fr> = {
   },
   ar: {
     meta: {
-      title: "تسجيل الدخول - لوحة تحكم ATLAS DRIVE",
+      title: "تسجيل الدخول - لوحة تحكم GESTCAR",
     },
     title: "لوحة الإدارة",
     subtitle: "سجّل الدخول للمتابعة",

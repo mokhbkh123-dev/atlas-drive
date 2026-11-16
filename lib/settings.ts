@@ -3,15 +3,21 @@ import { prisma } from "@/lib/prisma";
 /**
  * Keys the owner can set from `/admin/settings`.
  *
- * Every one of them is read back by a public page, so the form never offers a
- * field that changes nothing. `lib/whatsapp.ts`, the footer and the contact
- * page all resolve through this list.
+ * Every one of them changes how the site behaves or what it displays, so the
+ * form never offers a field that does nothing. `lib/whatsapp.ts`, the footer and
+ * the contact page resolve through this list; `lib/invoicing.ts` reads the VAT
+ * rate from it.
  */
 export const SETTING_KEYS = [
   "whatsapp_number",
   "contact_email",
   "contact_address",
   "contact_hours",
+  "facebook_url",
+  "instagram_url",
+  "tiktok_url",
+  "youtube_url",
+  "invoice_tax_rate",
 ] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];

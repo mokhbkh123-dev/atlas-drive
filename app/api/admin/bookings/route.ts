@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
 
       const booking = await tx.booking.create({
         data: {
-          publicRef: generateRef("AD"),
+          publicRef: generateRef("GC"),
           carId,
           customerName,
           customerPhone,

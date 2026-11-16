@@ -67,7 +67,7 @@ export default async function AboutPage({
           <div className="mt-7 max-w-3xl">
             <p className="eyebrow">{dict.about.eyebrow}</p>
             <h1 className="heading-display mt-4 text-balance text-4xl sm:text-5xl lg:text-[3.5rem]">
-              ATLAS <span className="text-bronze">DRIVE</span>
+              GEST<span className="text-bronze">CAR</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-8 text-muted">
               {dict.about.tagline}
@@ -124,7 +124,7 @@ export default async function AboutPage({
                 {photo ? (
                   <img
                     src={photo.url}
-                    alt={photo.alt || featuredCar?.name || "ATLAS DRIVE"}
+                    alt={photo.alt || featuredCar?.name || "GESTCAR"}
                     loading="lazy"
                     decoding="async"
                     className="aspect-[4/3] w-full object-cover"
@@ -142,7 +142,7 @@ export default async function AboutPage({
                     {dict.home.heroText}
                   </blockquote>
                   <figcaption className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-bronze-light">
-                    ATLAS DRIVE
+                    GESTCAR
                   </figcaption>
                 </div>
               </figure>
@@ -192,7 +192,7 @@ export default async function AboutPage({
             <div className="max-w-2xl">
               <p className="eyebrow">{dict.services.subtitle}</p>
               <h2 className="heading-display mt-3 text-3xl sm:text-4xl">
-                {dict.services.title} <span className="text-bronze">{dict.services.titleHighlight}</span>
+                {dict.services.title} <span className="text-bronze-dark">{dict.services.titleHighlight}</span>
               </h2>
             </div>
             <Link href={`/${lang}/services`} className="btn-outline-dark self-start sm:self-auto">

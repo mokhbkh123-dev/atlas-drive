@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Mail, Menu, Mountain, X } from "lucide-react";
+import { ArrowUpRight, Mail, Menu, X } from "lucide-react";
 
-import LanguageSwitcher from "@/components/LanguageSwitcher";
+import LanguageSwitcher, { CompactLanguageSwitcher } from "@/components/LanguageSwitcher";
 import ThemeToggle from "@/components/ThemeToggle";
 import { getDict, type Locale } from "@/i18n";
 
@@ -23,7 +23,6 @@ export default function Navbar({ lang }: { lang: Locale }) {
   const pathname = usePathname();
   const dict = getDict(lang);
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   // Current path without the /xx locale prefix.
   const pathWithoutLocale = pathname.replace(/^\/(fr|en|ar)(?=\/|$)/, "") || "/";
@@ -33,13 +32,6 @@ export default function Navbar({ lang }: { lang: Locale }) {
     label: dict.navbar[key],
     active: pathWithoutLocale === (navHrefs[key] || "/"),
   }));
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -56,68 +48,66 @@ export default function Navbar({ lang }: { lang: Locale }) {
   }, [open]);
 
   return (
-    <header
-      className={`sticky inset-x-0 top-0 z-50 border-b bg-forest transition-shadow duration-300 ${
-        scrolled
-          ? "border-white/10 shadow-[0_10px_30px_-22px_rgba(0,0,0,0.9)]"
-          : "border-white/5"
-      }`}
-    >
+    <>
+      <header className="site-header sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-header shadow-[0_14px_32px_-30px_rgba(0,0,0,0.9)]">
       <nav
         aria-label="Main navigation"
-        className="container-site flex h-16 items-center justify-between gap-4"
+        className="container-site relative flex h-16 items-center justify-between gap-4 sm:h-[72px]"
       >
-        <Link
-          href={`/${lang}`}
-          aria-label="ATLAS DRIVE"
-          className="group flex shrink-0 items-center gap-2.5"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-md border border-bronze/40 bg-bronze/15 transition-colors group-hover:bg-bronze/25">
-            <Mountain className="h-5 w-5 text-bronze-light" aria-hidden />
-          </span>
-          <span className="leading-none">
-            <span className="block font-display text-base font-bold tracking-[0.16em] text-white sm:text-lg">
-              ATLAS <span className="text-bronze-light">DRIVE</span>
-            </span>
-            <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.22em] text-white/70">
-              {dict.navbar.logoTagline}
-            </span>
-          </span>
+        <Link href={`/${lang}`} aria-label="GESTCAR" className="flex shrink-0 items-center">
+          <img
+            src="/brand/gestcar-logo.png"
+            alt="GESTCAR"
+            width={196}
+            height={100}
+            decoding="async"
+            className="h-9 w-auto sm:h-[52px]"
+          />
         </Link>
 
-        <div className="hidden items-center gap-8 lg:flex xl:gap-10">
+        <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 lg:flex xl:gap-8">
           {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={item.active ? "page" : undefined}
-              className={`group relative flex min-h-11 items-center text-[13px] font-medium transition-colors ${
+              className={`group flex h-[72px] items-center whitespace-nowrap text-[13px] font-medium tracking-[0.01em] transition-colors ${
                 item.active ? "text-white" : "text-white/70 hover:text-white"
               }`}
             >
-              {item.label}
-              <span
-                aria-hidden
-                className={`absolute inset-x-0 -bottom-0.5 h-0.5 origin-center rounded-full bg-bronze-light transition-transform duration-300 ${
-                  item.active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                }`}
-              />
+              <span className="relative py-1.5">
+                {item.label}
+                <span
+                  aria-hidden
+                  className={`absolute inset-x-0 bottom-0 h-[2px] origin-center rounded-full bg-bronze-light transition-transform duration-200 ${
+                    item.active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                  }`}
+                />
+              </span>
             </Link>
           ))}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <ThemeToggle lang={lang} />
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <CompactLanguageSwitcher lang={lang} />
 
-          <div className="hidden lg:block">
+          <div className="hidden sm:block">
             <LanguageSwitcher lang={lang} />
+          </div>
+
+          <div className="hidden md:block">
+            <ThemeToggle lang={lang} />
           </div>
 
           <Link
             href={`/${lang}/booking`}
-            className="hidden min-h-9 items-center rounded-full bg-bronze px-4 text-[11px] font-bold uppercase tracking-[0.1em] text-bronze-foreground transition-colors hover:bg-bronze-dark sm:inline-flex"
+            className="group inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-bronze px-2.5 text-[10px] font-bold uppercase tracking-[0.04em] text-bronze-foreground shadow-[0_8px_20px_-14px_rgba(198,155,69,0.9)] transition-colors hover:bg-bronze-light sm:h-[38px] sm:gap-1.5 sm:px-4 sm:text-[12px] sm:tracking-[0.06em]"
           >
             {dict.navbar.book}
+            <ArrowUpRight
+              className="hidden h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:inline-block rtl:-scale-x-100"
+              aria-hidden
+            />
           </Link>
 
           <button
@@ -126,44 +116,58 @@ export default function Navbar({ lang }: { lang: Locale }) {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? dict.navbar.close : dict.navbar.menu}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/20 text-white transition-colors hover:border-bronze-light hover:text-bronze-light lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white transition-colors hover:border-bronze-light hover:text-bronze-light lg:hidden"
           >
             {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
           </button>
         </div>
       </nav>
+      </header>
 
+      {/* Outside the header so position: fixed is not trapped by the bar. */}
       {open && (
         <div
           id="mobile-menu"
           role="dialog"
           aria-modal="true"
           aria-label={dict.navbar.menu}
-          className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-forest-deep lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-forest-deep sm:top-[72px] lg:hidden"
         >
           <div className="container-site flex min-h-full flex-col py-6">
             <nav aria-label="Mobile navigation" className="flex flex-col">
-              {navItems.map((item) => (
+              {navItems.map((item, index) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
                   aria-current={item.active ? "page" : undefined}
-                  className={`flex min-h-14 items-center justify-between border-b border-white/10 text-lg font-medium transition-colors ${
+                  className={`flex min-h-16 items-center gap-4 border-b border-white/10 text-lg font-medium transition-colors ${
                     item.active ? "text-bronze-light" : "text-white/85 hover:text-white"
                   }`}
                 >
+                  <span
+                    aria-hidden
+                    className="text-[10px] font-bold tracking-[0.18em] text-white/35"
+                  >
+                    0{index + 1}
+                  </span>
                   <span>{item.label}</span>
-                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-bronze/60" />
+                  <ArrowUpRight
+                    className="ms-auto h-4 w-4 text-white/30 rtl:-scale-x-100"
+                    aria-hidden
+                  />
                 </Link>
               ))}
             </nav>
 
-            <div className="mt-7 rounded-xl border border-white/10 bg-white/[0.04] p-4">
-              <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
-                {dict.common.switchLanguage}
-              </p>
-              <LanguageSwitcher lang={lang} />
+            <div className="mt-7 flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.04] p-4">
+              <div>
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                  {dict.common.switchLanguage}
+                </p>
+                <LanguageSwitcher lang={lang} />
+              </div>
+              <ThemeToggle lang={lang} />
             </div>
 
             <div className="mt-auto space-y-3 pt-8">
@@ -173,6 +177,7 @@ export default function Navbar({ lang }: { lang: Locale }) {
                 className="btn-primary w-full"
               >
                 {dict.navbar.book}
+                <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
               </Link>
               <a
                 href="mailto:contact@atlasdrive.ma"
@@ -185,6 +190,6 @@ export default function Navbar({ lang }: { lang: Locale }) {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

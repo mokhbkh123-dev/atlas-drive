@@ -1,8 +1,9 @@
 /**
  * Smoke test for the admin auth flow (run against `npm run start`).
  *   node scripts/smoke-admin.mjs
+ *   SMOKE_BASE=http://localhost:3111 node scripts/smoke-admin.mjs
  */
-const BASE = "http://localhost:3000";
+const BASE = process.env.SMOKE_BASE || "http://localhost:3000";
 
 function fmt(res) {
   return `${res.status} ${res.url || ""} ${res.headers.get("location") || ""}`;
@@ -63,7 +64,7 @@ async function run() {
   res = await fetch(`${BASE}/fr/admin`, authed);
   const html = await res.text();
   ok("authenticated /fr/admin → 200", res.status === 200, String(res.status));
-  ok("dashboard HTML contains admin shell", html.includes("ATLAS DRIVE"));
+  ok("dashboard HTML contains admin shell", html.includes("GESTCAR"));
 
   // 7. /fr/admin/login while authenticated → redirect to /fr/admin
   res = await fetch(`${BASE}/fr/admin/login`, authed);
@@ -87,7 +88,127 @@ async function run() {
   const search = await res.json().catch(() => ({}));
   ok("GET /api/admin/search → 200 + groups", res.status === 200 && Array.isArray(search.groups), String(res.status));
 
-  // 10. Logout revokes session
+  // 10. Fleet lifecycle — the vehicle created here is removed again below.
+  const json = { cookie, "content-type": "application/json" };
+  const plate = `SMK${Date.now().toString().slice(-6)}`;
+  const smokeCar = {
+    brand: "Smoke",
+    model: "Runner",
+    name: `Smoke ${plate}`,
+    year: 2024,
+    category: "SUV",
+    transmission: "Automatique",
+    fuelType: "Essence",
+    seats: 5,
+    doors: 5,
+    dailyPrice: 900,
+    deposit: 5000,
+    plateNumber: plate,
+    internalCode: `INT-${plate}`,
+    status: "DRAFT",
+    operationalStatus: "MAINTENANCE",
+    insuranceExpiryAt: "2027-01-15",
+    technicalInspectionAt: "2026-12-01",
+    features: ["Climatisation"],
+    images: [
+      { url: "/uploads/cars/smoke-a.jpg", alt: "cover", isCover: true },
+      { url: "/uploads/cars/smoke-b.jpg", alt: "second", isCover: false },
+    ],
+  };
+
+  res = await fetch(`${BASE}/api/admin/cars`, {
+    method: "POST",
+    headers: json,
+    body: JSON.stringify(smokeCar),
+  });
+  const created = await res.json().catch(() => ({}));
+  ok(
+    "POST /api/admin/cars → 201 + compliance dates",
+    res.status === 201 &&
+      created.car?.plateNumber === plate &&
+      created.car?.operationalStatus === "MAINTENANCE" &&
+      String(created.car?.insuranceExpiryAt || "").startsWith("2027-01-15"),
+    `${res.status} ${JSON.stringify(created).slice(0, 120)}`
+  );
+
+  const sourceId = created.car?.id;
+  let dupId = null;
+  if (sourceId) {
+    res = await fetch(`${BASE}/api/admin/cars/${sourceId}/duplicate`, {
+      method: "POST",
+      headers: json,
+      body: JSON.stringify({ nameSuffix: "(test)" }),
+    });
+    const dup = await res.json().catch(() => ({}));
+    dupId = dup.car?.id || null;
+    ok(
+      "duplicate → 201 draft without plate/internal code",
+      res.status === 201 &&
+        dup.car?.status === "DRAFT" &&
+        dup.car?.plateNumber == null &&
+        dup.car?.internalCode == null &&
+        dup.car?.operationalStatus === "AVAILABLE" &&
+        dup.car?.name.includes("(test)"),
+      `${res.status} ${JSON.stringify(dup).slice(0, 160)}`
+    );
+
+    if (dupId) {
+      res = await fetch(`${BASE}/fr/admin/cars/${dupId}`, authed);
+      const dupHtml = await res.text();
+      ok(
+        "duplicate detail keeps both gallery images",
+        res.status === 200 &&
+          dupHtml.includes("/uploads/cars/smoke-a.jpg") &&
+          dupHtml.includes("/uploads/cars/smoke-b.jpg"),
+        String(res.status)
+      );
+
+      const setStatus = async (value) => {
+        const r = await fetch(`${BASE}/api/admin/cars/${dupId}`, {
+          method: "PUT",
+          headers: json,
+          body: JSON.stringify({ status: value }),
+        });
+        const b = await r.json().catch(() => ({}));
+        return [r.status, b.car?.status];
+      };
+
+      const [pubStatus, pubCar] = await setStatus("PUBLISHED");
+      ok("publish → PUBLISHED", pubStatus === 200 && pubCar === "PUBLISHED", `${pubStatus} ${pubCar}`);
+
+      res = await fetch(`${BASE}/fr/admin/cars`, authed);
+      const listHtml = await res.text();
+      ok(
+        "fleet list renders the published duplicate",
+        res.status === 200 && listHtml.includes("(test)"),
+        String(res.status)
+      );
+
+      const [archStatus, archCar] = await setStatus("ARCHIVED");
+      ok("archive → ARCHIVED", archStatus === 200 && archCar === "ARCHIVED", `${archStatus} ${archCar}`);
+
+      res = await fetch(`${BASE}/api/admin/cars/${dupId}`, {
+        method: "PUT",
+        headers: json,
+        body: JSON.stringify({ status: "NOT_A_STATUS" }),
+      });
+      ok("invalid status → 400", res.status === 400, String(res.status));
+    }
+  }
+
+  res = await fetch(`${BASE}/api/admin/cars/does-not-exist/duplicate`, {
+    method: "POST",
+    headers: json,
+    body: JSON.stringify({}),
+  });
+  ok("duplicate unknown vehicle → 404", res.status === 404, String(res.status));
+
+  // Cleanup: only the two rows this run created.
+  for (const id of [dupId, sourceId].filter(Boolean)) {
+    await fetch(`${BASE}/api/admin/cars/${id}`, { method: "DELETE", headers: { cookie } });
+  }
+
+  // 11. Logout revokes session
   res = await fetch(`${BASE}/api/admin/auth/logout`, { method: "POST", headers: { cookie } });
   ok("logout → 200", res.status === 200, String(res.status));
   res = await fetch(`${BASE}/fr/admin`, authed);
@@ -97,12 +218,12 @@ async function run() {
     fmt(res)
   );
 
-  // 11. Arabic RTL page renders
+  // 12. Arabic RTL page renders
   res = await fetch(`${BASE}/ar/admin/login`);
   const arHtml = await res.text();
   ok("ar/admin/login renders RTL", res.status === 200 && arHtml.includes('dir="rtl"'), String(res.status));
 
-  // 12. Public site intact
+  // 13. Public site intact
   res = await fetch(`${BASE}/fr`);
   ok("public /fr still 200", res.status === 200, String(res.status));
 

@@ -2,177 +2,292 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CalendarDays, ChevronDown, MapPin, Search, SlidersHorizontal } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronDown,
+  Clock,
+  MapPin,
+  Search,
+} from "lucide-react";
 
 import { getDict, type Locale } from "@/i18n";
+import { groupLocationOptions } from "@/lib/locations";
+import { TIME_OPTIONS } from "@/lib/utils";
 
 export type SearchOption = { value: string; label: string };
 
 /**
- * Home-page rental search. It filters the fleet listing by category and
- * carries the chosen dates and pickup city through to the booking request.
+ * Rental search. It filters the fleet listing and carries the whole journey —
+ * both places, both dates and both hours — through to the booking request.
  */
 export default function SearchBar({
   lang,
-  categories,
   cities,
   initialCategory = "",
   initialCity = "",
+  initialReturnCity = "",
   initialPickupDate = "",
+  initialPickupTime = "",
   initialReturnDate = "",
+  initialReturnTime = "",
 }: {
   lang: Locale;
-  categories: SearchOption[];
   cities: SearchOption[];
   initialCategory?: string;
   initialCity?: string;
+  initialReturnCity?: string;
   initialPickupDate?: string;
+  initialPickupTime?: string;
   initialReturnDate?: string;
+  initialReturnTime?: string;
 }) {
   const dict = getDict(lang);
   const router = useRouter();
 
-  const [city, setCity] = useState(initialCity);
+  const { airports, cities: towns } = groupLocationOptions(cities, dict.search.airports);
+
+  const [pickupCity, setPickupCity] = useState(initialCity);
+  const [returnCity, setReturnCity] = useState(initialReturnCity);
   const [pickupDate, setPickupDate] = useState(initialPickupDate);
+  const [pickupTime, setPickupTime] = useState(initialPickupTime || "10:00");
   const [returnDate, setReturnDate] = useState(initialReturnDate);
-  const [category, setCategory] = useState(initialCategory);
+  const [returnTime, setReturnTime] = useState(initialReturnTime || "10:00");
+  const [category] = useState(initialCategory);
+
+  const labelOf = (value: string) =>
+    [...airports, ...towns].find((option) => option.value === value)?.label ?? "";
+  const isAirport = (value: string) => airports.some((option) => option.value === value);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     const params = new URLSearchParams();
     if (category) params.set("category", category);
-    if (city) params.set("city", city);
-    if (pickupDate) params.set("pickupDate", pickupDate);
-    if (returnDate) params.set("returnDate", returnDate);
+
+    if (pickupCity) {
+      params.set("city", pickupCity);
+      // Airports keep their precise name for the request form; city names are
+      // re-localized on the booking page.
+      if (isAirport(pickupCity)) params.set("pickupLocation", labelOf(pickupCity));
+    }
+    if (returnCity) {
+      params.set("returnCity", returnCity);
+      if (isAirport(returnCity)) params.set("returnLocation", labelOf(returnCity));
+    }
+
+    if (pickupDate) {
+      params.set("pickupDate", pickupDate);
+      if (pickupTime) params.set("pickupTime", pickupTime);
+    }
+    if (returnDate) {
+      params.set("returnDate", returnDate);
+      if (returnTime) params.set("returnTime", returnTime);
+    }
+
     const query = params.toString();
     router.push(`/${lang}/cars${query ? `?${query}` : ""}`);
-  };
-
-  const swapDates = () => {
-    if (!pickupDate && !returnDate) return;
-    setPickupDate(returnDate);
-    setReturnDate(pickupDate);
   };
 
   return (
     <form
       onSubmit={submit}
-      className="card-site grid gap-3 p-3 shadow-[var(--shadow-raised)] sm:grid-cols-2 lg:grid-cols-[1.15fr_1fr_1fr_1fr_auto] lg:items-end"
+      className="rounded-xl border border-line bg-paper p-2 shadow-[var(--shadow-raised)]"
     >
-      <Cell
-        icon={<MapPin className="h-4 w-4" aria-hidden />}
-        label={dict.booking.labels.pickupLocation}
-        isSelect
-      >
-        <select
-          name="city"
-          value={city}
-          onChange={(event) => setCity(event.target.value)}
-          className="w-full appearance-none bg-transparent pe-5 text-sm font-medium text-ink focus:outline-none"
-          aria-label={dict.booking.labels.pickupLocation}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-2.5 lg:grid-cols-[1.05fr_1.15fr_1.05fr_1.15fr_auto] lg:gap-0">
+        <Field
+          className="order-1 sm:order-none"
+          icon={<MapPin className="h-4 w-4" aria-hidden />}
+          label={dict.search.pickupLocation}
         >
-          <option value="">{dict.search.anyCity}</option>
-          {cities.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </Cell>
+          <Select
+            value={pickupCity}
+            onChange={setPickupCity}
+            label={dict.search.pickupLocation}
+            placeholder={dict.search.selectLocation}
+            airports={airports}
+            towns={towns}
+            airportsLabel={dict.search.airportsGroup}
+            townsLabel={dict.search.citiesGroup}
+          />
+        </Field>
 
-      <Cell icon={<CalendarDays className="h-4 w-4" aria-hidden />} label={dict.search.pickupDate}>
-        <input
-          type="date"
-          name="pickupDate"
-          value={pickupDate}
-          onChange={(event) => setPickupDate(event.target.value)}
-          className="w-full bg-transparent text-sm font-medium text-ink focus:outline-none"
-          aria-label={dict.search.pickupDate}
-        />
-      </Cell>
-
-      <Cell
-        icon={
-          <button
-            type="button"
-            onClick={swapDates}
-            className="rounded p-0.5 text-bronze transition-colors hover:bg-bronze-soft"
-            aria-label={dict.search.swapDates}
-          >
-            <CalendarDays className="h-4 w-4" aria-hidden />
-          </button>
-        }
-        label={dict.search.returnDate}
-      >
-        <input
-          type="date"
-          name="returnDate"
-          value={returnDate}
-          min={pickupDate || undefined}
-          onChange={(event) => setReturnDate(event.target.value)}
-          className="w-full bg-transparent text-sm font-medium text-ink focus:outline-none"
-          aria-label={dict.search.returnDate}
-        />
-      </Cell>
-
-      <Cell
-        icon={<SlidersHorizontal className="h-4 w-4" aria-hidden />}
-        label={dict.search.carType}
-        isSelect
-      >
-        <select
-          name="category"
-          value={category}
-          onChange={(event) => setCategory(event.target.value)}
-          className="w-full appearance-none bg-transparent pe-5 text-sm font-medium text-ink focus:outline-none"
-          aria-label={dict.search.carType}
+        <Field
+          className="order-3 sm:order-none"
+          icon={<CalendarDays className="h-4 w-4" aria-hidden />}
+          label={dict.search.pickupDate}
         >
-          <option value="">{dict.search.anyCar}</option>
-          {categories.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </Cell>
+          <input
+            type="date"
+            name="pickupDate"
+            value={pickupDate}
+            onChange={(event) => setPickupDate(event.target.value)}
+            aria-label={dict.search.pickupDate}
+            className="w-full min-w-0 bg-transparent text-[11px] font-semibold text-ink focus:outline-none sm:w-auto sm:flex-1 sm:text-[13px] [color-scheme:light] dark:[color-scheme:dark]"
+          />
+          <TimeSelect value={pickupTime} onChange={setPickupTime} label={dict.search.pickupTime} />
+        </Field>
 
-      <button type="submit" className="btn-primary h-full min-h-12 w-full lg:w-auto lg:px-6">
-        <Search className="h-4 w-4" aria-hidden />
-        <span>{dict.search.submit}</span>
-      </button>
+        <Field
+          className="order-2 sm:order-none"
+          icon={<MapPin className="h-4 w-4" aria-hidden />}
+          label={dict.search.dropoffLocation}
+        >
+          <Select
+            value={returnCity}
+            onChange={setReturnCity}
+            label={dict.search.dropoffLocation}
+            placeholder={dict.search.selectLocation}
+            airports={airports}
+            towns={towns}
+            airportsLabel={dict.search.airportsGroup}
+            townsLabel={dict.search.citiesGroup}
+          />
+        </Field>
+
+        <Field
+          className="order-4 sm:order-none"
+          icon={<CalendarDays className="h-4 w-4" aria-hidden />}
+          label={dict.search.returnDate}
+        >
+          <input
+            type="date"
+            name="returnDate"
+            value={returnDate}
+            min={pickupDate || undefined}
+            onChange={(event) => setReturnDate(event.target.value)}
+            aria-label={dict.search.returnDate}
+            className="w-full min-w-0 bg-transparent text-[11px] font-semibold text-ink focus:outline-none sm:w-auto sm:flex-1 sm:text-[13px] [color-scheme:light] dark:[color-scheme:dark]"
+          />
+          <TimeSelect value={returnTime} onChange={setReturnTime} label={dict.search.returnTime} />
+        </Field>
+
+        <button
+          type="submit"
+          className="btn-primary order-5 col-span-2 min-h-12 w-full !text-[13px] sm:order-none sm:min-h-[3.25rem] lg:col-span-1 lg:ms-2 lg:w-auto lg:px-6"
+        >
+          <Search className="h-4 w-4" aria-hidden />
+          <span>{dict.search.submit}</span>
+        </button>
+      </div>
     </form>
   );
 }
 
-function Cell({
+function Field({
   icon,
   label,
   children,
-  isSelect = false,
+  className = "",
 }: {
   icon: React.ReactNode;
   label: string;
   children: React.ReactNode;
-  /** Native selects would paint their own light box on a dark card. */
-  isSelect?: boolean;
+  className?: string;
 }) {
   return (
-    <label className="flex items-center gap-3 rounded-lg border border-line px-3 py-2.5 transition-colors focus-within:border-bronze hover:border-line-strong">
-      <span className="text-bronze">{icon}</span>
+    <label
+      className={`flex min-h-[3.5rem] min-w-0 cursor-pointer items-center gap-0.5 rounded-lg border border-line/70 px-2 py-1.5 transition-colors hover:border-line-strong focus-within:border-bronze/70 focus-within:bg-cream/40 sm:min-h-[3.75rem] sm:gap-2 sm:px-3 sm:py-2 lg:rounded-none lg:border-0 lg:border-e lg:border-line/80 lg:hover:bg-cream/40 lg:last-of-type:border-e-0 ${className}`}
+    >
+      <span className="shrink-0 text-bronze-dark [&>svg]:h-3 [&>svg]:w-3 sm:[&>svg]:h-4 sm:[&>svg]:w-4">
+        {icon}
+      </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-muted">
+        <span className="block truncate text-[8.5px] font-bold uppercase tracking-[0.04em] text-muted sm:text-[9.5px] sm:tracking-[0.13em]">
           {label}
         </span>
-        <span className="relative mt-0.5 block">
+        <span className="mt-0.5 flex min-w-0 flex-col items-start gap-0.5 sm:mt-1 sm:flex-row sm:items-center sm:gap-1.5">
           {children}
-          {isSelect && (
-            <ChevronDown
-              className="pointer-events-none absolute end-0 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
-              aria-hidden
-            />
-          )}
         </span>
       </span>
     </label>
+  );
+}
+
+function Select({
+  value,
+  onChange,
+  label,
+  placeholder,
+  airports,
+  towns,
+  airportsLabel,
+  townsLabel,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  placeholder: string;
+  airports: SearchOption[];
+  towns: SearchOption[];
+  airportsLabel: string;
+  townsLabel: string;
+}) {
+  return (
+    <span className="relative flex min-w-0 flex-1 items-center">
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-label={label}
+        className="w-full min-w-0 appearance-none truncate bg-transparent pe-3 text-[11px] font-semibold text-ink focus:outline-none sm:pe-5 sm:text-[13px]"
+      >
+        <option value="">{placeholder}</option>
+        {airports.length > 0 && (
+          <optgroup label={airportsLabel}>
+            {airports.map((option) => (
+              <option key={`airport-${option.value}`} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </optgroup>
+        )}
+        {towns.length > 0 && (
+          <optgroup label={townsLabel}>
+            {towns.map((option) => (
+              <option key={`town-${option.value}`} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </optgroup>
+        )}
+      </select>
+      <ChevronDown
+        className="pointer-events-none absolute end-0 h-3 w-3 text-muted sm:h-3.5 sm:w-3.5"
+        aria-hidden
+      />
+    </span>
+  );
+}
+
+function TimeSelect({
+  value,
+  onChange,
+  label,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+}) {
+  return (
+    <span className="flex items-center gap-1 sm:shrink-0 sm:border-s sm:border-line sm:ps-1.5">
+      <Clock className="inline-block h-3 w-3 text-muted lg:hidden" aria-hidden />
+      <span className="relative inline-flex items-center">
+        <select
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-label={label}
+          className="appearance-none bg-transparent pe-2.5 text-[10.5px] font-semibold text-ink focus:outline-none sm:pe-3 sm:text-[13px]"
+        >
+          <option value="">—</option>
+          {TIME_OPTIONS.map((time) => (
+            <option key={time} value={time}>
+              {time}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          className="pointer-events-none absolute end-0 h-3 w-3 text-muted"
+          aria-hidden
+        />
+      </span>
+    </span>
   );
 }

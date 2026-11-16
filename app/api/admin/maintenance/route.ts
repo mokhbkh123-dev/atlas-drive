@@ -18,7 +18,10 @@ export async function GET() {
     return NextResponse.json({ success: true, maintenances }, { status: 200 });
   } catch (error) {
     console.error("Get maintenance error:", error);
-    return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Erreur serveur", code: "SERVER_ERROR" },
+      { status: 500 }
+    );
   }
 }
 
@@ -31,12 +34,18 @@ export async function POST(req: NextRequest) {
     const { carId, type, startAt, endAt, nextServiceAt, mileage, cost, provider, description, notes, status } = body;
 
     if (!carId || !startAt || !endAt) {
-      return NextResponse.json({ error: "Données invalides" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Données invalides", code: "REQUIRED_FIELDS" },
+        { status: 400 }
+      );
     }
 
     const car = await prisma.car.findUnique({ where: { id: carId } });
     if (!car) {
-      return NextResponse.json({ error: "Véhicule introuvable" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Véhicule introuvable", code: "CAR_NOT_FOUND" },
+        { status: 404 }
+      );
     }
 
     const maintenance = await prisma.maintenance.create({
@@ -65,6 +74,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, maintenance }, { status: 201 });
   } catch (error) {
     console.error("Create maintenance error:", error);
-    return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Erreur serveur", code: "SERVER_ERROR" },
+      { status: 500 }
+    );
   }
 }

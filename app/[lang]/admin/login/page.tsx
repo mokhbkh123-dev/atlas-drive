@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Car } from "lucide-react";
 
@@ -7,6 +8,20 @@ import { getSession } from "@/lib/auth";
 import { getDict, resolveLocale } from "@/i18n";
 
 export const dynamic = "force-dynamic";
+
+// Spec §14: a private screen has no business in a search index, and its title
+// belongs to the panel rather than to the shop window.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const lang = await resolveLocale(params);
+  return {
+    title: getDict(lang).auth.title,
+    robots: { index: false, follow: false },
+  };
+}
 
 /**
  * Standalone login screen — sits outside the (panel) route group so it never

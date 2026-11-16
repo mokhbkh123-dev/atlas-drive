@@ -1,10 +1,10 @@
 import type { Locale } from "../config";
 
 const fr = {
-  brand: "ATLAS DRIVE",
+  brand: "GESTCAR",
   panelBadge: "Admin",
   meta: {
-    title: "Administration - ATLAS DRIVE",
+    title: "Administration - GESTCAR",
   },
   nav: {
     dashboard: "Vue d'ensemble",
@@ -102,10 +102,10 @@ const fr = {
 export const adminLayout: Record<Locale, typeof fr> = {
   fr,
   en: {
-    brand: "ATLAS DRIVE",
+    brand: "GESTCAR",
     panelBadge: "Admin",
     meta: {
-      title: "Administration - ATLAS DRIVE",
+      title: "Administration - GESTCAR",
     },
     nav: {
       dashboard: "Overview",
@@ -195,10 +195,10 @@ export const adminLayout: Record<Locale, typeof fr> = {
     backToSite: "View website",
   },
   ar: {
-    brand: "ATLAS DRIVE",
+    brand: "GESTCAR",
     panelBadge: "الإدارة",
     meta: {
-      title: "الإدارة - ATLAS DRIVE",
+      title: "الإدارة - GESTCAR",
     },
     nav: {
       dashboard: "نظرة عامة",

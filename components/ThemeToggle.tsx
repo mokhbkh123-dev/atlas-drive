@@ -36,7 +36,7 @@ export default function ThemeToggle({ lang }: { lang: Locale }) {
       aria-label={isDark ? dict.common.themeToLight : dict.common.themeToDark}
       aria-pressed={isDark}
       title={isDark ? dict.common.themeToLight : dict.common.themeToDark}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/20 text-white/80 transition-colors hover:border-bronze-light hover:text-bronze-light"
+      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-bronze-light hover:bg-white/[0.06] hover:text-bronze-light"
     >
       <Moon className="h-5 w-5 dark:hidden" aria-hidden />
       <Sun className="hidden h-5 w-5 dark:block" aria-hidden />

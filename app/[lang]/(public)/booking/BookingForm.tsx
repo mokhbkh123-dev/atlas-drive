@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ImageOff, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
-import { getDict, type Locale } from "@/i18n";
+import { useRouter } from "next/navigation";
+import { ArrowRight, ImageOff, MapPin, ShieldCheck } from "lucide-react";
+import { getDict, tApiError, type Locale } from "@/i18n";
 import { calculateRentalDuration } from "@/lib/booking-pricing";
+import { TIME_OPTIONS, withTime } from "@/lib/utils";
 
 type Car = {
   id: string;
@@ -18,42 +20,61 @@ export default function BookingForm({
   cars,
   selectedCarId,
   lang,
-  whatsappNumber,
-  initialPickupAt = "",
-  initialReturnAt = "",
+  initialPickupDate = "",
+  initialPickupTime = "10:00",
+  initialReturnDate = "",
+  initialReturnTime = "10:00",
   initialPickupLocation = "",
+  initialReturnLocation = "",
 }: {
   cars: Car[];
   selectedCarId?: string;
   lang: Locale;
-  whatsappNumber: string | null;
-  initialPickupAt?: string;
-  initialReturnAt?: string;
+  initialPickupDate?: string;
+  initialPickupTime?: string;
+  initialReturnDate?: string;
+  initialReturnTime?: string;
   initialPickupLocation?: string;
+  initialReturnLocation?: string;
 }) {
   const dict = getDict(lang);
+  const router = useRouter();
+  const submitting = useRef(false);
   const [formData, setFormData] = useState({
     carId: selectedCarId || "",
     firstName: "",
     lastName: "",
     customerPhone: "",
-    pickupAt: initialPickupAt,
-    returnAt: initialReturnAt,
+    pickupDate: initialPickupDate,
+    pickupTime: initialPickupTime,
+    returnDate: initialReturnDate,
+    returnTime: initialReturnTime,
     pickupLocation: initialPickupLocation,
-    returnLocation: "",
+    returnLocation: initialReturnLocation,
     customerNotes: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
 
   const selectedCar = cars.find((c) => c.id === formData.carId);
 
+  // The API receives the exact wall clock when a time was chosen; a bare date
+  // stays a bare date, so older links keep the behaviour they had.
+  const pickupAt = withTime(formData.pickupDate, formData.pickupTime);
+  const returnAt = withTime(formData.returnDate, formData.returnTime);
+
   // Duration only: the total is priced on the server, never shown here.
-  const rental = calculateRentalDuration(formData.pickupAt, formData.returnAt);
+  const rental = calculateRentalDuration(pickupAt ?? "", returnAt ?? "");
   const days = rental.days;
 
-  const handleWhatsAppBooking = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting.current) return;
     setLoading(true);
     setError("");
 
@@ -78,12 +99,12 @@ export default function BookingForm({
       setLoading(false);
       return;
     }
-    if (!formData.pickupAt) {
+    if (!formData.pickupDate) {
       setError(dict.booking?.errors?.pickupDate || "Pickup date is required");
       setLoading(false);
       return;
     }
-    if (!formData.returnAt) {
+    if (!formData.returnDate) {
       setError(dict.booking?.errors?.returnDate || "Return date is required");
       setLoading(false);
       return;
@@ -94,8 +115,8 @@ export default function BookingForm({
       return;
     }
 
-    const pickup = new Date(formData.pickupAt);
-    const ret = new Date(formData.returnAt);
+    const pickup = new Date(pickupAt ?? "");
+    const ret = new Date(returnAt ?? "");
     if (ret <= pickup) {
       setError(dict.booking?.errors?.invalidDates || "Return date must be after pickup date");
       setLoading(false);
@@ -114,17 +135,9 @@ export default function BookingForm({
       return;
     }
 
-    // The owner WhatsApp number must be configured server-side.
-    // Never invent a fallback number: block the request instead.
-    if (!whatsappNumber) {
-      setError(dict.booking.whatsappMissing);
-      setLoading(false);
-      return;
-    }
-
-    // Save booking request to DB first if possible
+    submitting.current = true;
     try {
-      await fetch("/api/booking", {
+      const response = await fetch("/api/booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -132,34 +145,26 @@ export default function BookingForm({
           customerName: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
           customerPhone: formData.customerPhone.trim(),
           customerEmail: null,
-          pickupAt: formData.pickupAt,
-          returnAt: formData.returnAt,
+          pickupAt,
+          returnAt,
           pickupLocation: formData.pickupLocation.trim(),
           returnLocation: formData.returnLocation.trim() || formData.pickupLocation.trim(),
           customerNotes: formData.customerNotes.trim() || null,
         }),
       });
-    } catch (err) {
-      // Continue to WhatsApp even if saving fails
-      console.error("Failed to save booking request:", err);
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        setError(tApiError(dict, data?.code, { ...data, error: dict.booking.sendError }));
+      } else if (data?.success === true && typeof data.publicRef === "string" && data.publicRef) {
+        router.replace(`/${lang}/booking/confirmation?ref=${encodeURIComponent(data.publicRef)}`);
+        return;
+      } else {
+        setError(dict.booking.sendError);
+      }
+    } catch {
+      setError(dict.booking.sendError);
     }
-
-    const carName = selectedCar.name || `${selectedCar.brand} ${selectedCar.model}`;
-
-    let message = "";
-    if (lang === "ar") {
-      message = `طلب حجز جديد – ATLAS DRIVE\n\nمعلومات العميل:\n- الاسم الأول: ${formData.firstName.trim()}\n- اسم العائلة: ${formData.lastName.trim()}\n- رقم الهاتف: ${formData.customerPhone.trim()}\n\nتفاصيل السيارة:\n- السيارة: ${carName}\n\nتفاصيل الحجز:\n- تاريخ الاستلام: ${formData.pickupAt}\n- تاريخ العودة: ${formData.returnAt}\n- مكان الاستلام: ${formData.pickupLocation.trim()}\n- مكان العودة: ${formData.returnLocation.trim() || formData.pickupLocation.trim()}\n- مدة الإيجار: ${days} يوم\n\nملاحظات إضافية:\n${formData.customerNotes.trim() || "لا يوجد"}\n\nيرجى التواصل مع العميل لتأكيد التوفر والسعر وإنهاء الحجز.`;
-    } else if (lang === "en") {
-      message = `NEW CAR BOOKING REQUEST – ATLAS DRIVE\n\nCustomer Information:\n- First Name: ${formData.firstName.trim()}\n- Last Name: ${formData.lastName.trim()}\n- Phone Number: ${formData.customerPhone.trim()}\n\nCar Details:\n- Car: ${carName}\n\nBooking Details:\n- Pickup Date: ${formData.pickupAt}\n- Return Date: ${formData.returnAt}\n- Pickup Location: ${formData.pickupLocation.trim()}\n- Return Location: ${formData.returnLocation.trim() || formData.pickupLocation.trim()}\n- Rental Duration: ${days} day(s)\n\nAdditional Notes:\n${formData.customerNotes.trim() || "None"}\n\nPlease contact the customer to confirm availability and the final rate, then finalize the reservation.`;
-    } else {
-      message = `NOUVELLE DEMANDE DE RÉSERVATION – ATLAS DRIVE\n\nInformations Client:\n- Prénom: ${formData.firstName.trim()}\n- Nom: ${formData.lastName.trim()}\n- Téléphone: ${formData.customerPhone.trim()}\n\nDétails du Véhicule:\n- Véhicule: ${carName}\n\nDétails de Réservation:\n- Date de prise en charge: ${formData.pickupAt}\n- Date de retour: ${formData.returnAt}\n- Lieu de prise en charge: ${formData.pickupLocation.trim()}\n- Lieu de retour: ${formData.returnLocation.trim() || formData.pickupLocation.trim()}\n- Durée de location: ${days} jour(s)\n\nNotes supplémentaires:\n${formData.customerNotes.trim() || "Aucune"}\n\nMerci de contacter le client pour confirmer la disponibilité et le tarif final, puis finaliser la réservation.`;
-    }
-
-    const encodedMessage = encodeURIComponent(message);
-    const normalizedNumber = whatsappNumber.replace(/[^0-9]/g, "");
-    const whatsappUrl = `https://wa.me/${normalizedNumber}?text=${encodedMessage}`;
-
-    window.open(whatsappUrl, "_blank");
+    submitting.current = false;
     setLoading(false);
   };
 
@@ -168,13 +173,16 @@ export default function BookingForm({
 
   return (
     <form
-      onSubmit={handleWhatsAppBooking}
+      onSubmit={handleSubmit}
+      aria-busy={loading}
       className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start"
     >
       {error && (
         <div
+          ref={errorRef}
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3.5 text-sm font-medium text-red-700 lg:col-span-2"
+          tabIndex={-1}
+          className="scroll-mt-24 rounded-lg border border-red-200 bg-red-50 px-4 py-3.5 text-sm font-medium text-red-700 lg:col-span-2"
         >
           {error}
         </div>
@@ -207,7 +215,7 @@ export default function BookingForm({
                 />
               ) : (
                 <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg bg-cream-2">
-                  <ShieldCheck className="h-5 w-5 text-bronze" aria-hidden />
+                  <ShieldCheck className="h-5 w-5 text-bronze-dark" aria-hidden />
                 </div>
               )}
               <div className="min-w-0">
@@ -248,7 +256,7 @@ export default function BookingForm({
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="firstName" className="field-label mb-2">
-                {dict.booking.firstName || "First Name"} <span className="text-bronze">*</span>
+                {dict.booking.firstName || "First Name"} <span className="text-bronze-dark">*</span>
               </label>
               <input
                 type="text"
@@ -262,7 +270,7 @@ export default function BookingForm({
             </div>
             <div>
               <label htmlFor="lastName" className="field-label mb-2">
-                {dict.booking.lastName || "Last Name"} <span className="text-bronze">*</span>
+                {dict.booking.lastName || "Last Name"} <span className="text-bronze-dark">*</span>
               </label>
               <input
                 type="text"
@@ -278,7 +286,7 @@ export default function BookingForm({
 
           <div>
             <label htmlFor="customerPhone" className="field-label mb-2">
-              {dict.booking.labels.phone} <span className="text-bronze">*</span>
+              {dict.booking.labels.phone} <span className="text-bronze-dark">*</span>
             </label>
             <input
               type="tel"
@@ -302,7 +310,7 @@ export default function BookingForm({
               {dict.booking.labels.pickupAt} · {dict.booking.labels.returnAt}
             </h2>
             <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
-              <ShieldCheck className="h-3.5 w-3.5 text-bronze" aria-hidden />
+              <ShieldCheck className="h-3.5 w-3.5 text-bronze-dark" aria-hidden />
               {dict.booking.minDurationHint}
             </span>
           </div>
@@ -310,43 +318,80 @@ export default function BookingForm({
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="pickupAt" className="field-label mb-2">
-                {dict.booking.labels.pickupAt} <span className="text-bronze">*</span>
+                {dict.booking.labels.pickupAt} <span className="text-bronze-dark">*</span>
               </label>
-              <input
-                type="date"
-                id="pickupAt"
-                required
-                value={formData.pickupAt}
-                onChange={(e) => {
-                  setFormData({ ...formData, pickupAt: e.target.value });
-                  if (error) setError("");
-                }}
-                className="field [color-scheme:light]"
-              />
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="date"
+                  id="pickupAt"
+                  required
+                  value={formData.pickupDate}
+                  onChange={(e) => {
+                    setFormData({ ...formData, pickupDate: e.target.value });
+                    if (error) setError("");
+                  }}
+                  className="field min-w-0 flex-1 basis-32 [color-scheme:light] dark:[color-scheme:dark]"
+                />
+                <select
+                  value={formData.pickupTime}
+                  onChange={(e) => {
+                    setFormData({ ...formData, pickupTime: e.target.value });
+                    if (error) setError("");
+                  }}
+                  aria-label={dict.search.pickupTime}
+                  className="field !w-[5.5rem] shrink-0 !px-2.5"
+                >
+                  <option value="">—</option>
+                  {TIME_OPTIONS.map((time) => (
+                    <option key={time} value={time}>
+                      {time}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
             <div>
               <label htmlFor="returnAt" className="field-label mb-2">
-                {dict.booking.labels.returnAt} <span className="text-bronze">*</span>
+                {dict.booking.labels.returnAt} <span className="text-bronze-dark">*</span>
               </label>
-              <input
-                type="date"
-                id="returnAt"
-                required
-                value={formData.returnAt}
-                onChange={(e) => {
-                  setFormData({ ...formData, returnAt: e.target.value });
-                  if (error) setError("");
-                }}
-                className="field [color-scheme:light]"
-              />
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="date"
+                  id="returnAt"
+                  required
+                  min={formData.pickupDate || undefined}
+                  value={formData.returnDate}
+                  onChange={(e) => {
+                    setFormData({ ...formData, returnDate: e.target.value });
+                    if (error) setError("");
+                  }}
+                  className="field min-w-0 flex-1 basis-32 [color-scheme:light] dark:[color-scheme:dark]"
+                />
+                <select
+                  value={formData.returnTime}
+                  onChange={(e) => {
+                    setFormData({ ...formData, returnTime: e.target.value });
+                    if (error) setError("");
+                  }}
+                  aria-label={dict.search.returnTime}
+                  className="field !w-[5.5rem] shrink-0 !px-2.5"
+                >
+                  <option value="">—</option>
+                  {TIME_OPTIONS.map((time) => (
+                    <option key={time} value={time}>
+                      {time}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="pickupLocation" className="field-label mb-2">
-                <MapPin className="h-3.5 w-3.5 text-bronze" aria-hidden />
-                {dict.booking.labels.pickupLocation} <span className="text-bronze">*</span>
+                <MapPin className="h-3.5 w-3.5 text-bronze-dark" aria-hidden />
+                {dict.booking.labels.pickupLocation} <span className="text-bronze-dark">*</span>
               </label>
               <input
                 type="text"
@@ -361,7 +406,7 @@ export default function BookingForm({
               <label htmlFor="returnLocation" className="field-label mb-2">
                 {dict.booking.labels.returnLocation}{" "}
                 <span className="normal-case tracking-normal text-muted/70">
-                  ({lang === "ar" ? "اختياري" : lang === "en" ? "optional" : "facultatif"})
+                  ({dict.booking.labels.optional})
                 </span>
               </label>
               <input
@@ -408,7 +453,7 @@ export default function BookingForm({
               )}
             </div>
             <div className="border-t border-line px-4 py-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-bronze">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-bronze-dark">
                 {dict.booking.labels.car}
               </p>
               <p className="mt-1 truncate text-base font-semibold text-ink">{carLabel}</p>
@@ -419,7 +464,7 @@ export default function BookingForm({
         <div className="card-site p-5">
           <h3 className="eyebrow">{dict.booking.summary.heading}</h3>
 
-          {formData.pickupAt && formData.returnAt ? (
+          {formData.pickupDate && formData.returnDate ? (
             <div className="mt-4 space-y-2.5 text-sm">
               <p className="font-medium text-ink">
                 {dict.booking.summary.days.replace("{days}", String(days))}
@@ -432,7 +477,7 @@ export default function BookingForm({
             <p className="mt-3 text-sm leading-6 text-muted">{dict.booking.minDurationHint}</p>
           )}
 
-          {formData.pickupAt && formData.returnAt && (
+          {formData.pickupDate && formData.returnDate && (
             <>
               {!rental.validRange ? (
                 <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium leading-5 text-amber-800">
@@ -447,24 +492,15 @@ export default function BookingForm({
           )}
 
           <p className="mt-4 border-t border-line pt-3 text-[11px] leading-5 text-muted">
-            {dict.booking.whatsappNote}
+            {dict.booking.requestNote}
           </p>
-
-          {!whatsappNumber && (
-            <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
-              {dict.booking.whatsappMissing}
-            </p>
-          )}
 
           <button
             type="submit"
-            disabled={loading || !whatsappNumber}
+            disabled={loading}
             className="btn-primary mt-5 w-full !text-[11px] disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <MessageCircle className="h-4 w-4" aria-hidden />
-            {loading
-              ? dict.booking.submitting
-              : dict.booking.whatsappButton || "Confirm Booking via WhatsApp"}
+            {loading ? dict.booking.submitting : dict.booking.submit}
             {!loading && <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />}
           </button>
         </div>

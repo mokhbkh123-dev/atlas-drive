@@ -2,21 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 
 import {
   CAR_STATUSES,
+  coverIndexOf,
   parseCarPayload,
   prismaErrorCode,
+  uniqueConflict,
   type CarStatusValue,
 } from "@/components/admin/fleet/car-schema";
 import { logActivity } from "@/lib/activity";
 import { prisma } from "@/lib/prisma";
-import { apiAuth } from "@/lib/rbac";
+import { apiAuth, requireRoles } from "@/lib/rbac";
 import { slugify } from "@/lib/utils";
-
-const BLOCKING_BOOKING_STATUSES = [
-  "PENDING",
-  "CONFIRMED",
-  "READY_FOR_PICKUP",
-  "IN_PROGRESS",
-] as const;
 
 const CAR_SELECT = {
   id: true,
@@ -37,16 +32,6 @@ function notFoundError() {
   return NextResponse.json(
     { error: "Véhicule introuvable", code: "NOT_FOUND" },
     { status: 404 }
-  );
-}
-
-function plateTakenError() {
-  return NextResponse.json(
-    {
-      error: "Cette immatriculation est déjà utilisée",
-      code: "PLATE_TAKEN",
-    },
-    { status: 409 }
   );
 }
 
@@ -169,6 +154,12 @@ export async function PUT(
           description: data.description,
           plateNumber: data.plateNumber,
           vin: data.vin,
+          internalCode: data.internalCode,
+          internalNotes: data.internalNotes,
+          operationalStatus: data.operationalStatus,
+          registrationDate: data.registrationDate,
+          insuranceExpiryAt: data.insuranceExpiryAt,
+          technicalInspectionAt: data.technicalInspectionAt,
           airConditioning: data.airConditioning,
           mileage: data.mileage,
           features: JSON.stringify(data.features),
@@ -177,17 +168,22 @@ export async function PUT(
         },
       });
 
-      await tx.carImage.deleteMany({ where: { carId: id } });
-      if (data.images.length > 0) {
-        await tx.carImage.createMany({
-          data: data.images.map((image, index) => ({
-            carId: id,
-            url: image.url,
-            alt: image.alt,
-            sortOrder: index,
-            isPrimary: index === 0,
-          })),
-        });
+      // Images are only rewritten when the payload actually carries the key:
+      // a request that omits it must not silently wipe the gallery.
+      if (Array.isArray(record.images)) {
+        await tx.carImage.deleteMany({ where: { carId: id } });
+        if (data.images.length > 0) {
+          const coverIndex = coverIndexOf(data.images);
+          await tx.carImage.createMany({
+            data: data.images.map((image, index) => ({
+              carId: id,
+              url: image.url,
+              alt: image.alt,
+              sortOrder: index,
+              isPrimary: index === coverIndex,
+            })),
+          });
+        }
       }
 
       return updated;
@@ -205,7 +201,11 @@ export async function PUT(
     return NextResponse.json({ success: true, car });
   } catch (error) {
     if (prismaErrorCode(error) === "P2002") {
-      return plateTakenError();
+      const conflict = uniqueConflict(error);
+      return NextResponse.json(
+        { error: conflict.message, code: conflict.code },
+        { status: 409 }
+      );
     }
     console.error("Update car error:", error);
     return NextResponse.json(
@@ -222,6 +222,11 @@ export async function DELETE(
   const auth = await apiAuth("fleet");
   if (!auth.ok) return auth.response;
 
+  // Archiving is the normal way to retire a vehicle; removing the row destroys
+  // its history, so it stays reserved for the owner account.
+  const forbidden = requireRoles(auth.user, "SUPER_ADMIN");
+  if (forbidden) return forbidden;
+
   const { id } = await params;
 
   const car = await prisma.car.findUnique({
@@ -230,14 +235,10 @@ export async function DELETE(
   });
   if (!car) return notFoundError();
 
-  const activeBookings = await prisma.booking.count({
-    where: {
-      carId: id,
-      status: { in: [...BLOCKING_BOOKING_STATUSES] },
-    },
-  });
+  // Any booking — including finished ones — references this vehicle.
+  const bookings = await prisma.booking.count({ where: { carId: id } });
 
-  if (activeBookings > 0) {
+  if (bookings > 0) {
     return NextResponse.json(
       {
         error:

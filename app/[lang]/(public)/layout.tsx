@@ -13,7 +13,7 @@ export default async function PublicLayout({
   const lang = await resolveLocale(params);
 
   return (
-    <div className="flex min-h-full flex-col overflow-x-hidden bg-cream text-ink">
+    <div className="flex min-h-full flex-col overflow-x-clip bg-cream text-ink">
       <Navbar lang={lang} />
       <main className="flex-1">{children}</main>
       <Footer lang={lang} />

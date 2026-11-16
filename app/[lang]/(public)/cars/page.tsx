@@ -10,7 +10,10 @@ import {
   dateParam,
   formatCurrency,
   formatDate,
-  withSearchContext,
+  placeParam,
+  timeParam,
+  withTime,
+  type SearchContext,
 } from "@/lib/utils";
 import { findUnavailableCarIds } from "@/lib/booking-availability";
 import { cityFacets, cityKey } from "@/lib/locations";
@@ -63,8 +66,13 @@ export default async function CarsPage({
   const fuels = list("fuel").map((value) => canonicalEnum("fuel", value));
   const seats = list("seats").filter((value) => value in SEAT_RANGES);
   const city = cityParam(raw.city);
+  const returnCity = cityParam(raw.returnCity);
+  const pickupLocation = placeParam(raw.pickupLocation);
+  const returnLocation = placeParam(raw.returnLocation);
   const pickupDate = dateParam(raw.pickupDate);
   const returnDate = dateParam(raw.returnDate);
+  const pickupTime = timeParam(raw.pickupTime);
+  const returnTime = timeParam(raw.returnTime);
   const maxPriceRaw = Number(raw.maxPrice);
   const maxPrice =
     Number.isFinite(maxPriceRaw) && maxPriceRaw > 0 ? maxPriceRaw : undefined;
@@ -183,13 +191,28 @@ export default async function CarsPage({
 
   // A chosen period has to hide cars that are already reserved or in the
   // workshop, otherwise the listing promises a vehicle the agency cannot give.
+  const pickupAt = withTime(pickupDate, pickupTime);
+  const returnAt = withTime(returnDate, returnTime);
   const period =
-    pickupDate && returnDate && new Date(returnDate) > new Date(pickupDate)
-      ? { pickupAt: new Date(pickupDate), returnAt: new Date(returnDate) }
+    pickupAt && returnAt && new Date(returnAt) > new Date(pickupAt)
+      ? { pickupAt: new Date(pickupAt), returnAt: new Date(returnAt) }
       : null;
   const unavailable = period
     ? await findUnavailableCarIds(prisma, period)
     : new Set<string>();
+
+  // Everything the visitor typed in the search bar follows them to each card,
+  // so the request form opens with the same journey they searched.
+  const searchContext: SearchContext = {
+    pickupDate,
+    pickupTime,
+    returnDate,
+    returnTime,
+    city,
+    pickupLocation,
+    returnCity,
+    returnLocation,
+  };
   const filtered = period
     ? matched.filter((car) => !unavailable.has(car.id))
     : matched;
@@ -257,23 +280,35 @@ export default async function CarsPage({
       ? [
           {
             label: `${dict.search.pickupLocation}: ${cityFacet.label}`,
-            href: buildHref({ city: null }),
+            href: buildHref({ city: null, pickupLocation: null }),
+          },
+        ]
+      : []),
+    ...(returnCity
+      ? [
+          {
+            label: `${dict.search.dropoffLocation}: ${cityName(dict, returnCity)}`,
+            href: buildHref({ returnCity: null, returnLocation: null }),
           },
         ]
       : []),
     ...(pickupDate
       ? [
           {
-            label: `${dict.search.pickupDate}: ${formatDate(pickupDate, lang)}`,
-            href: buildHref({ pickupDate: null }),
+            label: `${dict.search.pickupDate}: ${formatDate(pickupDate, lang)}${
+              pickupTime ? ` · ${pickupTime}` : ""
+            }`,
+            href: buildHref({ pickupDate: null, pickupTime: null }),
           },
         ]
       : []),
     ...(returnDate
       ? [
           {
-            label: `${dict.search.returnDate}: ${formatDate(returnDate, lang)}`,
-            href: buildHref({ returnDate: null }),
+            label: `${dict.search.returnDate}: ${formatDate(returnDate, lang)}${
+              returnTime ? ` · ${returnTime}` : ""
+            }`,
+            href: buildHref({ returnDate: null, returnTime: null }),
           },
         ]
       : []),
@@ -404,7 +439,7 @@ export default async function CarsPage({
                 ))}
                 <Link
                   href={`/${lang}/cars`}
-                  className="ms-1 text-xs font-semibold text-bronze-dark underline underline-offset-4 hover:text-bronze"
+                  className="ms-1 text-xs font-semibold text-bronze-dark underline underline-offset-4 hover:text-ink"
                 >
                   {dict.cars.clearFilter}
                 </Link>
@@ -432,7 +467,7 @@ export default async function CarsPage({
                     car={car}
                     lang={lang}
                     eager={index < 2}
-                    searchContext={{ pickupDate, returnDate, city }}
+                    searchContext={searchContext}
                   />
                 ))}
               </div>

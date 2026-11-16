@@ -1,3 +1,4 @@
+// Single Prisma client for the app; the global cache keeps dev reloads cheap.
 import { PrismaClient } from "@prisma/client";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 

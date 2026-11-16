@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { getDict, tEnum, type Locale } from "@/i18n";
+import { getDict, tApiError, tEnum, type Locale } from "@/i18n";
 import { Button, Card, CardContent, CardHeader, CardTitle, Field, Input, Select } from "@/components/admin/ui";
 
 const METHODS = ["CASH", "BANK_TRANSFER", "CARD", "CHECK", "OTHER"];
@@ -46,11 +46,7 @@ export default function PaymentForm({
         router.refresh();
       } else {
         const data = await res.json().catch(() => null);
-        setError(
-          data?.code
-            ? dict.apiErrors[data.code as keyof typeof dict.apiErrors] ?? data.error
-            : data?.error || dict.apiErrors.GENERIC_ERROR
-        );
+        setError(tApiError(dict, data?.code, data));
       }
     } catch (err) {
       console.error(err);

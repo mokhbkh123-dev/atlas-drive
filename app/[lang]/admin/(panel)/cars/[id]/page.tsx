@@ -2,9 +2,9 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requireModule } from "@/lib/rbac";
-import { resolveLocale, getDict, tEnum } from "@/i18n";
-import { formatCurrency, formatDate } from "@/lib/utils";
-import { PageHeader, Card, CardHeader, CardTitle, CardContent, Badge } from "@/components/admin/ui";
+import { resolveLocale, getDict, tEnum, type Dictionary, type Locale } from "@/i18n";
+import { formatCurrency, formatDate, isoDateValue } from "@/lib/utils";
+import { PageHeader, Card, CardHeader, CardTitle, CardContent, Badge, type BadgeTone } from "@/components/admin/ui";
 import { buttonClass } from "@/components/admin/ui/button";
 import CarForm from "@/components/admin/fleet/CarForm";
 import { CarGallery } from "@/components/admin/fleet/CarGallery";
@@ -13,9 +13,66 @@ import { FleetDetailTabs } from "@/components/admin/fleet/FleetDetailTabs";
 import { parseFeatures, carStatusTone } from "@/components/admin/fleet/helpers";
 import type { CarFormCar } from "@/components/admin/fleet/types";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** One compliance date, with the alert tone the dashboard uses for it. */
+function DocumentCell({
+  label,
+  date,
+  lang,
+  now,
+  dict,
+  expiry = true,
+}: {
+  label: string;
+  date: Date | null;
+  lang: Locale;
+  now: Date;
+  dict: Dictionary;
+  expiry?: boolean;
+}) {
+  const d = dict.fleet.detail.documents;
+
+  if (!date) {
+    return (
+      <div>
+        <div className="text-xs text-admin-muted">{label}</div>
+        <div className="mt-1 text-sm">{dict.fleet.detail.specs.notProvided}</div>
+      </div>
+    );
+  }
+
+  let tone: BadgeTone = "success";
+  let status: string | null = null;
+  if (expiry) {
+    const days = Math.ceil((date.getTime() - now.getTime()) / DAY_MS);
+    if (days < 0) {
+      tone = "danger";
+      status = d.expired;
+    } else if (days <= 30) {
+      tone = "warning";
+      status = d.expiringSoon.replace("{days}", String(days));
+    } else {
+      status = d.valid;
+    }
+  }
+
+  return (
+    <div>
+      <div className="text-xs text-admin-muted">{label}</div>
+      <div className="mt-1 text-sm">{formatDate(date, lang)}</div>
+      {status ? (
+        <div className="mt-1">
+          <Badge tone={tone}>{status}</Badge>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export default async function CarDetailPage({ params }: { params: Promise<{ lang: string; id: string }> }) {
   const lang = await resolveLocale(params);
-  await requireModule(lang, "fleet");
+  const user = await requireModule(lang, "fleet");
   const dict = getDict(lang);
   const { id } = await params;
 
@@ -98,7 +155,29 @@ export default async function CarDetailPage({ params }: { params: Promise<{ lang
   });
 
   const features = parseFeatures(car.features);
-  const images = car.images.map((img) => ({ url: img.url, alt: img.alt || "" }));
+  const images = car.images.map((img) => ({
+    url: img.url,
+    alt: img.alt || "",
+    isCover: img.isPrimary,
+  }));
+
+  const nextMaintenance = await prisma.maintenance.findFirst({
+    where: {
+      carId: id,
+      nextServiceAt: { not: null },
+      status: { in: ["SCHEDULED", "IN_PROGRESS", "COMPLETED"] },
+    },
+    orderBy: { nextServiceAt: "asc" },
+    select: { nextServiceAt: true },
+  });
+
+  const documents = [
+    { label: dict.fleet.form.fields.registrationDate, date: car.registrationDate, expiry: false },
+    { label: dict.fleet.form.fields.insuranceExpiryAt, date: car.insuranceExpiryAt, expiry: true },
+    { label: dict.fleet.form.fields.technicalInspectionAt, date: car.technicalInspectionAt, expiry: true },
+    { label: dict.fleet.detail.documents.nextMaintenance, date: nextMaintenance?.nextServiceAt ?? null, expiry: true },
+  ];
+  const hasDocuments = documents.some((doc) => doc.date !== null);
 
   const formCar: CarFormCar = {
     id: car.id,
@@ -118,6 +197,12 @@ export default async function CarDetailPage({ params }: { params: Promise<{ lang
     description: car.description,
     plateNumber: car.plateNumber,
     vin: car.vin,
+    internalCode: car.internalCode,
+    internalNotes: car.internalNotes,
+    operationalStatus: car.operationalStatus,
+    registrationDate: isoDateValue(car.registrationDate),
+    insuranceExpiryAt: isoDateValue(car.insuranceExpiryAt),
+    technicalInspectionAt: isoDateValue(car.technicalInspectionAt),
     airConditioning: car.airConditioning,
     mileage: car.mileage ? Number(car.mileage) : null,
     features,
@@ -157,7 +242,14 @@ export default async function CarDetailPage({ params }: { params: Promise<{ lang
             <Link href={`/${lang}/admin/cars`} className={buttonClass("ghost")}>
               {dict.fleet.detail.back}
             </Link>
-            <CarDetailActions lang={lang} dict={dict} carId={car.id} status={car.status} />
+            <CarDetailActions
+              lang={lang}
+              dict={dict}
+              carId={car.id}
+              status={car.status}
+              canHardDelete={user.role === "SUPER_ADMIN"}
+              duplicateSuffix={dict.fleet.list.duplicateSuffix}
+            />
           </div>
         }
       />
@@ -173,7 +265,11 @@ export default async function CarDetailPage({ params }: { params: Promise<{ lang
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
-          <CarGallery images={images} />
+          <CarGallery
+            images={images}
+            title={dict.fleet.detail.gallery.thumbnails}
+            coverLabel={dict.fleet.detail.gallery.primary}
+          />
 
           <Card>
             <CardHeader>
@@ -246,6 +342,31 @@ export default async function CarDetailPage({ params }: { params: Promise<{ lang
                 <div className="text-xs text-admin-muted">{dict.fleet.form.fields.airConditioning}</div>
                 <div className="mt-1 text-sm">{car.airConditioning ? dict.fleet.form.yes : dict.fleet.form.no}</div>
               </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{dict.fleet.detail.documents.title}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {hasDocuments ? (
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {documents.map((doc) => (
+                    <DocumentCell
+                      key={doc.label}
+                      label={doc.label}
+                      date={doc.date}
+                      lang={lang}
+                      now={now}
+                      dict={dict}
+                      expiry={doc.expiry}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-sm text-admin-muted">{dict.fleet.detail.documents.none}</div>
+              )}
             </CardContent>
           </Card>
 

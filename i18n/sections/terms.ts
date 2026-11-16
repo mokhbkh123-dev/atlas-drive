@@ -3,7 +3,7 @@
 const fr = {
   title: "Conditions générales de location",
   paragraphs: [
-    "Les présentes conditions générales s'appliquent à l'utilisation des services d'ATLAS DRIVE.",
+    "Les présentes conditions générales s'appliquent à l'utilisation des services d'GESTCAR.",
     "Ces conditions sont à valider par le propriétaire avant publication définitive.",
   ],
 };
@@ -17,14 +17,14 @@ export const terms: Record<Locale, typeof fr> = {
   en: {
     title: "General Rental Terms and Conditions",
     paragraphs: [
-      "These general terms and conditions apply to the use of ATLAS DRIVE's services.",
+      "These general terms and conditions apply to the use of GESTCAR's services.",
       "These terms are subject to the owner's approval before final publication.",
     ],
   },
   ar: {
     title: "الشروط العامة للإيجار",
     paragraphs: [
-      "تنطبق هذه الشروط العامة على استخدام خدمات ATLAS DRIVE.",
+      "تنطبق هذه الشروط العامة على استخدام خدمات GESTCAR.",
       "يخضع اعتماد هذه الشروط من قبل المالك قبل النشر النهائي.",
     ],
   },

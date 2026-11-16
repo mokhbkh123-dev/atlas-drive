@@ -28,7 +28,7 @@ if (fs.existsSync(envPath)) {
 }
 const email = env.ADMIN_EMAIL;
 const password = env.ADMIN_PASSWORD;
-const name = env.ADMIN_NAME || "ATLAS DRIVE";
+const name = env.ADMIN_NAME || "GESTCAR";
 if (!email || !password) {
   console.error("ADMIN_EMAIL and ADMIN_PASSWORD must be set in .env");
   process.exit(1);

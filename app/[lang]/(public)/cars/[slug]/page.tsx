@@ -16,7 +16,10 @@ import {
   dateParam,
   formatCurrency,
   formatDate,
+  placeParam,
+  timeParam,
   withSearchContext,
+  type SearchContext,
 } from "@/lib/utils";
 import { categoryBadgeColor } from "@/lib/category-styles";
 import { cityFacets, citySelectOptions } from "@/lib/locations";
@@ -50,7 +53,16 @@ export default async function CarDetailPage({
   searchParams,
 }: {
   params: Promise<{ lang: string; slug: string }>;
-  searchParams: Promise<{ pickupDate?: string; returnDate?: string; city?: string }>;
+  searchParams: Promise<{
+    pickupDate?: string;
+    returnDate?: string;
+    city?: string;
+    returnCity?: string;
+    pickupLocation?: string;
+    returnLocation?: string;
+    pickupTime?: string;
+    returnTime?: string;
+  }>;
 }) {
   const lang = await resolveLocale(params);
   const { slug } = await params;
@@ -59,10 +71,15 @@ export default async function CarDetailPage({
   // A visitor arriving from a period search keeps that period all the way to
   // the request form, so what they searched is what they book.
   const raw = await searchParams;
-  const searchContext = {
+  const searchContext: SearchContext = {
     pickupDate: dateParam(raw.pickupDate),
+    pickupTime: timeParam(raw.pickupTime),
     returnDate: dateParam(raw.returnDate),
+    returnTime: timeParam(raw.returnTime),
     city: cityParam(raw.city),
+    pickupLocation: placeParam(raw.pickupLocation),
+    returnCity: cityParam(raw.returnCity),
+    returnLocation: placeParam(raw.returnLocation),
   };
 
   const car = await prisma.car.findUnique({
@@ -76,17 +93,10 @@ export default async function CarDetailPage({
     notFound();
   }
 
-  const [reviewRows, publishedCars] = await Promise.all([
-    prisma.review.findMany({
-      where: { published: true, booking: { carId: car.id } },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.car.findMany({
-      where: { status: "PUBLISHED" },
-      distinct: ["category"],
-      select: { category: true },
-    }),
-  ]);
+  const reviewRows = await prisma.review.findMany({
+    where: { published: true, booking: { carId: car.id } },
+    orderBy: { createdAt: "desc" },
+  });
 
   const label = car.name || `${car.brand} ${car.model}`;
   const deposit = Number(car.deposit);
@@ -221,7 +231,7 @@ export default async function CarDetailPage({
               <ul className="flex flex-wrap gap-2">
                 {allFeatures.map((feature) => (
                   <li key={feature} className="chip">
-                    <Check className="h-3.5 w-3.5 text-bronze" aria-hidden />
+                    <Check className="h-3.5 w-3.5 text-bronze-dark" aria-hidden />
                     {feature}
                   </li>
                 ))}
@@ -279,10 +289,6 @@ export default async function CarDetailPage({
       : []),
   ];
 
-  const categoryOptions = publishedCars.map((row) => ({
-    value: row.category,
-    label: tEnum(dict, "category", row.category),
-  }));
   const agencies = await prisma.location.findMany({
     where: { isActive: true },
     select: { id: true, city: true },
@@ -342,7 +348,7 @@ export default async function CarDetailPage({
             <ul className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink">
               {specStrip.map((item) => (
                 <li key={item.text} className="flex items-center gap-1.5">
-                  <item.icon className="h-4 w-4 text-bronze" aria-hidden />
+                  <item.icon className="h-4 w-4 text-bronze-dark" aria-hidden />
                   <span className="font-medium">{item.text}</span>
                 </li>
               ))}
@@ -394,7 +400,7 @@ export default async function CarDetailPage({
             <ul className="mt-4 space-y-3">
               {whyBullets.map((bullet) => (
                 <li key={bullet.label} className="flex items-start gap-2.5 text-sm">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-bronze" aria-hidden />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-bronze-dark" aria-hidden />
                   <span className="text-muted">
                     {bullet.label}
                     {bullet.value ? (
@@ -430,12 +436,14 @@ export default async function CarDetailPage({
           <div className="mt-8">
             <SearchBar
               lang={lang}
-              categories={categoryOptions}
               cities={cityOptions}
               initialCategory={car.category}
-              initialPickupDate={searchContext.pickupDate}
-              initialReturnDate={searchContext.returnDate}
               initialCity={searchContext.city ?? ""}
+              initialReturnCity={searchContext.returnCity ?? ""}
+              initialPickupDate={searchContext.pickupDate}
+              initialPickupTime={searchContext.pickupTime}
+              initialReturnDate={searchContext.returnDate}
+              initialReturnTime={searchContext.returnTime}
             />
           </div>
         </div>

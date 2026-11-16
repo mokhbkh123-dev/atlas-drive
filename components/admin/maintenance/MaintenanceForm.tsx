@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 import { Button, Card, CardContent, CardHeader, CardTitle, Field, Input, Select, Textarea, useToast } from "@/components/admin/ui";
-import { getDict, tEnum, type Locale } from "@/i18n";
+import { getDict, tApiError, tEnum, type Locale } from "@/i18n";
 
 type CarOption = {
   id: string;
@@ -57,9 +57,9 @@ export default function MaintenanceForm({ lang, cars }: { lang: Locale; cars: Ca
           cost: form.cost ? form.cost : "0",
         }),
       });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Error");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        throw new Error(tApiError(dict, data?.code, data));
       }
       toast(t.toast.created);
       router.push(`/${lang}/admin/maintenance`);

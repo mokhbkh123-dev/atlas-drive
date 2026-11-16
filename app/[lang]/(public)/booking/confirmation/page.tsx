@@ -3,6 +3,7 @@ import Link from "next/link";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import { getDict, resolveLocale, tEnum } from "@/i18n";
+import { buildWhatsAppUrl, getOwnerWhatsAppNumber } from "@/lib/whatsapp";
 
 export default async function ConfirmationPage({
   params,
@@ -30,6 +31,10 @@ export default async function ConfirmationPage({
   }
 
   const confirmation = dict.booking.confirmation;
+  const whatsappNumber = await getOwnerWhatsAppNumber();
+  const whatsappUrl = whatsappNumber
+    ? buildWhatsAppUrl(whatsappNumber, confirmation.whatsappMessage.replace("{ref}", booking.publicRef))
+    : null;
 
   return (
     <div className="bg-cream">
@@ -61,7 +66,7 @@ export default async function ConfirmationPage({
 
         <div className="card-site mt-9 overflow-hidden">
           <div className="border-b border-line bg-cream-2/60 px-5 py-4 sm:px-6">
-            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-bronze">
+            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-bronze-dark">
               {confirmation.detailsHeading}
             </h2>
           </div>
@@ -105,7 +110,12 @@ export default async function ConfirmationPage({
           </dl>
         </div>
 
-        <div className="mt-8 text-center">
+        <div className="mt-8 flex flex-wrap justify-center gap-3 text-center">
+          {whatsappUrl && (
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              {confirmation.whatsappButton}
+            </a>
+          )}
           <Link href={`/${lang}`} className="btn-dark">
             {confirmation.backHome}
           </Link>

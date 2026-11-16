@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Arabic, Playfair_Display } from "next/font/google";
+import { Geist, Geist_Mono, Inter, Noto_Sans_Arabic, Playfair_Display } from "next/font/google";
 import "../globals.css";
+import InlineScript from "@/components/InlineScript";
+import ThemeRestore from "@/components/ThemeRestore";
 import { defaultLocale, dirOf, getDict, hasLocale, locales } from "@/i18n";
 
 // Decides day/night before the first paint: a saved choice wins, otherwise the
@@ -12,7 +14,13 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-// Display serif for the public site's headings (admin keeps Inter).
+// UI sans for the public site: navigation, buttons, descriptions and fields.
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+// Display serif for the public site's headings.
 const playfair = Playfair_Display({
   variable: "--font-display",
   subsets: ["latin"],
@@ -66,13 +74,15 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
       // The script in <head> writes class="dark" before hydration sees the DOM.
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${notoArabic.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${playfair.variable} ${notoArabic.variable} h-full antialiased`}
     >
       <head>
-        {/* Plain inline script: it runs while the HTML is parsed, before paint. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <InlineScript html={THEME_SCRIPT} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <ThemeRestore />
+        {children}
+      </body>
     </html>
   );
 }

@@ -7,6 +7,7 @@ import { Bell, CheckCheck } from "lucide-react";
 
 import Dropdown from "@/components/admin/ui/dropdown";
 import { getDict, type Locale } from "@/i18n";
+import { formatDateTime } from "@/lib/utils";
 
 type Notif = {
   id: string;
@@ -136,7 +137,7 @@ export default function NotificationsBell({
                       {labelFor(dict, n)}
                     </span>
                     <span className="mt-0.5 block text-xs text-admin-muted">
-                      {new Date(n.createdAt).toLocaleString(lang === "ar" ? "ar-MA" : lang)}
+                      {formatDateTime(n.createdAt, lang)}
                     </span>
                   </span>
                 );

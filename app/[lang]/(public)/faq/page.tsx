@@ -29,7 +29,7 @@ export default async function FAQPage({ params }: { params: Promise<{ lang: stri
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
                   <span className="text-base font-semibold text-ink">{faq.q}</span>
                   <ChevronDown
-                    className="h-4 w-4 shrink-0 text-bronze transition-transform duration-300 group-open:rotate-180"
+                    className="h-4 w-4 shrink-0 text-bronze-dark transition-transform duration-300 group-open:rotate-180"
                     aria-hidden
                   />
                 </summary>
