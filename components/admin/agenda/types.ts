@@ -4,11 +4,14 @@
  * client with a Prisma Decimal or a function.
  */
 
+import type { PaymentState } from "@/components/admin/bookings/types";
+
 export type AgendaCar = {
   id: string;
   label: string;
   model: string;
   plate: string | null;
+  image: string | null;
   archived: boolean;
   /** AVAILABLE | RENTED | MAINTENANCE | UNAVAILABLE */
   operationalStatus: string;
@@ -44,6 +47,9 @@ export type AgendaBooking = {
   total: number;
   /** Sum of payments actually recorded as PAID — never the contracted total. */
   paid: number;
+  /** Derived from recorded payments only. */
+  payment: PaymentState;
+  contract: { id: string; number: string; status: string } | null;
   invoice: { id: string; number: string } | null;
   createdIso: string;
 };

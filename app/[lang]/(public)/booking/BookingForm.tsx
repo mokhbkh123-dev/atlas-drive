@@ -175,6 +175,9 @@ export default function BookingForm({
     <form
       onSubmit={handleSubmit}
       aria-busy={loading}
+      // The browser's native bubble is not translated with the site; the
+      // dictionary-driven messages below are, so they own validation.
+      noValidate
       className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start"
     >
       {error && (

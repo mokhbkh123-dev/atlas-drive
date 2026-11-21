@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { ArrowUpRight, Mail, Menu, X } from "lucide-react";
 
 import LanguageSwitcher, { CompactLanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -49,63 +49,75 @@ export default function Navbar({ lang }: { lang: Locale }) {
 
   return (
     <>
-      <header className="site-header sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-header shadow-[0_14px_32px_-30px_rgba(0,0,0,0.9)]">
+      <header className="site-header sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-[rgba(6,27,51,0.88)] backdrop-blur-[10px] shadow-[0_14px_32px_-30px_rgba(0,0,0,0.9)] lg:border-b-0 lg:bg-[#061B35]">
       <nav
         aria-label="Main navigation"
-        className="container-site relative flex h-16 items-center justify-between gap-4 sm:h-[72px]"
+        className="relative mx-auto flex h-[60px] w-full max-w-[80rem] items-center justify-between gap-2 px-4 min-[375px]:gap-4 sm:h-[72px] sm:px-6 lg:h-[94px] lg:max-w-none lg:justify-start lg:px-8"
       >
-        <Link href={`/${lang}`} aria-label="GESTCAR" className="flex shrink-0 items-center">
+        <Link
+          href={`/${lang}`}
+          aria-label="GESTCAR"
+          className="flex shrink-0 items-center"
+        >
           <img
             src="/brand/gestcar-logo.png"
             alt="GESTCAR"
-            width={196}
-            height={100}
+            width={1758}
+            height={895}
             decoding="async"
-            className="h-9 w-auto sm:h-[52px]"
+            className="h-8 w-auto min-[375px]:h-9 sm:h-[52px] lg:h-[60px] xl:h-[66px] 3xl:h-[70px]"
           />
         </Link>
 
-        <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 lg:flex xl:gap-8">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={item.active ? "page" : undefined}
-              className={`group flex h-[72px] items-center whitespace-nowrap text-[13px] font-medium tracking-[0.01em] transition-colors ${
-                item.active ? "text-white" : "text-white/70 hover:text-white"
-              }`}
-            >
-              <span className="relative py-1.5">
-                {item.label}
-                <span
-                  aria-hidden
-                  className={`absolute inset-x-0 bottom-0 h-[2px] origin-center rounded-full bg-bronze-light transition-transform duration-200 ${
-                    item.active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                  }`}
-                />
-              </span>
-            </Link>
+        <div className="hidden items-center lg:ms-8 lg:flex lg:gap-4 lg:text-[13px] xl:gap-3 xl:text-[14px] 3xl:gap-[18px] 3xl:text-[17px]">
+          {navItems.map((item, index) => (
+            <Fragment key={item.href}>
+              {index > 0 && (
+                <span aria-hidden className="h-3.5 w-px shrink-0 bg-white/20 3xl:h-4" />
+              )}
+              <Link
+                href={item.href}
+                aria-current={item.active ? "page" : undefined}
+                className={`group flex h-[72px] items-center whitespace-nowrap text-[13px] font-semibold tracking-[0.01em] transition-colors lg:h-[94px] lg:text-[13px] xl:text-[14px] 3xl:text-[17px] ${
+                  item.active ? "text-white" : "text-[#AAB4C4] hover:text-white"
+                }`}
+              >
+                <span className="relative py-1.5">
+                  {item.label}
+                  <span
+                    aria-hidden
+                    className={`absolute inset-x-0 bottom-0 h-[2.5px] origin-center rounded-full bg-[#F2B94B] transition-transform duration-200 ${
+                      item.active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                    }`}
+                  />
+                </span>
+              </Link>
+            </Fragment>
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2 lg:ms-auto lg:gap-3 xl:gap-2.5">
+          <div className="md:hidden">
+            <ThemeToggle lang={lang} compact />
+          </div>
+
           <CompactLanguageSwitcher lang={lang} />
 
           <div className="hidden sm:block">
-            <LanguageSwitcher lang={lang} />
+            <LanguageSwitcher lang={lang} size="lg" />
           </div>
 
           <div className="hidden md:block">
-            <ThemeToggle lang={lang} />
+            <ThemeToggle lang={lang} large />
           </div>
 
           <Link
             href={`/${lang}/booking`}
-            className="group inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-bronze px-2.5 text-[10px] font-bold uppercase tracking-[0.04em] text-bronze-foreground shadow-[0_8px_20px_-14px_rgba(198,155,69,0.9)] transition-colors hover:bg-bronze-light sm:h-[38px] sm:gap-1.5 sm:px-4 sm:text-[12px] sm:tracking-[0.06em]"
+            className="group inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#F2B94B] px-1.5 min-[375px]:px-2.5 text-[10px] font-bold uppercase tracking-[0.04em] text-[#061B33] shadow-[0_8px_20px_-14px_rgba(232,181,79,0.9)] transition-colors hover:bg-[#F8C266] sm:h-[38px] sm:gap-1.5 sm:px-4 sm:text-[12px] sm:tracking-[0.06em] lg:h-[56px] lg:gap-2 lg:rounded-[12px] lg:px-5 lg:text-[13px] xl:h-[56px] xl:min-w-[185px] xl:justify-center xl:rounded-[15px] xl:px-6 xl:text-[17px]"
           >
             {dict.navbar.book}
             <ArrowUpRight
-              className="hidden h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:inline-block rtl:-scale-x-100"
+              className="hidden h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:inline-block xl:h-4 xl:w-4 rtl:-scale-x-100"
               aria-hidden
             />
           </Link>
@@ -122,6 +134,29 @@ export default function Navbar({ lang }: { lang: Locale }) {
           </button>
         </div>
       </nav>
+
+      {/* Navy swell under the logo with the gold hairline continuing straight
+          across the rest of the bar. Width ends before the first menu item. */}
+      <div aria-hidden className="hdr-rule hidden" />
+      <svg
+        aria-hidden
+        viewBox="0 0 290 46"
+        preserveAspectRatio="none"
+        className="hdr-curve hidden"
+      >
+        <path
+          d="M0 0 L0 1 C 32 3, 58 26, 105 38 C 135 45, 168 44, 195 36 C 225 27, 255 4, 290 1 L290 0 Z"
+          fill="#061B35"
+        />
+        <path
+          d="M0 1 C 32 3, 58 26, 105 38 C 135 45, 168 44, 195 36 C 225 27, 255 4, 290 1"
+          fill="none"
+          stroke="#E8B54F"
+          strokeWidth="2"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
       </header>
 
       {/* Outside the header so position: fixed is not trapped by the bar. */}
@@ -131,7 +166,7 @@ export default function Navbar({ lang }: { lang: Locale }) {
           role="dialog"
           aria-modal="true"
           aria-label={dict.navbar.menu}
-          className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-forest-deep sm:top-[72px] lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-[60px] z-40 overflow-y-auto bg-forest-deep sm:top-[72px] lg:hidden"
         >
           <div className="container-site flex min-h-full flex-col py-6">
             <nav aria-label="Mobile navigation" className="flex flex-col">

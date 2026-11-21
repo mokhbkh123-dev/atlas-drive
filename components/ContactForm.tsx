@@ -1,29 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Send } from "lucide-react";
+import { CheckCircle2, Mail, Send } from "lucide-react";
 
-import type { Locale } from "@/i18n/config";
-
-/**
- * No contact-message API route exists in this app, so the form composes a
- * mailto: link instead of submitting. These two strings have no dictionary
- * key yet (i18n/sections/contact.ts only covers labels + address/email/hours).
- */
-const FALLBACK_STRINGS: Record<Locale, { message: string; note: string }> = {
-  fr: {
-    message: "Message",
-    note: "Votre message s'ouvre dans votre application e-mail, prérempli et adressé à l'agence. Rien n'est envoyé automatiquement.",
-  },
-  en: {
-    message: "Message",
-    note: "Your message opens in your email app, prefilled and addressed to the agency. Nothing is sent automatically.",
-  },
-  ar: {
-    message: "الرسالة",
-    note: "تُفتح رسالتكم في تطبيق البريد الإلكتروني لديكم، مُعبأة ومُوجهة إلى الوكالة. لا يُرسل أي شيء تلقائيًا.",
-  },
-};
+import { getDict, type Locale } from "@/i18n";
 
 export default function ContactForm({
   lang,
@@ -41,32 +21,58 @@ export default function ContactForm({
     submit: string;
   };
 }) {
-  const copy = FALLBACK_STRINGS[lang];
+  const copy = getDict(lang).contact.form;
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
 
-  const body = [
-    `${labels.name}: ${name.trim() || "-"}`,
-    `${labels.email}: ${email.trim() || "-"}`,
-    "",
-    `${copy.message}:`,
-    message.trim() || "-",
-  ].join("\n");
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (status === "sending") return;
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, phone, subject, message }),
+      });
+      if (!res.ok) {
+        setStatus("error");
+        return;
+      }
+      setStatus("done");
+      setName("");
+      setEmail("");
+      setPhone("");
+      setMessage("");
+    } catch {
+      setStatus("error");
+    }
+  }
 
-  const mailtoHref = `mailto:${agencyEmail}?subject=${encodeURIComponent(
-    subject
-  )}&body=${encodeURIComponent(body)}`;
+  if (status === "done") {
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <p
+          role="status"
+          className="flex items-start gap-2 rounded-lg bg-forest-tint px-4 py-3 text-sm font-medium leading-6 text-forest-ink"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          {copy.success}
+        </p>
+        <button type="button" onClick={() => setStatus("idle")} className="btn-outline-dark">
+          <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          {labels.submit}
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        window.location.href = mailtoHref;
-      }}
-      className="space-y-5"
-    >
+    <form onSubmit={submit} className="space-y-5">
       <p className="text-sm leading-6 text-muted">{labels.intro}</p>
 
       <div>
@@ -78,6 +84,7 @@ export default function ContactForm({
           name="name"
           type="text"
           required
+          maxLength={120}
           value={name}
           onChange={(event) => setName(event.target.value)}
           autoComplete="name"
@@ -94,9 +101,27 @@ export default function ContactForm({
           name="email"
           type="email"
           required
+          maxLength={160}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           autoComplete="email"
+          className="field mt-2"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="contact-phone" className="field-label">
+          {copy.phone}
+        </label>
+        <input
+          id="contact-phone"
+          name="phone"
+          type="tel"
+          maxLength={32}
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          autoComplete="tel"
+          dir="ltr"
           className="field mt-2"
         />
       </div>
@@ -110,15 +135,22 @@ export default function ContactForm({
           name="message"
           required
           rows={5}
+          maxLength={4000}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           className="field mt-2 resize-y"
         />
       </div>
 
-      <button type="submit" className="btn-primary w-full">
+      {status === "error" ? (
+        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+          {copy.error}
+        </p>
+      ) : null}
+
+      <button type="submit" disabled={status === "sending"} className="btn-primary w-full disabled:opacity-60">
         <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-        {labels.submit}
+        {status === "sending" ? copy.sending : labels.submit}
       </button>
 
       <p className="flex items-start gap-2 text-xs leading-5 text-muted">

@@ -1,23 +1,15 @@
 import { prisma } from "@/lib/prisma";
 import { requireModule } from "@/lib/rbac";
 import { resolveLocale } from "@/i18n";
-import { RESERVED_BOOKING_STATUSES } from "@/lib/booking-availability";
-import AtlasDashboard from "@/components/admin/dashboard/atlas-dashboard";
-import type { BookingStatus } from "@prisma/client";
+import OverviewDashboard from "@/components/admin/dashboard/overview-dashboard";
 
 export const dynamic = "force-dynamic";
 
-/** Bookings whose contracted total still counts toward the estimate. */
-const BILLABLE_STATUSES: BookingStatus[] = [...RESERVED_BOOKING_STATUSES, "COMPLETED"];
-
-/** The chart range selector only offers these, so the query can never be a number. */
 const RANGE_CHOICES = [6, 12] as const;
 const DEFAULT_RANGE = 6;
 
-/**
- * Month buckets [oldest..newest] labelled by their `YYYY-MM` key. Built here so
- * the client component never has to guess which months the series covers.
- */
+const ACTIVE_STATUSES = ["CONFIRMED", "READY_FOR_PICKUP", "IN_PROGRESS"] as const;
+
 function monthBuckets(now: Date, count: number) {
   return Array.from({ length: count }, (_, index) => {
     const start = new Date(
@@ -32,12 +24,9 @@ function monthBuckets(now: Date, count: number) {
   });
 }
 
-/**
- * Month-over-month change of a count. `null` when it would be a lie: nothing
- * happened this month, or there is no previous month to compare against.
- */
-function monthDelta(current: number, previous: number) {
-  if (current === 0 || previous === 0) return null;
+/** Percentage change; null when the baseline would make the number misleading. */
+function delta(current: number, previous: number): number | null {
+  if (previous <= 0) return null;
   return Math.round(((current - previous) / previous) * 100);
 }
 
@@ -58,128 +47,224 @@ export default async function AdminDashboard({
 
   const now = new Date();
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  const prevMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+  const nextMonthStart = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)
+  );
+  const prevMonthStart = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)
+  );
+  const buckets = monthBuckets(now, range);
+  const chartStart = buckets[0]!.start;
+  const weekAhead = new Date(now.getTime() + 7 * 86_400_000);
+
   const [
-    publishedCars,
-    totalCars,
-    pendingRequests,
-    confirmedBookings,
-    ongoingRentals,
-    collected,
+    totalRevenue,
+    rangePayments,
+    bookingsTotal,
     createdDates,
+    pendingBookings,
+    customersTotal,
+    customersThisMonth,
+    publishedCars,
+    rentedBookings,
+    maintenanceRows,
     statusCountsRaw,
+    contractCountsRaw,
+    expiringContracts,
     recentBookings,
-    upcomingBookings,
-    carsThisMonth,
-    carsPrevMonth,
-    coverImage,
   ] = await Promise.all([
-    prisma.car.count({ where: { status: "PUBLISHED" } }),
-    prisma.car.count(),
-    prisma.booking.count({ where: { status: "PENDING" } }),
-    prisma.booking.count({ where: { status: { in: ["CONFIRMED", "READY_FOR_PICKUP"] } } }),
-    prisma.booking.count({ where: { status: "IN_PROGRESS" } }),
-    // Only money that exists as a recorded payment is "encaissée" (PRD 193).
-    prisma.payment.aggregate({
-      where: { status: "PAID" },
-      _sum: { amount: true },
+    prisma.payment.aggregate({ where: { status: "PAID" }, _sum: { amount: true } }),
+    prisma.payment.findMany({
+      where: { status: "PAID", paidAt: { gte: chartStart, lt: nextMonthStart } },
+      select: { amount: true, paidAt: true },
     }),
-    prisma.booking.findMany({ select: { createdAt: true } }),
+    prisma.booking.count(),
+    prisma.booking.findMany({
+      where: { createdAt: { gte: prevMonthStart, lt: nextMonthStart } },
+      select: { createdAt: true },
+    }),
+    prisma.booking.count({ where: { status: "PENDING" } }),
+    prisma.customer.count(),
+    prisma.customer.count({ where: { createdAt: { gte: monthStart } } }),
+    prisma.car.findMany({
+      where: { status: "PUBLISHED" },
+      select: {
+        id: true,
+        name: true,
+        brand: true,
+        model: true,
+        category: true,
+        dailyPrice: true,
+        plateNumber: true,
+        operationalStatus: true,
+        images: {
+          orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+          take: 1,
+          select: { url: true, alt: true },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.booking.findMany({
+      where: {
+        status: { in: [...ACTIVE_STATUSES] },
+        pickupAt: { lte: now },
+        returnAt: { gte: now },
+      },
+      select: { carId: true },
+    }),
+    prisma.maintenance.findMany({
+      where: {
+        status: { in: ["SCHEDULED", "IN_PROGRESS"] },
+        startAt: { lte: now },
+        endAt: { gte: now },
+      },
+      select: { carId: true },
+    }),
     prisma.booking.groupBy({ by: ["status"], _count: { _all: true } }),
+    prisma.contract.groupBy({ by: ["status"], _count: { _all: true } }),
+    prisma.contract.count({
+      where: { status: "ACTIVE", endAt: { gte: now, lte: weekAhead }, archivedAt: null },
+    }),
     prisma.booking.findMany({
       take: 5,
       orderBy: { createdAt: "desc" },
-      include: { car: true },
-    }),
-    // Next pickups: the soonest vehicles that are actually held, so the desk
-    // knows what to prepare. A pending enquiry has no slot yet.
-    prisma.booking.findMany({
-      where: {
-        status: { in: RESERVED_BOOKING_STATUSES },
-        pickupAt: { gte: now },
+      select: {
+        id: true,
+        publicRef: true,
+        customerName: true,
+        status: true,
+        totalPrice: true,
+        pickupAt: true,
+        returnAt: true,
+        car: { select: { name: true, brand: true, model: true } },
       },
-      take: 5,
-      orderBy: { pickupAt: "asc" },
-      include: { car: true },
-    }),
-    prisma.car.count({ where: { createdAt: { gte: monthStart } } }),
-    prisma.car.count({ where: { createdAt: { gte: prevMonthStart, lt: monthStart } } }),
-    // The fleet photo on the vehicles card: a real cover image of a real
-    // published vehicle, newest first.
-    prisma.carImage.findFirst({
-      where: { isPrimary: true, car: { status: "PUBLISHED" } },
-      orderBy: { car: { createdAt: "desc" } },
-      select: { url: true, alt: true, car: { select: { name: true, brand: true, model: true } } },
     }),
   ]);
 
-  const estimated = await prisma.booking.aggregate({
-    where: { status: { in: BILLABLE_STATUSES } },
-    _sum: { totalPrice: true },
-  });
+  const paidInMonth = (start: Date, end: Date) =>
+    rangePayments
+      .filter((payment) => payment.paidAt >= start && payment.paidAt < end)
+      .reduce((sum, payment) => sum + Number(payment.amount), 0);
 
-  const buckets = monthBuckets(now, range);
+  const revenueThisMonth = paidInMonth(monthStart, nextMonthStart);
+  const revenuePrevMonth = paidInMonth(prevMonthStart, monthStart);
+
+  const bookingCount = (start: Date, end: Date) =>
+    createdDates.filter((row) => row.createdAt >= start && row.createdAt < end).length;
+  const bookingsThisMonth = bookingCount(monthStart, nextMonthStart);
+  const bookingsPrevMonth = bookingCount(prevMonthStart, monthStart);
+
   const monthly = buckets.map((bucket) => ({
-    month: bucket.key,
-    count: createdDates.filter((b) => b.createdAt >= bucket.start && b.createdAt < bucket.end).length,
+    key: bucket.key,
+    start: bucket.start.toISOString(),
+    revenue: paidInMonth(bucket.start, bucket.end),
+    bookings: bookingCount(bucket.start, bucket.end),
   }));
 
-  const bookingsThisMonth = createdDates.filter((b) => b.createdAt >= monthStart).length;
-  const bookingsPrevMonth = createdDates.filter(
-    (b) => b.createdAt >= prevMonthStart && b.createdAt < monthStart
-  ).length;
+  const publishedIds = new Set(publishedCars.map((car) => car.id));
+  const rentedIds = new Set(
+    rentedBookings.map((booking) => booking.carId).filter((id) => publishedIds.has(id))
+  );
+  const maintenanceIds = new Set(
+    maintenanceRows.map((row) => row.carId).filter((id) => publishedIds.has(id))
+  );
+  for (const car of publishedCars) {
+    if (car.operationalStatus === "MAINTENANCE") maintenanceIds.add(car.id);
+  }
+  const unavailableIds = new Set(
+    publishedCars
+      .filter(
+        (car) =>
+          car.operationalStatus === "UNAVAILABLE" &&
+          !rentedIds.has(car.id) &&
+          !maintenanceIds.has(car.id)
+      )
+      .map((car) => car.id)
+  );
+  const availableCount = Math.max(
+    0,
+    publishedCars.length - rentedIds.size - maintenanceIds.size - unavailableIds.size
+  );
 
-  const label = (car: { name: string | null; brand: string; model: string } | null) =>
-    car ? car.name || `${car.brand} ${car.model}` : "-";
+  const carLabel = (car: { name: string; brand: string; model: string }) =>
+    car.name || `${car.brand} ${car.model}`;
 
   const statusCounts = statusCountsRaw
     .map((row) => ({ status: row.status, count: row._count._all }))
     .filter((row) => row.count > 0)
     .sort((a, b) => b.count - a.count);
 
-  const mapBooking = (b: (typeof recentBookings)[number]) => ({
-    id: b.id,
-    publicRef: b.publicRef,
-    customerName: b.customerName,
-    carName: label(b.car),
-    pickupAt: b.pickupAt,
-    returnAt: b.returnAt,
-    pickupLocation: b.pickupLocation,
-    status: b.status,
-    totalPrice: Number(b.totalPrice),
-  });
+  const contractCounts = Object.fromEntries(
+    contractCountsRaw.map((row) => [row.status, row._count._all])
+  ) as Record<string, number>;
 
   return (
-    <AtlasDashboard
+    <OverviewDashboard
       lang={lang}
       role={user.role}
       range={range}
       rangeChoices={[...RANGE_CHOICES]}
-      stats={{
-        publishedCars,
-        totalCars,
-        pendingRequests,
-        confirmedBookings,
-        ongoingRentals,
-        collected: Number(collected._sum.amount ?? 0),
-        estimated: Number(estimated._sum.totalPrice ?? 0),
+      kpis={{
+        revenue: {
+          total: Number(totalRevenue._sum.amount ?? 0),
+          thisMonth: revenueThisMonth,
+          delta: delta(revenueThisMonth, revenuePrevMonth),
+        },
+        bookings: {
+          total: bookingsTotal,
+          thisMonth: bookingsThisMonth,
+          pending: pendingBookings,
+          delta: delta(bookingsThisMonth, bookingsPrevMonth),
+        },
+        customers: {
+          total: customersTotal,
+          thisMonth: customersThisMonth,
+        },
+        fleet: {
+          published: publishedCars.length,
+          available: availableCount,
+          rented: rentedIds.size,
+          maintenance: maintenanceIds.size,
+          unavailable: unavailableIds.size,
+        },
       }}
-      trends={{
-        // Vehicles entering the catalogue, month over month. Publication itself
-        // is not timestamped, so this is the closest real signal.
-        cars: monthDelta(carsThisMonth, carsPrevMonth),
-        bookings: monthDelta(bookingsThisMonth, bookingsPrevMonth),
-      }}
-      cover={
-        coverImage
-          ? { url: coverImage.url, alt: coverImage.alt ?? label(coverImage.car) }
-          : null
-      }
       monthly={monthly}
       statusCounts={statusCounts}
       totalBookings={statusCounts.reduce((sum, row) => sum + row.count, 0)}
-      recentBookings={recentBookings.map(mapBooking)}
-      upcomingBookings={upcomingBookings.map(mapBooking)}
+      contracts={{
+        active: contractCounts.ACTIVE ?? 0,
+        draft: contractCounts.DRAFT ?? 0,
+        completed: contractCounts.COMPLETED ?? 0,
+        archived: contractCounts.ARCHIVED ?? 0,
+        expiring: expiringContracts,
+      }}
+      fleetCars={publishedCars.slice(0, 5).map((car) => ({
+        id: car.id,
+        name: carLabel(car),
+        category: car.category,
+        plate: car.plateNumber,
+        dailyPrice: Number(car.dailyPrice),
+        image: car.images[0]?.url ?? null,
+        imageAlt: car.images[0]?.alt ?? carLabel(car),
+        status: rentedIds.has(car.id)
+          ? "RENTED"
+          : maintenanceIds.has(car.id)
+            ? "MAINTENANCE"
+            : unavailableIds.has(car.id)
+              ? "UNAVAILABLE"
+              : "AVAILABLE",
+      }))}
+      recentBookings={recentBookings.map((booking) => ({
+        id: booking.id,
+        ref: booking.publicRef,
+        customer: booking.customerName,
+        car: carLabel(booking.car),
+        pickupAt: booking.pickupAt.toISOString(),
+        returnAt: booking.returnAt.toISOString(),
+        status: booking.status,
+        amount: Number(booking.totalPrice),
+      }))}
     />
   );
 }

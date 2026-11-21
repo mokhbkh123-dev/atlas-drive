@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import BookingActions from "./BookingActions";
 import PaymentForm from "./PaymentForm";
 import InvoiceAction from "./InvoiceAction";
+import { invoiceTaxRate } from "@/lib/invoicing";
 
 import { resolveLocale, getDict, tEnum } from "@/i18n";
 
@@ -31,6 +32,7 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
     .reduce((sum, payment) => sum + Number(payment.amount), 0);
   const remaining = Number(booking.totalPrice) - collected;
   const closed = booking.status === "REJECTED" || booking.status === "CANCELLED";
+  const defaultTaxRate = await invoiceTaxRate();
   const t = dict.admin.bookingPayments;
 
   return (
@@ -160,6 +162,7 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
             lang={lang}
             bookingId={booking.id}
             invoice={booking.invoice}
+            defaultTaxRate={defaultTaxRate}
           />
         </div>
       )}

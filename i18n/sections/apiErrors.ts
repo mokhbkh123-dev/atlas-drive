@@ -41,6 +41,7 @@ const fr = {
   INVOICE_AMOUNT_MISMATCH:
     "Le détail facturé ne correspond plus au total de la réservation",
   INVALID_INVOICE_STATUS: "Statut de facture invalide",
+  INVALID_TAX_RATE: "Taux de TVA invalide (0 à 100)",
   SERVER_ERROR: "Erreur serveur",
   GENERIC_ERROR: "Erreur",
 };
@@ -84,6 +85,7 @@ export const apiErrors: Record<Locale, typeof fr> = {
     INVOICE_AMOUNT_MISMATCH:
       "The invoice lines no longer match the booking total",
     INVALID_INVOICE_STATUS: "Invalid invoice status",
+    INVALID_TAX_RATE: "Invalid VAT rate (0 to 100)",
     SERVER_ERROR: "Server error",
     GENERIC_ERROR: "Error",
   },
@@ -119,6 +121,7 @@ export const apiErrors: Record<Locale, typeof fr> = {
     INVOICE_NOT_ALLOWED: "لا توجد فاتورة في حجز ملغى",
     INVOICE_AMOUNT_MISMATCH: "تفاصيل الفوترة لم تعد مطابقة لمجموع الحجز",
     INVALID_INVOICE_STATUS: "حالة الفاتورة غير صالحة",
+    INVALID_TAX_RATE: "نسبة الضريبة غير صالحة (0 إلى 100)",
     SERVER_ERROR: "خطأ في الخادم",
     GENERIC_ERROR: "خطأ",
   },

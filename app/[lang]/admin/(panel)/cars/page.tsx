@@ -107,8 +107,8 @@ export default async function AdminCarsPage({
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-[#f4f5f7]">{t.title}</h1>
-          <p className="mt-1 text-xs text-[#8190a1]">{t.subtitle}</p>
+          <h1 className="text-lg font-semibold text-admin-ink">{t.title}</h1>
+          <p className="mt-1 text-xs text-admin-muted">{t.subtitle}</p>
         </div>
         <Link
           href={`/${lang}/admin/cars/new`}

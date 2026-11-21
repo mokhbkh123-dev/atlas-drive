@@ -52,6 +52,23 @@ const RULES: Record<SettingKey, { maxLength: number; parse: (raw: string) => str
     maxLength: 160,
     parse: (raw) => raw.trim() || "",
   },
+  contact_website: {
+    maxLength: 120,
+    parse: (raw) => {
+      const value = raw.trim();
+      if (!value) return "";
+      if (/\s|@/.test(value)) return null;
+      const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+      try {
+        const url = new URL(candidate);
+        if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(url.hostname)) return null;
+        if (url.username || url.password) return null;
+        return url.hostname.replace(/^www\./i, "");
+      } catch {
+        return null;
+      }
+    },
+  },
   facebook_url: SOCIAL_URL_RULE,
   instagram_url: SOCIAL_URL_RULE,
   tiktok_url: SOCIAL_URL_RULE,
@@ -65,6 +82,20 @@ const RULES: Record<SettingKey, { maxLength: number; parse: (raw: string) => str
       const value = Number(trimmed);
       if (!Number.isFinite(value) || value < 0 || value > 100) return null;
       return String(Math.round(value * 100) / 100);
+    },
+  },
+  contract_terms: {
+    maxLength: 20000,
+    parse: (raw) => raw.replace(/\r\n?/g, "\n").trim(),
+  },
+  contract_link_ttl_hours: {
+    maxLength: 3,
+    parse: (raw) => {
+      const trimmed = raw.trim();
+      if (!trimmed) return "";
+      const value = Number(trimmed);
+      if (!Number.isInteger(value) || value < 1 || value > 720) return null;
+      return String(value);
     },
   },
 };

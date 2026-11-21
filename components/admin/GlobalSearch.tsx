@@ -2,7 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Car, CalendarDays, Loader2, ReceiptText, Search, User, X } from "lucide-react";
+import {
+  Car,
+  CalendarDays,
+  FileText,
+  Loader2,
+  Mail,
+  ReceiptText,
+  Search,
+  User,
+  X,
+} from "lucide-react";
 
 import { getDict, type Locale } from "@/i18n";
 import { cn } from "@/components/admin/ui/utils";
@@ -18,6 +28,8 @@ const GROUP_ICONS: Record<string, React.ElementType> = {
   customers: User,
   invoices: ReceiptText,
   payments: ReceiptText,
+  contracts: FileText,
+  messages: Mail,
 };
 
 /** Global search across vehicles, reservations, customers, invoices (spec §19). */
@@ -29,6 +41,7 @@ export default function GlobalSearch({ lang }: { lang: Locale }) {
   const [loading, setLoading] = useState(false);
   const [groups, setGroups] = useState<ResultGroup[]>([]);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const runSearch = useCallback(
@@ -71,6 +84,11 @@ export default function GlobalSearch({ lang }: { lang: Locale }) {
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      }
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
@@ -89,12 +107,13 @@ export default function GlobalSearch({ lang }: { lang: Locale }) {
   const total = groups.reduce((sum, g) => sum + g.items.length, 0);
 
   return (
-    <div ref={wrapRef} className="relative w-full max-w-md">
+    <div ref={wrapRef} className="relative w-full">
       <Search
-        className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-admin-muted"
+        className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-admin-muted-2"
         aria-hidden
       />
       <input
+        ref={inputRef}
         type="search"
         role="combobox"
         aria-expanded={open}
@@ -107,24 +126,28 @@ export default function GlobalSearch({ lang }: { lang: Locale }) {
           setOpen(true);
         }}
         placeholder={dict.adminLayout.search.placeholder}
-        className="h-9 w-full rounded-lg border border-admin-line bg-slate-50 ps-9 pe-8 text-sm text-admin-ink placeholder:text-admin-muted/70 focus:border-admin-navy-3 focus:bg-admin-surface focus:outline-none focus:ring-2 focus:ring-admin-navy/10"
+        className="h-10 w-full rounded-full border border-admin-line bg-admin-bg ps-11 pe-20 text-[13px] text-admin-ink placeholder:text-admin-muted-2/80 focus:border-admin-gold/60 focus:bg-admin-surface focus:outline-none focus:ring-2 focus:ring-admin-gold/15 [&::-webkit-search-cancel-button]:hidden"
       />
       {query ? (
         <button
           type="button"
           aria-label="Clear"
           onClick={() => setQuery("")}
-          className="absolute end-2 top-1/2 -translate-y-1/2 text-admin-muted hover:text-admin-ink"
+          className="absolute end-16 top-1/2 -translate-y-1/2 text-admin-muted hover:text-admin-ink"
         >
           <X className="h-3.5 w-3.5" aria-hidden />
         </button>
-      ) : null}
+      ) : (
+        <kbd className="pointer-events-none absolute end-3 top-1/2 hidden -translate-y-1/2 items-center gap-1 rounded-md border border-admin-line bg-admin-surface px-1.5 py-0.5 text-[10px] font-medium text-admin-muted-2 sm:inline-flex">
+          Ctrl + K
+        </kbd>
+      )}
 
       {open && query.trim().length >= 2 ? (
         <div
           id="global-search-results"
           role="listbox"
-          className="absolute top-[calc(100%+0.4rem)] z-50 max-h-96 w-full min-w-80 overflow-y-auto rounded-xl border border-admin-line bg-admin-surface py-1 shadow-xl"
+          className="absolute top-[calc(100%+0.5rem)] z-50 max-h-96 w-full min-w-80 overflow-y-auto rounded-xl border border-admin-line bg-admin-surface py-1 shadow-[var(--admin-shadow-card)]"
         >
           {loading ? (
             <p className="flex items-center justify-center gap-2 px-4 py-5 text-sm text-admin-muted">

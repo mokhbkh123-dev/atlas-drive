@@ -54,11 +54,14 @@ const fr = {
       contact_email: "Email de contact",
       contact_address: "Adresse",
       contact_hours: "Horaires d'ouverture",
+      contact_website: "Site web",
       facebook_url: "Facebook",
       instagram_url: "Instagram",
       tiktok_url: "TikTok",
       youtube_url: "YouTube",
       invoice_tax_rate: "Taux de TVA (%)",
+      contract_terms: "Conditions générales (contrat de location)",
+      contract_link_ttl_hours: "Validité du lien de signature (heures)",
     },
     hints: {
       facebook_url: "Lien de votre page Facebook.",
@@ -69,9 +72,17 @@ const fr = {
       contact_email: "Affiché dans le pied de page et sur la page Contact.",
       contact_address: "Affiché sur la page Contact et dans le lien plan.",
       contact_hours: "Affiché sur la page Contact.",
+      contact_website: "Imprimé dans le pied de page des contrats (ex. gestcar.ma). Laissez vide pour ne rien imprimer.",
       invoice_tax_rate:
         "Appliqué aux factures émises ensuite. Laissez vide pour facturer hors taxes : le taux marocain reste à confirmer par l'agence.",
+      contract_terms:
+        "Texte approuvé par l'agence, imprimé au verso du contrat A4. Laissez vide pour imprimer le contrat recto seul : aucune clause n'est inventée à votre place.",
+      contract_link_ttl_hours:
+        "Durée de validité de chaque lien de signature électronique. Valeur par défaut : 168 heures (7 jours). Entre 1 et 720 heures.",
     },
+    contractTitle: "Contrat de location",
+    contractHint:
+      "Le verso du contrat n'imprime que le texte saisi ici. L'application n'ajoute aucune clause juridique.",
     sourceStored: "Réglé par vos soins",
     sourceDefault: "Valeur par défaut du site",
     clearedHint: "Laissez un champ vide pour revenir à sa valeur par défaut.",
@@ -249,11 +260,14 @@ export const admin: Record<Locale, typeof fr> = {
         contact_email: "Contact email",
         contact_address: "Address",
         contact_hours: "Opening hours",
+        contact_website: "Website",
         facebook_url: "Facebook",
         instagram_url: "Instagram",
         tiktok_url: "TikTok",
         youtube_url: "YouTube",
         invoice_tax_rate: "VAT rate (%)",
+        contract_terms: "General conditions (rental agreement)",
+        contract_link_ttl_hours: "Signing link validity (hours)",
       },
       hints: {
         facebook_url: "Link to your Facebook page.",
@@ -264,9 +278,17 @@ export const admin: Record<Locale, typeof fr> = {
         contact_email: "Shown in the footer and on the Contact page.",
         contact_address: "Shown on the Contact page and in the map link.",
         contact_hours: "Shown on the Contact page.",
+        contact_website: "Printed in the contract footer (e.g. gestcar.ma). Leave empty to print nothing.",
         invoice_tax_rate:
           "Applied to invoices issued afterwards. Leave empty to bill tax free: the Moroccan rate still has to be confirmed by the agency.",
+        contract_terms:
+          "Text approved by the agency, printed on the back of the A4 agreement. Leave empty to print the front page only: no clause is invented for you.",
+        contract_link_ttl_hours:
+          "How long each electronic signing link stays valid. Default: 168 hours (7 days). Between 1 and 720 hours.",
       },
+      contractTitle: "Rental agreement",
+      contractHint:
+        "The back page only prints the text entered here. The app never adds legal clauses on its own.",
       sourceStored: "Set by you",
       sourceDefault: "Site default value",
       clearedHint: "Leave a field empty to fall back to its default value.",
@@ -436,11 +458,14 @@ export const admin: Record<Locale, typeof fr> = {
         contact_email: "البريد الإلكتروني",
         contact_address: "العنوان",
         contact_hours: "أوقات العمل",
+        contact_website: "الموقع الإلكتروني",
         facebook_url: "فيسبوك",
         instagram_url: "إنستغرام",
         tiktok_url: "تيك توك",
         youtube_url: "يوتيوب",
         invoice_tax_rate: "نسبة الضريبة (%)",
+        contract_terms: "الشروط العامة (عقد الكراء)",
+        contract_link_ttl_hours: "صلاحية رابط التوقيع (بالساعات)",
       },
       hints: {
         facebook_url: "رابط صفحتك على فيسبوك.",
@@ -451,9 +476,16 @@ export const admin: Record<Locale, typeof fr> = {
         contact_email: "يظهر في أسفل الصفحة وفي صفحة الاتصال.",
         contact_address: "يظهر في صفحة الاتصال وفي رابط الخريطة.",
         contact_hours: "يظهر في صفحة الاتصال.",
+        contact_website: "يُطبع في ذيل عقد الكراء (مثلاً gestcar.ma). اتركه فارغاً لعدم الطباعة.",
         invoice_tax_rate:
           "تُطبق على الفواتير الصادرة بعد ذلك. اتركه فارغاً للفوترة دون ضريبة: نسبة الضريبة المغربية يجب أن تحددها الوكالة.",
+        contract_terms:
+          "نص معتمد من الوكالة يُطبع على ظهر عقد A4. اتركه فارغاً لطباعة الوجه الأول فقط: لا يضيف التطبيق أي بند قانوني من عنده.",
+        contract_link_ttl_hours:
+          "مدة صلاحية كل رابط توقيع إلكتروني. القيمة الافتراضية: 168 ساعة (7 أيام). بين 1 و720 ساعة.",
       },
+      contractTitle: "عقد الكراء",
+      contractHint: "لا تُطبع في الظهر إلا النصوص المدخلة هنا. لا يضيف التطبيق أي بند قانوني تلقائياً.",
       sourceStored: "من تحديدكم",
       sourceDefault: "القيمة الافتراضية للموقع",
       clearedHint: "اترك الحقل فارغاً للرجوع إلى القيمة الافتراضية.",

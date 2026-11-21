@@ -25,8 +25,10 @@ import {
   resolveLocale,
   tEnum,
 } from "@/i18n";
-import CarCard, { type CarCardData } from "@/components/CarCard";
-import FleetFilters, { type FilterOption } from "@/components/FleetFilters";
+import FleetListingCard from "@/components/FleetListingCard";
+import FleetFilterBar, { type FilterOption } from "@/components/FleetFilterBar";
+import FleetSortSelect from "@/components/FleetSortSelect";
+import type { CarCardData } from "@/components/CarCard";
 
 const PAGE_SIZE = 8;
 
@@ -77,7 +79,11 @@ export default async function CarsPage({
   const maxPrice =
     Number.isFinite(maxPriceRaw) && maxPriceRaw > 0 ? maxPriceRaw : undefined;
   const sort =
-    raw.sort === "priceAsc" || raw.sort === "priceDesc" ? raw.sort : "newest";
+    raw.sort === "priceAsc" ||
+    raw.sort === "priceDesc" ||
+    raw.sort === "nameAsc"
+      ? raw.sort
+      : "newest";
 
   const buildHref = (updates: Record<string, string | null>) => {
     const merged: Record<string, string> = {};
@@ -186,7 +192,9 @@ export default async function CarsPage({
         ? { dailyPrice: "asc" }
         : sort === "priceDesc"
           ? { dailyPrice: "desc" }
-          : { createdAt: "desc" },
+          : sort === "nameAsc"
+            ? { name: "asc" }
+            : { createdAt: "desc" },
   });
 
   // A chosen period has to hide cars that are already reserved or in the
@@ -247,6 +255,15 @@ export default async function CarsPage({
 
   const bannerImage = fleet
     .flatMap((car) => car.images.filter((img) => img.isPrimary).map((img) => img.url))[0];
+
+  // Budget slider bounds come from the catalogue itself, never from constants.
+  const priceValues = fleet.map((car) => Number(car.dailyPrice));
+  const priceMin = priceValues.length
+    ? Math.floor(Math.min(...priceValues) / 50) * 50
+    : 0;
+  const priceMax = priceValues.length
+    ? Math.max(priceMin + 50, Math.ceil(Math.max(...priceValues) / 50) * 50)
+    : 1000;
 
   const chips: { label: string; href: string }[] = [
     ...categories.map((value) => ({
@@ -315,22 +332,32 @@ export default async function CarsPage({
   ];
 
   const sortOptions = [
-    { value: "newest", label: dict.cars.sortNewest },
+    { value: "newest", label: dict.cars.sortRelevance },
     { value: "priceAsc", label: dict.cars.sortPriceAsc },
     { value: "priceDesc", label: dict.cars.sortPriceDesc },
+    { value: "nameAsc", label: dict.common.sortByName },
   ];
 
-  const preserve = Object.fromEntries(
-    Object.entries(raw).filter(
-      ([key]) =>
-        !["category", "transmission", "fuel", "seats", "page"].includes(key)
-    )
-  ) as Record<string, string>;
+  // Two different preserve sets: the filter panel keeps the sort, the sort
+  // control keeps the filters, and both drop the page number.
+  const keepOut = (keys: string[]): Record<string, string> =>
+    Object.fromEntries(Object.entries(raw).filter(([key]) => !keys.includes(key)));
+  const filterPreserve = keepOut([
+    "category",
+    "transmission",
+    "fuel",
+    "seats",
+    "maxPrice",
+    "page",
+  ]);
+  const sortBaseQuery = new URLSearchParams(
+    keepOut(["sort", "page"])
+  ).toString();
 
   return (
     <div>
-      {/* --------------------------- Banner band --------------------------- */}
-      <section className="relative isolate overflow-hidden bg-forest">
+      {/* ------------------------------- Hero ------------------------------ */}
+      <section className="relative isolate overflow-hidden bg-[#061B34]">
         {bannerImage ? (
           <img
             src={bannerImage}
@@ -338,213 +365,209 @@ export default async function CarsPage({
             aria-hidden
             loading="eager"
             decoding="async"
-            className="absolute inset-0 -z-10 h-full w-full object-cover"
+            className="absolute inset-0 -z-10 h-full w-full object-cover object-[65%_center] rtl:object-[35%_center]"
           />
         ) : (
           <div aria-hidden className="zellige absolute inset-0 -z-10 opacity-60" />
         )}
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-deep/95 via-forest-deep/80 to-forest/55"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(6,27,52,0.96)_0%,rgba(6,27,52,0.88)_45%,rgba(6,27,52,0.55)_75%,rgba(6,27,52,0.38)_100%)] rtl:bg-[linear-gradient(270deg,rgba(6,27,52,0.96)_0%,rgba(6,27,52,0.88)_45%,rgba(6,27,52,0.55)_75%,rgba(6,27,52,0.38)_100%)]"
         />
 
-        <div className="container-site py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto flex min-h-[200px] w-full max-w-[1280px] flex-col justify-center px-4 py-[18px] sm:px-6 sm:py-7 lg:px-8 lg:py-9">
           <nav aria-label={dict.navbar.cars}>
-            <ol className="flex flex-wrap items-center gap-1.5 text-xs text-white/60">
+            <ol className="flex flex-wrap items-center gap-[9px] text-[12px]">
               <li>
-                <Link href={`/${lang}`} className="transition-colors hover:text-white">
+                <Link
+                  href={`/${lang}`}
+                  className="text-[#D2D9E3] transition-colors hover:text-white"
+                >
                   {dict.navbar.home}
                 </Link>
               </li>
               <li aria-hidden>
-                <ChevronRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+                <ChevronRight className="h-[13px] w-[13px] text-[#D2D9E3]/70 rtl:-scale-x-100" />
               </li>
-              <li aria-current="page" className="font-semibold text-bronze-light">
+              <li aria-current="page" className="font-semibold text-[#FFBF35]">
                 {dict.navbar.cars}
               </li>
             </ol>
           </nav>
 
-          <div className="mt-6 max-w-2xl animate-fade-up">
-            <p className="eyebrow eyebrow-light">{dict.cars.eyebrow}</p>
-            <h1 className="heading-display mt-4 text-balance text-4xl text-white sm:text-5xl">
+          <div className="animate-fade-up">
+            <p className="mb-[10px] mt-[15px] flex items-center gap-[10px] text-[11px] font-bold uppercase leading-none tracking-[1.5px] text-[#FFBF35]">
+              <span aria-hidden className="h-[2px] w-6 shrink-0 bg-current" />
+              {dict.cars.eyebrow}
+            </p>
+            <h1 className="mb-[10px] font-display text-[34px] font-bold leading-[1.12] tracking-tight text-white sm:text-[42px] lg:text-[52px]">
               {dict.cars.fleetTitle}{" "}
-              <span className="text-bronze-light">{dict.cars.fleetHighlight}</span>
+              <span className="text-[#FFBF35]">{dict.cars.fleetHighlight}</span>
             </h1>
-            <p className="mt-4 text-sm leading-7 text-white/70 sm:text-base">
+            <p className="max-w-[95%] text-[13px] leading-[1.45] text-[#E1E7EF] sm:max-w-[560px] sm:text-[14.5px]">
               {dict.cars.tagline}
             </p>
           </div>
         </div>
       </section>
 
-      {/* ------------------------- Filters + grid -------------------------- */}
-      <section className="container-site py-10 sm:py-12 lg:py-14">
-        <div className="grid gap-8 lg:grid-cols-[16rem_1fr] lg:gap-10">
-          <FleetFilters
+      {/* ----------------------- Filters, results, grid --------------------- */}
+      <section className="mx-auto w-full max-w-[1280px] px-3 pb-10 sm:px-6 sm:pb-14 lg:px-8">
+        <div className="mt-5">
+          <FleetFilterBar
+            key={[
+              categories.join(","),
+              transmissions.join(","),
+              fuels.join(","),
+              seats.join(","),
+              maxPrice ?? "",
+            ].join("|")}
             lang={lang}
             categories={categoryOptions}
             transmissions={transmissionOptions}
             fuels={fuelOptions}
             seats={seatOptions}
-            selected={{ category: categories, transmission: transmissions, fuel: fuels, seats }}
-            preserve={preserve}
+            selected={{
+              category: categories,
+              transmission: transmissions,
+              fuel: fuels,
+              seats,
+            }}
+            maxPrice={maxPrice}
+            priceMin={priceMin}
+            priceMax={priceMax}
+            preserve={filterPreserve}
           />
-
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm font-semibold text-ink">
-                {dict.cars.resultsCount.replace("{count}", String(total))}
-              </p>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-semibold text-muted">{dict.cars.sortBy}</span>
-                {sortOptions.map((option) => {
-                  const active = sort === option.value;
-                  return (
-                    <Link
-                      key={option.value}
-                      href={buildHref(
-                        option.value === "newest"
-                          ? { sort: null, page: null }
-                          : { sort: option.value, page: null }
-                      )}
-                      aria-current={active ? "true" : undefined}
-                      className={`chip !py-1 !text-xs transition-colors ${
-                        active
-                          ? "!border-bronze !bg-bronze-soft !text-bronze-dark"
-                          : "hover:!border-line-strong hover:text-ink"
-                      }`}
-                    >
-                      {option.label}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-
-            {chips.length > 0 && (
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
-                  {dict.cars.filterActive}
-                </span>
-                {chips.map((chip) => (
-                  <Link
-                    key={`${chip.label}${chip.href}`}
-                    href={chip.href}
-                    className="chip gap-1.5 transition-colors hover:!border-bronze hover:text-bronze-dark"
-                  >
-                    <span>{chip.label}</span>
-                    <X className="h-3 w-3" aria-hidden />
-                  </Link>
-                ))}
-                <Link
-                  href={`/${lang}/cars`}
-                  className="ms-1 text-xs font-semibold text-bronze-dark underline underline-offset-4 hover:text-ink"
-                >
-                  {dict.cars.clearFilter}
-                </Link>
-              </div>
-            )}
-
-            {city && !cityFacet && (
-              <p className="mt-3 text-xs text-muted">
-                {dict.cars.cityNote.replace("{city}", cityName(dict, city))}
-              </p>
-            )}
-
-            {cards.length === 0 ? (
-              <div className="card-site mt-6 p-12 text-center">
-                <p className="text-sm text-muted">{dict.cars.empty}</p>
-                <Link href={`/${lang}/cars`} className="btn-outline-dark mt-6">
-                  {dict.cars.clearFilter}
-                </Link>
-              </div>
-            ) : (
-              <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
-                {cards.map((car, index) => (
-                  <CarCard
-                    key={car.id}
-                    car={car}
-                    lang={lang}
-                    eager={index < 2}
-                    searchContext={searchContext}
-                  />
-                ))}
-              </div>
-            )}
-
-            {total > 0 && (
-              <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-line pt-6 sm:flex-row">
-                <p className="text-xs text-muted">
-                  {dict.cars.showing
-                    .replace("{from}", String(from))
-                    .replace("{to}", String(to))
-                    .replace("{total}", String(total))}
-                </p>
-
-                {totalPages > 1 && (
-                  <nav
-                    className="flex items-center gap-1.5"
-                  >
-                    {page > 1 ? (
-                      <Link
-                        href={buildHref({ page: page === 2 ? null : String(page - 1) })}
-                        className="chip !h-9 !w-9 justify-center transition-colors hover:!border-bronze"
-                        aria-label={dict.cars.previous}
-                      >
-                        <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-                      </Link>
-                    ) : (
-                      <span
-                        aria-hidden
-                        className="chip !h-9 !w-9 justify-center opacity-40"
-                      >
-                        <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
-                      </span>
-                    )}
-
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) =>
-                      n === page ? (
-                        <span
-                          key={n}
-                          aria-current="page"
-                          className="chip !h-9 !w-9 justify-center !border-forest !bg-forest !text-white"
-                        >
-                          {n}
-                        </span>
-                      ) : (
-                        <Link
-                          key={n}
-                          href={buildHref({ page: n === 1 ? null : String(n) })}
-                          className="chip !h-9 !w-9 justify-center transition-colors hover:!border-bronze"
-                        >
-                          {n}
-                        </Link>
-                      )
-                    )}
-
-                    {page < totalPages ? (
-                      <Link
-                        href={buildHref({ page: String(page + 1) })}
-                        className="chip !h-9 !w-9 justify-center transition-colors hover:!border-bronze"
-                        aria-label={dict.cars.next}
-                      >
-                        <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-                      </Link>
-                    ) : (
-                      <span
-                        aria-hidden
-                        className="chip !h-9 !w-9 justify-center opacity-40"
-                      >
-                        <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
-                      </span>
-                    )}
-                  </nav>
-                )}
-              </div>
-            )}
-          </div>
         </div>
+
+        <div
+          className={`mt-[18px] flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 ${
+            chips.length > 0 ? "mb-2" : "mb-3.5"
+          }`}
+        >
+          <p className="text-[13px] font-bold text-[#061B34] min-[390px]:text-[15px] dark:text-ink">
+            {dict.cars.availableCount.replace("{count}", String(total))}
+          </p>
+          <FleetSortSelect
+            lang={lang}
+            value={sort}
+            options={sortOptions}
+            label={dict.cars.sortBy}
+            baseQuery={sortBaseQuery}
+          />
+        </div>
+
+        {chips.length > 0 && (
+          <div className="mb-3.5 flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted">
+              {dict.cars.filterActive}
+            </span>
+            {chips.map((chip) => (
+              <Link
+                key={`${chip.label}${chip.href}`}
+                href={chip.href}
+                className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#536174] transition-colors hover:border-[#FFBF35] hover:text-[#061B34] dark:border-line dark:bg-paper dark:text-muted"
+              >
+                <span>{chip.label}</span>
+                <X className="h-3 w-3" aria-hidden />
+              </Link>
+            ))}
+            <Link
+              href={`/${lang}/cars`}
+              className="ms-1 text-[11px] font-semibold text-[#8a6522] underline underline-offset-4 hover:text-[#061B34] dark:text-bronze-light"
+            >
+              {dict.cars.clearFilter}
+            </Link>
+          </div>
+        )}
+
+        {city && !cityFacet && (
+          <p className="mb-3.5 text-[11.5px] text-muted">
+            {dict.cars.cityNote.replace("{city}", cityName(dict, city))}
+          </p>
+        )}
+
+        {cards.length === 0 ? (
+          <div className="rounded-[14px] border border-[#E6E8ED] bg-white px-6 py-12 text-center dark:border-line dark:bg-paper">
+            <p className="text-sm text-muted">{dict.cars.empty}</p>
+            <Link href={`/${lang}/cars`} className="btn-outline-dark mt-5">
+              {dict.cars.clearFilter}
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-x-2.5 gap-y-3 md:grid-cols-3 xl:grid-cols-4">
+            {cards.map((car, index) => (
+              <FleetListingCard
+                key={car.id}
+                car={car}
+                lang={lang}
+                eager={index < 4}
+                searchContext={searchContext}
+              />
+            ))}
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <div className="mt-7 flex flex-col items-center justify-between gap-3 border-t border-line pt-5 sm:flex-row">
+            <p className="text-xs text-muted">
+              {dict.cars.showing
+                .replace("{from}", String(from))
+                .replace("{to}", String(to))
+                .replace("{total}", String(total))}
+            </p>
+
+            <nav className="flex items-center gap-1.5">
+              {page > 1 ? (
+                <Link
+                  href={buildHref({ page: page === 2 ? null : String(page - 1) })}
+                  className="chip !h-9 !w-9 justify-center transition-colors hover:!border-bronze"
+                  aria-label={dict.cars.previous}
+                >
+                  <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+                </Link>
+              ) : (
+                <span aria-hidden className="chip !h-9 !w-9 justify-center opacity-40">
+                  <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
+                </span>
+              )}
+
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) =>
+                n === page ? (
+                  <span
+                    key={n}
+                    aria-current="page"
+                    className="chip !h-9 !w-9 justify-center !border-forest !bg-forest !text-white"
+                  >
+                    {n}
+                  </span>
+                ) : (
+                  <Link
+                    key={n}
+                    href={buildHref({ page: n === 1 ? null : String(n) })}
+                    className="chip !h-9 !w-9 justify-center transition-colors hover:!border-bronze"
+                  >
+                    {n}
+                  </Link>
+                )
+              )}
+
+              {page < totalPages ? (
+                <Link
+                  href={buildHref({ page: String(page + 1) })}
+                  className="chip !h-9 !w-9 justify-center transition-colors hover:!border-bronze"
+                  aria-label={dict.cars.next}
+                >
+                  <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+                </Link>
+              ) : (
+                <span aria-hidden className="chip !h-9 !w-9 justify-center opacity-40">
+                  <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
+                </span>
+              )}
+            </nav>
+          </div>
+        )}
       </section>
     </div>
   );

@@ -58,7 +58,7 @@ export default function FleetGrid({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2 sm:mb-4 sm:gap-3">
         <Link
           href={`/${lang}/cars`}
           className="btn-outline-dark inline-flex items-center gap-2 !min-h-9 !text-[11.5px]"
@@ -67,13 +67,13 @@ export default function FleetGrid({
           {dict.cars.filter}
         </Link>
 
-        <label className="flex items-center gap-2 text-[11.5px] text-muted">
-          <SlidersHorizontal className="h-3.5 w-3.5 text-bronze-dark" aria-hidden />
-          <span className="font-semibold">{dict.cars.sortBy}</span>
+        <label className="flex min-w-0 items-center gap-2 text-[11.5px] text-muted">
+          <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-bronze-dark" aria-hidden />
+          <span className="hidden font-semibold min-[360px]:inline">{dict.cars.sortBy}</span>
           <select
             value={sort}
             onChange={(event) => setSort(event.target.value as SortKey)}
-            className="field !min-h-9 !w-auto !py-1 !text-[11.5px]"
+            className="field !min-h-9 !w-auto !min-w-0 !py-1 !text-[11.5px]"
           >
             {options.map((option) => (
               <option key={option.value} value={option.value}>

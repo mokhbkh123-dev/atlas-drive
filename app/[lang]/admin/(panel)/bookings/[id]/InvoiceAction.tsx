@@ -11,6 +11,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  Input,
+  Label,
 } from "@/components/admin/ui";
 import { getDict, tApiError, type Locale } from "@/i18n";
 
@@ -20,10 +22,12 @@ export default function InvoiceAction({
   lang,
   bookingId,
   invoice,
+  defaultTaxRate,
 }: {
   lang: Locale;
   bookingId: string;
   invoice: Issued | null;
+  defaultTaxRate: number;
 }) {
   const dict = getDict(lang);
   const t = dict.invoices.booking;
@@ -32,13 +36,22 @@ export default function InvoiceAction({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [issued, setIssued] = useState<Issued | null>(invoice);
+  const [rate, setRate] = useState(String(defaultTaxRate));
+
+  const parsedRate = rate.trim() === "" ? undefined : Number(rate.replace(",", "."));
+  const rateValid =
+    parsedRate === undefined ||
+    (Number.isFinite(parsedRate) && parsedRate >= 0 && parsedRate <= 100);
 
   async function issue() {
+    if (!rateValid) return;
     setBusy(true);
     setError("");
     try {
       const res = await fetch(`/api/admin/bookings/${bookingId}/invoice`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ taxRate: parsedRate }),
       });
       const data = await res.json().catch(() => null);
       if (res.ok && data?.invoice) {
@@ -82,10 +95,33 @@ export default function InvoiceAction({
             <span className="font-mono text-xs text-admin-muted">{issued.number}</span>
           </div>
         ) : (
-          <Button variant="secondary" size="sm" disabled={busy} onClick={issue}>
-            <FileText className="h-4 w-4" aria-hidden />
-            {busy ? t.issuing : t.issue}
-          </Button>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="w-28">
+                <Label htmlFor={`invoice-tax-${bookingId}`}>{t.taxLabel}</Label>
+                <Input
+                  id={`invoice-tax-${bookingId}`}
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="0.01"
+                  inputMode="decimal"
+                  value={rate}
+                  onChange={(event) => setRate(event.target.value)}
+                />
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={busy || !rateValid}
+                onClick={issue}
+              >
+                <FileText className="h-4 w-4" aria-hidden />
+                {busy ? t.issuing : t.issue}
+              </Button>
+            </div>
+            <p className="text-xs text-admin-muted">{t.taxHint}</p>
+          </div>
         )}
       </CardContent>
     </Card>

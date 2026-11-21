@@ -10,8 +10,8 @@ type Field = {
   hint: string;
   value: string;
   stored: boolean;
-  type: "text" | "tel" | "email" | "url";
-  section: "contact" | "social" | "billing";
+  type: "text" | "tel" | "email" | "url" | "textarea";
+  section: "contact" | "social" | "billing" | "contract";
 };
 
 export default function SettingsForm({ lang, fields }: { lang: Locale; fields: Field[] }) {
@@ -32,6 +32,7 @@ export default function SettingsForm({ lang, fields }: { lang: Locale; fields: F
     { key: "contact", title: t.contactTitle, hint: t.clearedHint },
     { key: "social", title: t.socialTitle, hint: t.socialHint },
     { key: "billing", title: t.billingTitle, hint: "" },
+    { key: "contract", title: t.contractTitle, hint: t.contractHint },
   ] as const;
 
   const submit = async () => {
@@ -82,7 +83,7 @@ export default function SettingsForm({ lang, fields }: { lang: Locale; fields: F
           {section.hint && <p className="mt-1 text-xs leading-5 text-[#8190a1]">{section.hint}</p>}
           <fieldset disabled={saving} className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">
             {fields.filter((field) => field.section === section.key).map((field) => (
-              <div key={field.key} className="min-w-0">
+              <div key={field.key} className={field.type === "textarea" ? "min-w-0 sm:col-span-2" : "min-w-0"}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label htmlFor={field.key} className="text-xs font-medium text-[#b5c0cd]">
                     {field.label}
@@ -95,21 +96,40 @@ export default function SettingsForm({ lang, fields }: { lang: Locale; fields: F
                     {field.stored ? t.sourceStored : field.section === "social" ? t.sourceHidden : t.sourceDefault}
                   </span>
                 </div>
-                <input
-                  id={field.key}
-                  name={field.key}
-                  type={field.type}
-                  dir={field.type === "text" ? "auto" : "ltr"}
-                  maxLength={field.type === "url" ? 2048 : field.type === "tel" ? 32 : field.key === "invoice_tax_rate" ? 8 : 160}
-                  aria-describedby={`${field.key}-hint`}
-                  value={values[field.key]}
-                  onChange={(event) => {
-                    setValues((current) => ({ ...current, [field.key]: event.target.value }));
-                    setSaved(false);
-                    setError("");
-                  }}
-                  className="mt-1.5 w-full rounded border border-[#202c3a] bg-[#0a1017] px-3 py-2 text-sm text-[#f4f5f7] outline-none focus:border-[#e5b94f] disabled:opacity-60"
-                />
+                {field.type === "textarea" ? (
+                  <textarea
+                    id={field.key}
+                    name={field.key}
+                    dir="auto"
+                    rows={10}
+                    maxLength={20000}
+                    aria-describedby={`${field.key}-hint`}
+                    value={values[field.key]}
+                    onChange={(event) => {
+                      setValues((current) => ({ ...current, [field.key]: event.target.value }));
+                      setSaved(false);
+                      setError("");
+                    }}
+                    className="mt-1.5 w-full resize-y rounded border border-[#202c3a] bg-[#0a1017] px-3 py-2 text-sm text-[#f4f5f7] outline-none focus:border-[#e5b94f] disabled:opacity-60"
+                  />
+                ) : (
+                  <input
+                    id={field.key}
+                    name={field.key}
+                    type={field.type}
+                    dir={field.type === "text" ? "auto" : "ltr"}
+                    maxLength={field.type === "url" ? 2048 : field.type === "tel" ? 32 : field.key === "invoice_tax_rate" ? 8 : field.key === "contract_link_ttl_hours" ? 3 : 160}
+                    inputMode={field.key === "contract_link_ttl_hours" ? "numeric" : undefined}
+                    aria-describedby={`${field.key}-hint`}
+                    value={values[field.key]}
+                    onChange={(event) => {
+                      setValues((current) => ({ ...current, [field.key]: event.target.value }));
+                      setSaved(false);
+                      setError("");
+                    }}
+                    className="mt-1.5 w-full rounded border border-[#202c3a] bg-[#0a1017] px-3 py-2 text-sm text-[#f4f5f7] outline-none focus:border-[#e5b94f] disabled:opacity-60"
+                  />
+                )}
                 <p id={`${field.key}-hint`} className="mt-1 text-[11px] leading-5 text-[#8190a1]">{field.hint}</p>
               </div>
             ))}

@@ -2,14 +2,25 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
+  CalendarDays,
   CalendarSearch,
+  CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Eye,
+  KeyRound,
   Plus,
+  Play,
+  Search,
+  SlidersHorizontal,
+  User,
   Wrench,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 import { getDict, intlLocaleOf, tEnum, type Locale } from "@/i18n";
 import { formatMonth } from "@/lib/utils";
@@ -17,7 +28,6 @@ import { MIN_RENTAL_DAYS } from "@/lib/booking-pricing";
 import {
   addDays,
   isoDay,
-  isWeekend,
   packLanes,
   parseIsoDay,
   placeBar,
@@ -25,41 +35,44 @@ import {
   shiftAnchor,
   toneForBooking,
   type AgendaColumn,
-  type AgendaView,
   type AgendaTone,
+  type AgendaView,
 } from "@/lib/agenda";
-import { EmptyState, buttonClass } from "@/components/admin/ui";
-import ReservationPanel from "./ReservationPanel";
-import type { AgendaBooking, AgendaCar, AgendaMaintenance } from "./types";
+import { EmptyState, buttonClass, inputClass } from "@/components/admin/ui";
+import AgendaDetailPanel from "./AgendaDetailPanel";
+import type { AgendaAgency, AgendaBooking, AgendaCar, AgendaMaintenance } from "./types";
 
-const BAR_HEIGHT = 22;
-const BAR_GAP = 4;
-const CAR_COLUMN_WIDTH = 232;
+const CAR_COLUMN_WIDTH = 208;
 
-/**
- * Bar colour per visual family. Gold is a confirmed reservation, blue a live
- * rental, grey a closed one, red anything that takes the vehicle out of the
- * fleet; a pending enquiry is outlined rather than filled because it does not
- * hold the vehicle yet.
- */
+/** Bar colour per status family, shared by light and night modes. */
 const TONE_CLASS: Record<AgendaTone, string> = {
   pending:
-    "border border-dashed border-admin-gold/60 bg-admin-gold/10 text-admin-gold hover:bg-admin-gold/20",
-  confirmed: "bg-admin-gold/85 text-[#0a0a0a] hover:bg-admin-gold",
-  inProgress: "bg-[#4aa3ff]/85 text-[#04121f] hover:bg-[#4aa3ff]",
-  completed: "bg-[#546274]/70 text-admin-muted hover:bg-[#546274]",
-  cancelled: "bg-admin-danger/25 text-admin-danger border border-admin-danger/40",
-  maintenance: "bg-admin-danger/15 text-admin-danger border border-admin-danger/50",
+    "border border-admin-warning/40 bg-admin-warning/15 text-admin-warning hover:bg-admin-warning/25",
+  confirmed:
+    "bg-[linear-gradient(90deg,#f6d36f,#e8bb4d)] text-[#1d1608] shadow-[0_4px_12px_-6px_rgba(212,161,31,0.8)] hover:brightness-[1.03]",
+  inProgress: "bg-[#3b82f6] text-white hover:bg-[#2f6fd8]",
+  completed:
+    "border border-admin-line bg-[#6b7280]/15 text-[#4b5563] hover:bg-[#6b7280]/20 dark:text-[#9ca3af]",
+  cancelled:
+    "border border-admin-danger/30 bg-admin-danger/12 text-admin-danger hover:bg-admin-danger/20",
+  maintenance:
+    "border border-[#b91c1c]/40 bg-[#fecaca] text-[#991b1b] dark:border-[#b91c1c] dark:bg-[#7f1d1d] dark:text-[#fee2e2]",
 };
 
-/** Swatches of the legend, kept separate from the bar classes they describe. */
-const LEGEND_SWATCH: Record<AgendaTone, string> = {
-  pending: "border border-dashed border-admin-gold/60 bg-admin-gold/10",
-  confirmed: "bg-admin-gold/85",
-  inProgress: "bg-[#4aa3ff]/85",
-  completed: "bg-[#546274]/70",
-  cancelled: "bg-admin-danger/25 border border-admin-danger/40",
-  maintenance: "bg-admin-danger/15 border border-admin-danger/50",
+const DOT_CLASS: Record<AgendaTone, string> = {
+  pending: "bg-admin-warning",
+  confirmed: "bg-[linear-gradient(90deg,#f6d36f,#e8bb4d)]",
+  inProgress: "bg-[#3b82f6]",
+  completed: "bg-[#6b7280]",
+  cancelled: "bg-admin-danger",
+  maintenance: "bg-[#b91c1c]",
+};
+
+const STATUS_PILL: Partial<Record<AgendaTone, { icon: LucideIcon; cls: string }>> = {
+  confirmed: { icon: CheckCircle2, cls: "bg-white/85 text-[#3f2d05]" },
+  inProgress: { icon: Play, cls: "bg-white/90 text-[#1d4ed8]" },
+  pending: { icon: Clock, cls: "bg-white/75 text-[#9a5b00]" },
+  completed: { icon: CheckCircle2, cls: "bg-white/70 text-[#4b5563]" },
 };
 
 type LaneItem = {
@@ -67,11 +80,12 @@ type LaneItem = {
   startMs: number;
   endMs: number;
   tone: AgendaTone;
-  /** Booking only: clicking the bar opens the side panel. */
   booking?: AgendaBooking;
   maintenance?: AgendaMaintenance;
   title: string;
 };
+
+type Availability = "available" | "rented" | "maintenance";
 
 /** `YYYY-MM-DDTHH:mm`, the format the booking form's datetime inputs take. */
 function toLocalInput(date: Date): string {
@@ -85,32 +99,49 @@ export default function BookingAgenda({
   anchorIso,
   filters,
   cars,
+  carChoices,
+  agencies,
   bookings,
   maintenance,
-  resultCount,
+  defaultSelectedId,
+  nowIso,
+  canContracts,
 }: {
   lang: Locale;
   view: AgendaView;
   anchorIso: string;
   filters: Record<string, string>;
   cars: AgendaCar[];
+  carChoices: { id: string; label: string }[];
+  agencies: AgendaAgency[];
   bookings: AgendaBooking[];
   maintenance: AgendaMaintenance[];
-  resultCount: number;
+  defaultSelectedId: string | null;
+  nowIso: string;
+  canContracts: boolean;
 }) {
   const dict = getDict(lang);
   const t = dict.reservations.agenda;
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const todayRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [selectedId, setSelectedId] = useState<string | null>(defaultSelectedId);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [extraOpen, setExtraOpen] = useState(false);
+  const [draftQ, setDraftQ] = useState(filters.q ?? "");
+  const [draftAgency, setDraftAgency] = useState(filters.locationId ?? "");
+  const extraRef = useRef<HTMLDivElement>(null);
 
   const anchor = parseIsoDay(anchorIso) ?? new Date();
   const range = useMemo(
     () => resolveRange(view, parseIsoDay(anchorIso) ?? new Date()),
     [view, anchorIso]
   );
-  // Columns are percentage-wide so bars and grid always agree; these are only
-  // the minimum widths that make the board scroll instead of crushing cells.
-  const minColumnWidth = view === "month" ? 44 : view === "week" ? 128 : 96;
+
+  const minColumnWidth = view === "month" ? 46 : view === "week" ? 92 : 62;
+  const isMonth = view === "month";
+  const barHeight = isMonth ? 26 : 40;
+  const barGap = 4;
+  const minRowHeight = 76;
 
   const selected = selectedId
     ? bookings.find((booking) => booking.id === selectedId) ?? null
@@ -118,26 +149,53 @@ export default function BookingAgenda({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelectedId(null);
+      if (event.key === "Escape") {
+        setSelectedId(null);
+        setDrawerOpen(false);
+        setExtraOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Center the visible slice on today when the period changes; the browser
-  // resolves the scroll direction, so this stays correct in Arabic RTL.
   useEffect(() => {
-    todayRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
-  }, [view, anchorIso]);
+    if (!extraOpen) return;
+    const onPointer = (event: MouseEvent) => {
+      if (!extraRef.current?.contains(event.target as Node)) setExtraOpen(false);
+    };
+    window.addEventListener("mousedown", onPointer);
+    return () => window.removeEventListener("mousedown", onPointer);
+  }, [extraOpen]);
 
-  const hrefFor = (nextView: AgendaView, date: Date) => {
+  const baseHref = (nextView: AgendaView, date: Date) => {
     const params = new URLSearchParams();
+    params.set("tab", "agenda");
     params.set("view", nextView);
     params.set("date", isoDay(date));
     for (const [key, value] of Object.entries(filters)) {
       if (value) params.set(key, value);
     }
     return `/${lang}/admin/bookings?${params.toString()}`;
+  };
+
+  const applyFilters = (patch: Record<string, string>) => {
+    const merged = {
+      status: filters.status ?? "",
+      carId: filters.carId ?? "",
+      locationId: filters.locationId ?? "",
+      q: filters.q ?? "",
+      ...patch,
+    };
+    const params = new URLSearchParams();
+    params.set("tab", "agenda");
+    params.set("view", view);
+    params.set("date", anchorIso);
+    for (const [key, value] of Object.entries(merged)) {
+      if (value) params.set(key, value);
+    }
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    setExtraOpen(false);
   };
 
   const lanesByCar = useMemo(() => {
@@ -155,7 +213,7 @@ export default function BookingAgenda({
         endMs: new Date(booking.endIso).getTime(),
         tone: toneForBooking(booking.status),
         booking,
-        title: `${booking.ref} · ${booking.customerName} · ${booking.carLabel}`,
+        title: `${booking.ref} · ${booking.customerName} · ${booking.carModel}`,
       });
     }
     for (const job of maintenance) {
@@ -184,24 +242,56 @@ export default function BookingAgenda({
     return packed;
   }, [bookings, maintenance, dict]);
 
-  const dayLabel = new Intl.DateTimeFormat(intlLocaleOf[lang], {
-    weekday: "short",
-    day: "numeric",
-  });
-  const hourLabel = new Intl.DateTimeFormat(intlLocaleOf[lang], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const todayIso = isoDay(new Date());
+  const availabilityByCar = useMemo(() => {
+    const nowMs = new Date(nowIso).getTime();
+    const map = new Map<string, Availability>();
+    for (const car of cars) {
+      const inMaintenance =
+        car.operationalStatus === "MAINTENANCE" ||
+        maintenance.some(
+          (job) =>
+            job.carId === car.id &&
+            job.status !== "CANCELLED" &&
+            new Date(job.startIso).getTime() <= nowMs &&
+            new Date(job.endIso).getTime() > nowMs
+        );
+      const rented =
+        car.operationalStatus === "RENTED" ||
+        bookings.some(
+          (booking) =>
+            booking.carId === car.id &&
+            ["CONFIRMED", "READY_FOR_PICKUP", "IN_PROGRESS"].includes(booking.status) &&
+            new Date(booking.startIso).getTime() <= nowMs &&
+            new Date(booking.endIso).getTime() > nowMs
+        );
+      map.set(car.id, inMaintenance ? "maintenance" : rented ? "rented" : "available");
+    }
+    return map;
+  }, [cars, bookings, maintenance, nowIso]);
 
+  const localeTag = intlLocaleOf[lang];
+  const weekdayFmt = new Intl.DateTimeFormat(localeTag, { weekday: "short" });
+  const dayNumFmt = new Intl.DateTimeFormat(localeTag, { day: "numeric" });
+  const dayMonthFmt = new Intl.DateTimeFormat(localeTag, { day: "numeric", month: "short" });
+  const monthShortFmt = new Intl.DateTimeFormat(localeTag, { month: "short" });
+  const monthYearFmt = new Intl.DateTimeFormat(localeTag, { month: "long", year: "numeric" });
+  const yearFmt = new Intl.DateTimeFormat(localeTag, { year: "numeric" });
+  const hourFmt = new Intl.DateTimeFormat(localeTag, { hour: "2-digit", minute: "2-digit" });
+
+  const todayIso = isoDay(new Date(nowIso));
   const firstColumn = range.columns[0]?.day ?? anchor;
   const lastColumn = range.columns[range.columns.length - 1]?.day ?? anchor;
+  const sameMonth =
+    firstColumn.getFullYear() === lastColumn.getFullYear() &&
+    firstColumn.getMonth() === lastColumn.getMonth();
   const rangeLabel =
     view === "month"
       ? formatMonth(anchor, lang)
       : view === "day"
-        ? dayLabel.format(firstColumn)
-        : `${dayLabel.format(firstColumn)} → ${dayLabel.format(lastColumn)}`;
+        ? `${weekdayFmt.format(firstColumn)} ${dayMonthFmt.format(firstColumn)}`
+        : sameMonth
+          ? `${dayNumFmt.format(firstColumn)} – ${dayNumFmt.format(lastColumn)} ${monthYearFmt.format(firstColumn)}`
+          : `${dayMonthFmt.format(firstColumn)} – ${dayMonthFmt.format(lastColumn)} ${yearFmt.format(lastColumn)}`;
 
   /** Prefilled creation link for a free slot: the minimum rental applies. */
   const slotHref = (car: AgendaCar, column: AgendaColumn) => {
@@ -218,6 +308,11 @@ export default function BookingAgenda({
     return `/${lang}/admin/bookings/new?${params.toString()}`;
   };
 
+  const openBooking = (id: string) => {
+    setSelectedId(id);
+    setDrawerOpen(true);
+  };
+
   if (cars.length === 0) {
     return (
       <EmptyState
@@ -228,294 +323,527 @@ export default function BookingAgenda({
     );
   }
 
+  const boardMinWidth = CAR_COLUMN_WIDTH + range.columns.length * minColumnWidth;
+
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-admin-line bg-admin-surface p-0.5">
-            {(["day", "week", "month"] as AgendaView[]).map((option) => (
-              <Link
-                key={option}
-                href={hrefFor(option, anchor)}
-                scroll={false}
-                aria-current={option === view ? "true" : undefined}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                  option === view
-                    ? "bg-admin-gold text-admin-bg"
-                    : "text-admin-muted hover:text-admin-ink"
-                }`}
-              >
-                {t.views[option]}
-              </Link>
-            ))}
-          </div>
-
-          <div className="inline-flex items-center gap-1">
+    <div className="flex flex-col gap-[var(--bk-gap)]">
+      {/* Control bar: view, period, filters — all real links / selects. */}
+      <div data-agenda-toolbar className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-admin-line bg-admin-surface px-2.5 py-2 shadow-[var(--admin-shadow-card)]">
+        <div className="inline-flex rounded-lg border border-admin-line bg-admin-bg/60 p-0.5">
+          {(["day", "week", "month"] as AgendaView[]).map((option) => (
             <Link
-              href={hrefFor(view, shiftAnchor(view, anchor, -1))}
+              key={option}
+              href={baseHref(option, anchor)}
               scroll={false}
-              aria-label={t.previous}
-              className={`${buttonClass("ghost", "sm")} px-2`}
+              aria-current={option === view ? "true" : undefined}
+              className={`inline-flex h-8 items-center rounded-md px-3 text-[11.5px] font-semibold transition-colors ${
+                option === view
+                  ? "bg-[linear-gradient(90deg,#f7d97d,#e6b94e,#d4a11f)] text-[#17191c] shadow-[0_6px_14px_-8px_rgba(212,161,31,0.9)]"
+                  : "text-admin-muted hover:text-admin-ink"
+              }`}
             >
-              <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+              {t.views[option]}
             </Link>
-            <Link
-              href={hrefFor(view, shiftAnchor(view, anchor, 0))}
-              scroll={false}
-              className={buttonClass("ghost", "sm")}
-            >
-              {t.today}
-            </Link>
-            <Link
-              href={hrefFor(view, shiftAnchor(view, anchor, 1))}
-              scroll={false}
-              aria-label={t.next}
-              className={`${buttonClass("ghost", "sm")} px-2`}
-            >
-              <ChevronRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-            </Link>
-          </div>
-
-          <p className="ms-1 text-sm font-medium text-admin-ink">{rangeLabel}</p>
+          ))}
         </div>
 
-        <p className="text-xs text-admin-muted-2">
-          {t.filters.results.replace("{count}", String(resultCount))}
-        </p>
-      </div>
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-1">
+          <Link
+            href={baseHref(view, shiftAnchor(view, anchor, -1))}
+            scroll={false}
+            aria-label={t.previous}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-admin-muted transition-colors hover:bg-admin-bg hover:text-admin-ink"
+          >
+            <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          </Link>
+          <span className="inline-flex min-w-0 items-center gap-1.5 px-1 text-[12.5px] font-bold text-admin-ink">
+            <CalendarDays className="h-4 w-4 shrink-0 text-admin-gold" aria-hidden />
+            <span className="truncate">{rangeLabel}</span>
+          </span>
+          <Link
+            href={baseHref(view, shiftAnchor(view, anchor, 1))}
+            scroll={false}
+            aria-label={t.next}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-admin-muted transition-colors hover:bg-admin-bg hover:text-admin-ink"
+          >
+            <ChevronRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          </Link>
+          <Link
+            href={baseHref(view, shiftAnchor(view, anchor, 0))}
+            scroll={false}
+            className="ms-2 inline-flex h-8 items-center rounded-lg border border-admin-line px-3 text-[11.5px] font-semibold text-admin-ink transition-colors hover:border-admin-gold/50 hover:text-admin-gold"
+          >
+            {t.today}
+          </Link>
+        </div>
 
-      <AgendaLegend title={t.legendTitle} labels={t.legend} />
-
-      <div
-        className="overflow-auto rounded-xl border border-admin-line bg-admin-surface"
-        style={{ maxHeight: "calc(100vh - 290px)" }}
-      >
-        <div
-          className="w-max min-w-full"
-          style={{ minWidth: CAR_COLUMN_WIDTH + range.columns.length * minColumnWidth }}
-        >
-          <div className="sticky top-0 z-30 flex border-b border-admin-line bg-admin-surface-elevated">
-            <div
-              className="sticky start-0 z-40 flex shrink-0 items-center border-e border-admin-line bg-admin-surface-elevated px-3 py-2 text-[10px] font-medium uppercase tracking-wider text-admin-muted-2"
-              style={{ width: CAR_COLUMN_WIDTH }}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <KeyRound
+              className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-admin-muted-2 start-2.5"
+              aria-hidden
+            />
+            <select
+              aria-label={t.filters.vehicle}
+              value={filters.carId ?? ""}
+              onChange={(event) => applyFilters({ carId: event.target.value })}
+              className="h-9 w-[clamp(150px,12vw,190px)] appearance-none rounded-lg border border-admin-line bg-admin-surface ps-8 pe-8 text-[11.5px] font-medium text-admin-ink focus:border-admin-gold/60 focus:outline-none"
             >
-              {t.vehicleColumn}
-            </div>
-            {range.columns.map((column) => {
-              const isToday = isoDay(column.day) === todayIso;
-              return (
-                <div
-                  key={column.key}
-                  ref={isToday ? todayRef : undefined}
-                  className={`flex shrink-0 flex-col items-center justify-center gap-0.5 border-e border-admin-line/60 py-1.5 text-[10px] ${
-                    isWeekend(column.day) ? "bg-white/[0.03]" : ""
-                  } ${isToday ? "text-admin-gold" : "text-admin-muted-2"}`}
-                  style={{ width: `${100 / range.columns.length}%` }}
-                >
-                  {view === "day" ? (
-                    <span dir="ltr">{hourLabel.format(column.start)}</span>
-                  ) : (
-                    <>
-                      <span className="uppercase tracking-wide opacity-70">
-                        {dayLabel.format(column.day)}
-                      </span>
-                      <span
-                        className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${
-                          isToday ? "bg-admin-gold text-admin-bg" : ""
-                        }`}
-                      >
-                        {column.day.getDate()}
-                      </span>
-                    </>
-                  )}
-                </div>
-              );
-            })}
+              <option value="">{t.filters.allVehicles}</option>
+              {carChoices.map((car) => (
+                <option key={car.id} value={car.id}>
+                  {car.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-admin-muted-2 end-2.5"
+              aria-hidden
+            />
           </div>
 
-          {cars.map((car) => {
-            const lane = lanesByCar.get(car.id);
-            const laneHeight =
-              Math.max(1, lane?.rows ?? 1) * (BAR_HEIGHT + BAR_GAP) + 8;
-            // Mirrors the API's VEHICLE_UNAVAILABLE rule: a slot that would be
-            // rejected on submit is not offered as a shortcut.
-            const bookable =
-              !car.archived && car.operationalStatus !== "MAINTENANCE";
-            return (
-              <div
-                key={car.id}
-                className="flex border-b border-admin-line/50 last:border-b-0"
-                style={{ height: Math.max(52, laneHeight) }}
-              >
+          <div className="relative">
+            <SlidersHorizontal
+              className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-admin-muted-2 start-2.5"
+              aria-hidden
+            />
+            <select
+              aria-label={t.filters.status}
+              value={filters.status ?? ""}
+              onChange={(event) => applyFilters({ status: event.target.value })}
+              className="h-9 w-[clamp(150px,10vw,168px)] appearance-none rounded-lg border border-admin-line bg-admin-surface ps-8 pe-8 text-[11.5px] font-medium text-admin-ink focus:border-admin-gold/60 focus:outline-none"
+            >
+              <option value="">{t.filters.allStatuses}</option>
+              {["PENDING", "CONFIRMED", "READY_FOR_PICKUP", "IN_PROGRESS", "COMPLETED", "CANCELLED", "REJECTED"].map(
+                (value) => (
+                  <option key={value} value={value}>
+                    {tEnum(dict, "bookingStatus", value)}
+                  </option>
+                )
+              )}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-admin-muted-2 end-2.5"
+              aria-hidden
+            />
+          </div>
+
+          <div ref={extraRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setDraftQ(filters.q ?? "");
+                setDraftAgency(filters.locationId ?? "");
+                setExtraOpen((open) => !open);
+              }}
+              aria-label={t.moreFilters}
+              aria-expanded={extraOpen}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
+                filters.q || filters.locationId
+                  ? "border-admin-gold/60 bg-admin-gold-soft text-admin-gold-dark dark:text-admin-gold"
+                  : "border-admin-line text-admin-muted hover:text-admin-ink"
+              }`}
+            >
+              <Search className="h-4 w-4" aria-hidden />
+            </button>
+
+            {extraOpen ? (
+              <div className="absolute end-0 top-full z-40 mt-2 w-72 rounded-xl border border-admin-line bg-admin-surface p-3 shadow-xl">
+                <label
+                  className="text-[10px] font-semibold uppercase tracking-wider text-admin-muted-2"
+                  htmlFor="agenda-q"
+                >
+                  {t.filters.search}
+                </label>
+                <input
+                  id="agenda-q"
+                  type="search"
+                  value={draftQ}
+                  maxLength={60}
+                  onChange={(event) => setDraftQ(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      applyFilters({ q: draftQ.trim() });
+                    }
+                  }}
+                  className={`${inputClass} mt-1 w-full`}
+                />
+                {agencies.length > 0 ? (
+                  <>
+                    <label
+                      className="mt-2 block text-[10px] font-semibold uppercase tracking-wider text-admin-muted-2"
+                      htmlFor="agenda-agency"
+                    >
+                      {t.filters.agency}
+                    </label>
+                    <select
+                      id="agenda-agency"
+                      value={draftAgency}
+                      onChange={(event) => setDraftAgency(event.target.value)}
+                      className={`${inputClass} mt-1 w-full`}
+                    >
+                      <option value="">{t.filters.allAgencies}</option>
+                      {agencies.map((agency) => (
+                        <option key={agency.id} value={agency.id}>
+                          {agency.name}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                ) : null}
+                <div className="mt-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      applyFilters({ q: draftQ.trim(), locationId: draftAgency })
+                    }
+                    className={`${buttonClass("primary", "sm")} flex-1`}
+                  >
+                    {t.filters.apply}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyFilters({ q: "", locationId: "" })}
+                    className={buttonClass("ghost", "sm")}
+                  >
+                    {t.filters.reset}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-stretch gap-[var(--bk-gap)]">
+        <div data-agenda-board className="min-w-0 flex-1 overflow-hidden rounded-xl border border-admin-line bg-admin-surface shadow-[var(--admin-shadow-card)]">
+          <div data-agenda-scroll className="overflow-x-auto">
+            <div style={{ minWidth: boardMinWidth }}>
+              <div className="flex border-b border-admin-line">
                 <div
-                  className="sticky start-0 z-20 shrink-0 border-e border-admin-line bg-admin-surface px-3 py-2"
+                  className="sticky start-0 z-30 flex shrink-0 items-center border-e border-admin-line bg-admin-surface-elevated px-3 py-2 text-[10.5px] font-semibold uppercase tracking-wider text-admin-muted-2"
                   style={{ width: CAR_COLUMN_WIDTH }}
                 >
-                  <div className="truncate text-xs font-medium text-admin-ink">
-                    {car.label}
-                  </div>
-                  <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-admin-muted-2">
-                    <span className="truncate">{car.model}</span>
-                    {car.plate && (
-                      <span className="font-mono" dir="ltr">
-                        {car.plate}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-1">
-                    {car.agency && (
-                      <span className="rounded bg-white/5 px-1.5 py-0.5 text-[9px] text-admin-muted">
-                        {car.agency}
-                      </span>
-                    )}
-                    {car.archived && (
-                      <span className="rounded bg-admin-danger/10 px-1.5 py-0.5 text-[9px] text-admin-danger">
-                        {t.archived}
-                      </span>
-                    )}
-                    {car.operationalStatus !== "AVAILABLE" && (
-                      <span className="rounded bg-admin-danger/10 px-1.5 py-0.5 text-[9px] text-admin-danger">
-                        {tEnum(dict, "operationalStatus", car.operationalStatus)}
-                      </span>
-                    )}
-                  </div>
+                  {t.vehicleColumn}
                 </div>
-
-                <div className="relative flex flex-1">
-                  {/* The grid itself is the availability: a free cell books the vehicle. */}
+                <div className="flex min-w-0 flex-1">
                   {range.columns.map((column) => {
-                    const weekend = isWeekend(column.day)
-                      ? "bg-white/[0.02]"
-                      : "";
-                    if (!bookable) {
-                      return (
-                        <div
-                          key={column.key}
-                          title={t.unavailable}
-                          className={`relative h-full shrink-0 border-e border-admin-line/40 ${weekend}`}
-                          style={{ width: `${100 / range.columns.length}%` }}
-                        />
-                      );
-                    }
+                    const isToday = isoDay(column.day) === todayIso;
                     return (
-                      <Link
+                      <div
                         key={column.key}
-                        href={slotHref(car, column)}
-                        title={t.createFromSlot}
-                        className={`group relative h-full shrink-0 border-e border-admin-line/40 transition-colors hover:bg-admin-success/10 ${weekend}`}
+                        className={`flex min-w-0 flex-col items-center justify-center gap-0.5 border-e border-admin-line/50 py-1.5 text-center last:border-e-0 ${
+                          isToday ? "bg-admin-gold-soft" : "bg-admin-surface-elevated"
+                        }`}
                         style={{ width: `${100 / range.columns.length}%` }}
                       >
-                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                          <Plus className="h-3.5 w-3.5 text-admin-success" aria-hidden />
-                        </span>
-                      </Link>
-                    );
-                  })}
-
-                  {(lane?.items ?? []).map((item) => {
-                    const geo = placeBar(
-                      new Date(item.startMs),
-                      new Date(item.endMs),
-                      range
-                    );
-                    if (!geo) return null;
-                    const approxPx =
-                      (geo.widthPct / 100) * (range.columns.length * minColumnWidth);
-                    const showVehicle = approxPx >= 230;
-                    const showText = approxPx >= 92;
-
-                    const text = item.booking
-                      ? showVehicle
-                        ? `${item.booking.customerName} · ${item.booking.carLabel}`
-                        : item.booking.customerName
-                      : tEnum(dict, "maintenanceType", item.maintenance?.type ?? "");
-
-                    const inner = (
-                      <>
-                        {!item.booking && (
-                          <Wrench className="h-3 w-3 shrink-0" aria-hidden />
-                        )}
-                        {showText && <span className="truncate">{text}</span>}
-                      </>
-                    );
-
-                    const style = {
-                      insetInlineStart: `${geo.leftPct}%`,
-                      width: `calc(${geo.widthPct}% - 3px)`,
-                      minWidth: 12,
-                      top: item.lane * (BAR_HEIGHT + BAR_GAP) + 4,
-                      height: BAR_HEIGHT,
-                      zIndex: 10 + item.lane,
-                    };
-
-                    return item.booking ? (
-                      <button
-                        key={item.key}
-                        type="button"
-                        title={item.title}
-                        onClick={() => setSelectedId(item.booking!.id)}
-                        className={`absolute flex items-center gap-1 overflow-hidden rounded-md px-2 text-start text-[10px] font-medium transition ${TONE_CLASS[item.tone]}`}
-                        style={style}
-                      >
-                        {geo.continuesBefore && (
-                          <ChevronLeft
-                            className="h-3 w-3 shrink-0 opacity-70 rtl:-scale-x-100"
-                            aria-hidden
-                          />
-                        )}
-                        {inner}
-                        {geo.continuesAfter && (
-                          <ChevronRight
-                            className="h-3 w-3 shrink-0 opacity-70 rtl:-scale-x-100"
-                            aria-hidden
-                          />
-                        )}
-                      </button>
-                    ) : (
-                      <div
-                        key={item.key}
-                        title={item.title}
-                        className={`absolute flex items-center gap-1 overflow-hidden rounded-md px-2 text-[10px] font-medium ${TONE_CLASS[item.tone]}`}
-                        style={style}
-                      >
-                        {geo.continuesBefore && (
-                          <ChevronLeft
-                            className="h-3 w-3 shrink-0 opacity-70 rtl:-scale-x-100"
-                            aria-hidden
-                          />
-                        )}
-                        {inner}
-                        {geo.continuesAfter && (
-                          <ChevronRight
-                            className="h-3 w-3 shrink-0 opacity-70 rtl:-scale-x-100"
-                            aria-hidden
-                          />
+                        {view === "day" ? (
+                          <span
+                            dir="ltr"
+                            className={`text-[10px] font-semibold ${
+                              isToday ? "text-admin-gold" : "text-admin-muted-2"
+                            }`}
+                          >
+                            {hourFmt.format(column.start)}
+                          </span>
+                        ) : view === "month" ? (
+                          <span
+                            className={`text-[11px] font-bold ${
+                              isToday ? "text-admin-gold" : "text-admin-ink"
+                            }`}
+                          >
+                            {column.day.getDate()}
+                          </span>
+                        ) : (
+                          <>
+                            <span
+                              className={`text-[10px] font-semibold uppercase tracking-wide ${
+                                isToday ? "text-admin-gold" : "text-admin-muted-2"
+                              }`}
+                            >
+                              {weekdayFmt.format(column.day)}
+                            </span>
+                            <span
+                              className={`flex items-center gap-1 text-[11px] font-bold ${
+                                isToday ? "text-admin-gold" : "text-admin-ink"
+                              }`}
+                            >
+                              {dayNumFmt.format(column.day)}
+                              <span className="font-medium text-admin-muted-2">
+                                {monthShortFmt.format(column.day)}
+                              </span>
+                            </span>
+                          </>
                         )}
                       </div>
                     );
                   })}
                 </div>
               </div>
-            );
-          })}
+
+              {cars.map((car) => {
+                const lane = lanesByCar.get(car.id);
+                const laneCount = Math.max(1, lane?.rows ?? 1);
+                const rowHeight = Math.max(
+                  minRowHeight,
+                  laneCount * (barHeight + barGap) + 12
+                );
+                // Mirrors the API's VEHICLE_UNAVAILABLE rule: a slot that would
+                // be rejected on submit is not offered as a shortcut.
+                const bookable =
+                  !car.archived && car.operationalStatus !== "MAINTENANCE";
+                const availability = availabilityByCar.get(car.id) ?? "available";
+
+                return (
+                  <div
+                    key={car.id}
+                    data-agenda-row={car.id}
+                    className="flex border-b border-admin-line/60 last:border-b-0"
+                    style={{ height: rowHeight }}
+                  >
+                    <div
+                      className="sticky start-0 z-20 flex shrink-0 items-center gap-2.5 border-e border-admin-line bg-admin-surface px-2.5 py-2"
+                      style={{ width: CAR_COLUMN_WIDTH }}
+                    >
+                      {car.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={car.image}
+                          alt=""
+                          loading="lazy"
+                          className="h-10 w-[58px] shrink-0 rounded-lg border border-admin-line object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-10 w-[58px] shrink-0 items-center justify-center rounded-lg border border-admin-line bg-admin-bg text-admin-muted-2">
+                          <KeyRound className="h-4 w-4" aria-hidden />
+                        </span>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[12.5px] font-bold leading-tight text-admin-ink">
+                          {car.label}
+                        </p>
+                        <p
+                          className="mt-0.5 truncate text-[10.5px] text-admin-muted-2"
+                          dir="ltr"
+                        >
+                          {car.plate || t.detail.noPlate}
+                        </p>
+                        <AvailabilityBadge
+                          tone={availability}
+                          label={t.availability[availability]}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="relative flex min-w-0 flex-1">
+                      {range.columns.map((column) => {
+                        const isToday = isoDay(column.day) === todayIso;
+                        const tint = isToday ? "bg-admin-gold/[0.06]" : "";
+                        if (!bookable) {
+                          return (
+                            <div
+                              key={column.key}
+                              title={t.unavailable}
+                              className={`relative h-full shrink-0 border-e border-admin-line/40 last:border-e-0 ${tint}`}
+                              style={{ width: `${100 / range.columns.length}%` }}
+                            />
+                          );
+                        }
+                        return (
+                          <Link
+                            key={column.key}
+                            href={slotHref(car, column)}
+                            title={t.createFromSlot}
+                            className={`group relative h-full shrink-0 border-e border-admin-line/40 transition-colors last:border-e-0 hover:bg-admin-gold/[0.07] ${tint}`}
+                            style={{ width: `${100 / range.columns.length}%` }}
+                          >
+                            <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                              <Plus className="h-3.5 w-3.5 text-admin-gold" aria-hidden />
+                            </span>
+                          </Link>
+                        );
+                      })}
+
+                      {(lane?.items ?? []).map((item) => {
+                        const geo = placeBar(
+                          new Date(item.startMs),
+                          new Date(item.endMs),
+                          range
+                        );
+                        if (!geo) return null;
+                        const approxPx =
+                          (geo.widthPct / 100) * (range.columns.length * minColumnWidth);
+                        const compact = isMonth;
+                        const showName = approxPx >= (compact ? 34 : 64);
+                        const showMeta = !compact && approxPx >= 118;
+                        const showPill = !compact && approxPx >= 178;
+                        const pill = STATUS_PILL[item.tone];
+                        const days = item.booking
+                          ? item.booking.days
+                          : Math.max(
+                              1,
+                              Math.ceil((item.endMs - item.startMs) / 86_400_000)
+                            );
+                        const daysLabel = (
+                          days > 1 ? t.detail.days : t.detail.day
+                        ).replace("{count}", String(days));
+                        const startLabel = dayMonthFmt.format(new Date(item.startMs));
+                        const endLabel = dayMonthFmt.format(new Date(item.endMs));
+                        const selectedBar =
+                          item.booking && item.booking.id === selectedId
+                            ? "outline outline-2 outline-offset-1 outline-admin-ink/30 dark:outline-white/50"
+                            : "";
+
+                        const style = {
+                          insetInlineStart: `${geo.leftPct}%`,
+                          width: `calc(${geo.widthPct}% - 3px)`,
+                          minWidth: compact ? 10 : 14,
+                          top: 6 + item.lane * (barHeight + barGap),
+                          height: barHeight,
+                          zIndex: 10 + item.lane,
+                        };
+
+                        const inner = (
+                          <>
+                            {geo.continuesBefore ? (
+                              <ChevronLeft
+                                className="absolute top-1/2 h-3 w-3 -translate-y-1/2 opacity-70 start-1 rtl:-scale-x-100"
+                                aria-hidden
+                              />
+                            ) : null}
+                            <span className="flex min-w-0 items-center gap-1.5 pe-1">
+                              {item.booking ? (
+                                <User className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden />
+                              ) : (
+                                <Wrench className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                              )}
+                              {showName ? (
+                                <span className="truncate text-[11.5px] font-bold leading-tight">
+                                  {item.booking
+                                    ? item.booking.customerName
+                                    : tEnum(dict, "maintenanceType", item.maintenance?.type ?? "")}
+                                </span>
+                              ) : null}
+                            </span>
+                            {showMeta ? (
+                              <span className="mt-[2px] flex min-w-0 items-center gap-1.5 text-[10px] font-medium leading-tight opacity-85">
+                                <CalendarDays className="h-3 w-3 shrink-0" aria-hidden />
+                                <span className="truncate" dir="ltr">
+                                  {startLabel} → {endLabel} ({daysLabel})
+                                </span>
+                              </span>
+                            ) : null}
+                            {showPill && pill ? (
+                              <span
+                                className={`absolute top-1/2 flex h-[19px] -translate-y-1/2 items-center gap-1 rounded-full px-2 text-[9.5px] font-bold shadow-sm end-1.5 ${pill.cls}`}
+                              >
+                                <pill.icon className="h-2.5 w-2.5" aria-hidden />
+                                {tEnum(dict, "bookingStatus", item.booking!.status)}
+                              </span>
+                            ) : null}
+                            {geo.continuesAfter ? (
+                              <ChevronRight
+                                className="absolute top-1/2 h-3 w-3 -translate-y-1/2 opacity-70 end-1 rtl:-scale-x-100"
+                                aria-hidden
+                              />
+                            ) : null}
+                          </>
+                        );
+
+                        return item.booking ? (
+                          <button
+                            key={item.key}
+                            type="button"
+                            title={item.title}
+                            aria-label={item.title}
+                            aria-pressed={selectedId === item.booking.id}
+                            onClick={() => openBooking(item.booking!.id)}
+                            data-agenda-bar={item.booking.id}
+                            className={`absolute flex flex-col justify-center overflow-hidden rounded-[9px] px-2 text-start transition-[filter,background-color] ${TONE_CLASS[item.tone]} ${selectedBar}`}
+                            style={style}
+                          >
+                            {inner}
+                          </button>
+                        ) : (
+                          <div
+                            key={item.key}
+                            title={item.title}
+                            className={`absolute flex flex-col justify-center overflow-hidden rounded-[9px] px-2 ${TONE_CLASS[item.tone]}`}
+                            style={style}
+                          >
+                            {inner}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {bookings.length === 0 ? (
+            <p className="flex items-center gap-2 border-t border-admin-line/60 px-3 py-2 text-[11px] text-admin-muted-2">
+              <Clock className="h-3.5 w-3.5" aria-hidden />
+              {t.noBookings} — {t.createHint}
+            </p>
+          ) : null}
         </div>
+
+        {selected ? (
+          <AgendaDetailPanel
+            lang={lang}
+            booking={selected}
+            variant="panel"
+            canContracts={canContracts}
+            onClose={() => {
+              setSelectedId(null);
+              setDrawerOpen(false);
+            }}
+          />
+        ) : null}
       </div>
 
-      {resultCount === 0 ? (
-        <p className="flex items-center gap-2 text-xs text-admin-muted-2">
-          <Clock className="h-3.5 w-3.5" aria-hidden />
-          {t.noBookings} — {t.createHint}
-        </p>
-      ) : null}
+      <AgendaLegend title={t.legendTitle} labels={t.legend} />
 
-      {selected && (
-        <ReservationPanel
+      {selected && drawerOpen ? (
+        <AgendaDetailPanel
           lang={lang}
           booking={selected}
-          onClose={() => setSelectedId(null)}
+          variant="drawer"
+          canContracts={canContracts}
+          onClose={() => {
+            setSelectedId(null);
+            setDrawerOpen(false);
+          }}
         />
-      )}
+      ) : null}
     </div>
+  );
+}
+
+function AvailabilityBadge({
+  tone,
+  label,
+}: {
+  tone: Availability;
+  label: string;
+}) {
+  const cls =
+    tone === "maintenance"
+      ? "border-[#dc2626]/40 bg-[#dc2626]/12 text-[#b91c1c] dark:text-[#f87171]"
+      : tone === "rented"
+        ? "border-[#f87171]/40 bg-[#f87171]/10 text-[#b91c1c] dark:text-[#fca5a5]"
+        : "border-admin-success/35 bg-admin-success/12 text-admin-success";
+  const Icon = tone === "maintenance" ? Wrench : tone === "rented" ? KeyRound : CheckCircle2;
+  return (
+    <span
+      className={`mt-1 inline-flex items-center gap-1 rounded-full border px-1.5 py-[1px] text-[9.5px] font-semibold ${cls}`}
+    >
+      <Icon className="h-2.5 w-2.5" aria-hidden />
+      {label}
+    </span>
   );
 }
 
@@ -529,26 +857,35 @@ function AgendaLegend({
   const entries: { tone: AgendaTone; label: string }[] = [
     { tone: "confirmed", label: labels.confirmed },
     { tone: "inProgress", label: labels.inProgress },
-    { tone: "completed", label: labels.completed },
     { tone: "pending", label: labels.pending },
+    { tone: "completed", label: labels.completed },
     { tone: "cancelled", label: labels.cancelled },
     { tone: "maintenance", label: labels.maintenance },
   ];
   return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px] text-admin-muted-2">
-      <li className="font-semibold uppercase tracking-wider">{title}</li>
-      <li className="flex items-center gap-1.5">
-        <span className="h-2.5 w-4 rounded-sm border border-admin-success/50 bg-admin-success/15" />
+    <div data-agenda-legend className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-admin-line bg-admin-surface px-4 py-2.5 shadow-[var(--admin-shadow-card)]">
+      <span className="sr-only">{title}</span>
+      <span className="flex items-center gap-2 text-[11px] font-medium text-admin-muted">
+        <span className="h-3 w-3 rounded-full bg-admin-success" />
         {labels.available}
-      </li>
+      </span>
       {entries.map((entry) => (
-        <li key={entry.tone} className="flex items-center gap-1.5">
-          <span
-            className={`h-2.5 w-4 rounded-sm ${LEGEND_SWATCH[entry.tone]}`}
-          />
+        <span
+          key={entry.tone}
+          className="flex items-center gap-2 text-[11px] font-medium text-admin-muted"
+        >
+          {entry.tone === "maintenance" ? (
+            <Wrench className="h-3 w-3 text-[#b91c1c] dark:text-[#f87171]" aria-hidden />
+          ) : (
+            <span className={`h-3 w-3 rounded-full ${DOT_CLASS[entry.tone]}`} />
+          )}
           {entry.label}
-        </li>
+        </span>
       ))}
-    </ul>
+      <span className="ms-auto hidden items-center gap-1.5 text-[10.5px] text-admin-muted-2 xl:flex">
+        <Eye className="h-3 w-3" aria-hidden />
+        {labels.outside}
+      </span>
+    </div>
   );
 }

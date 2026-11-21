@@ -6,6 +6,9 @@ const fr = {
   titleHighlight: "destinations",
   subtitle:
     "Découvrez les villes et les paysages les plus magnifiques du Maroc et louez la voiture idéale pour votre voyage.",
+  heroImageAlt:
+    "Marrakech au coucher du soleil : la Koutoubia, les palmiers, les montagnes de l'Atlas et un SUV sur la route",
+  popularTitle: "Nos destinations populaires",
   ctaTitle: "Votre aventure marocaine vous attend",
   ctaText:
     "Des villes vibrantes aux paysages à couper le souffle, créez des souvenirs inoubliables.",
@@ -87,6 +90,9 @@ export const destinations: Record<Locale, typeof fr> = {
     titleHighlight: "Destinations",
     subtitle:
       "Discover Morocco's most stunning cities and landscapes, and find the perfect car for your journey.",
+    heroImageAlt:
+      "Marrakech at sunset: the Koutoubia minaret, palm trees, the Atlas mountains and an SUV on the road",
+    popularTitle: "Our popular destinations",
     ctaTitle: "Your Moroccan adventure awaits",
     ctaText:
       "From vibrant cities to breathtaking landscapes, create unforgettable memories.",
@@ -160,6 +166,9 @@ export const destinations: Record<Locale, typeof fr> = {
     titleHighlight: "الوجهات",
     subtitle:
       "اكتشفوا أجمل مدن المغرب ومناظره الطبيعية واعثروا على السيارة المثالية لرحلتكم.",
+    heroImageAlt:
+      "مراكش عند الغروب: صومعة الكتبية والنخيل وجبال الأطلس وسيارة SUV على الطريق",
+    popularTitle: "وجهاتنا الشهيرة",
     ctaTitle: "مغامرتكم في المغرب تنتظركم",
     ctaText:
       "من المدن النابضة بالحياة إلى المناظر الخلابة، اصنعوا ذكريات لا تُنسى.",

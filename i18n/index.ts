@@ -32,6 +32,9 @@ import { admin } from "./sections/admin";
 import { auth } from "./sections/auth";
 import { adminLayout } from "./sections/adminLayout";
 import { dashboard } from "./sections/dashboard";
+import { overview } from "./sections/overview";
+import { contracts } from "./sections/contracts";
+import { messages } from "./sections/messages";
 import { fleet } from "./sections/fleet";
 import { reservations } from "./sections/reservations";
 import { customers } from "./sections/customers";
@@ -84,6 +87,9 @@ const sections = {
   auth,
   adminLayout,
   dashboard,
+  overview,
+  contracts,
+  messages,
   fleet,
   reservations,
   customers,

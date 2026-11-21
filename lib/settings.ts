@@ -13,11 +13,14 @@ export const SETTING_KEYS = [
   "contact_email",
   "contact_address",
   "contact_hours",
+  "contact_website",
   "facebook_url",
   "instagram_url",
   "tiktok_url",
   "youtube_url",
   "invoice_tax_rate",
+  "contract_terms",
+  "contract_link_ttl_hours",
 ] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];

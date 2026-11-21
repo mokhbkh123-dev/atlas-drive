@@ -53,6 +53,20 @@ export function formatDateTime(
   );
 }
 
+/** Locale-aware wall clock, e.g. "12:00" — the pickup/return time only. */
+export function formatTime(
+  date: Date | string | number,
+  locale: Locale = "fr"
+): string {
+  return readable(
+    new Date(date).toLocaleTimeString(intlLocaleOf[locale], {
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+    locale
+  );
+}
+
 /** Locale-aware month header, e.g. "novembre 2026" / "نوفمبر ٢٠٢٦". */
 export function formatMonth(date: Date | string | number, locale: Locale = "fr"): string {
   return readable(

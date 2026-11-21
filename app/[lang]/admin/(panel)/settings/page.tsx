@@ -23,12 +23,18 @@ export default async function AdminSettingsPage({
     contact_email: dict.contact.emailValue,
     contact_address: dict.contact.addressValue,
     contact_hours: dict.contact.hoursValue,
+    contact_website: "",
     facebook_url: "",
     instagram_url: "",
     tiktok_url: "",
     youtube_url: "",
     // No rate until the owner states one: an invoice is issued tax free.
     invoice_tax_rate: "",
+    // Empty by default: the contract verso only appears once the owner
+    // stores terms they approved, never with invented clauses.
+    contract_terms: "",
+    // Seven days, matching the documented default of the signing links.
+    contract_link_ttl_hours: "168",
   } as const;
 
   const t = dict.admin.settings;
@@ -38,11 +44,13 @@ export default async function AdminSettingsPage({
     hint: t.hints[key],
     value: stored[key] ?? defaults[key],
     stored: Boolean(stored[key]),
-    type: key.endsWith("_url") ? "url" as const
+    type: key === "contract_terms" ? "textarea" as const
+      : key.endsWith("_url") ? "url" as const
       : key === "whatsapp_number" ? "tel" as const
       : key === "contact_email" ? "email" as const
       : "text" as const,
-    section: key.endsWith("_url") ? "social" as const
+    section: key === "contract_terms" || key === "contract_link_ttl_hours" ? "contract" as const
+      : key.endsWith("_url") ? "social" as const
       : key === "invoice_tax_rate" ? "billing" as const
       : "contact" as const,
   }));

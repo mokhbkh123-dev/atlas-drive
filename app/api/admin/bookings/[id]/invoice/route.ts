@@ -16,6 +16,14 @@ const CLOSED_STATUSES = ["REJECTED", "CANCELLED"];
 /** Two requests racing on the same year-end cannot both take the same number. */
 const NUMBER_ATTEMPTS = 3;
 
+/** Optional rate typed by the owner when issuing; otherwise the settings default. */
+function optionalTaxRate(value: unknown): number | null | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  const parsed = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 100) return null;
+  return Math.round((parsed + Number.EPSILON) * 100) / 100;
+}
+
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -24,6 +32,26 @@ export async function POST(
   if (!auth.ok) return auth.response;
 
   const { id } = await params;
+
+  let requestedTaxRate: number | null | undefined;
+  try {
+    const raw = await req.text();
+    if (raw.trim()) {
+      const body = JSON.parse(raw) as { taxRate?: unknown };
+      requestedTaxRate = optionalTaxRate(body.taxRate);
+    }
+  } catch {
+    return NextResponse.json(
+      { error: "Corps JSON invalide", code: "REQUIRED_FIELDS" },
+      { status: 400 }
+    );
+  }
+  if (requestedTaxRate === null) {
+    return NextResponse.json(
+      { error: "Taux de TVA invalide (0 à 100)", code: "INVALID_TAX_RATE" },
+      { status: 400 }
+    );
+  }
 
   try {
     const existing = await prisma.invoice.findUnique({
@@ -53,7 +81,7 @@ export async function POST(
     }
 
     const carLabel = booking.car.name || `${booking.car.brand} ${booking.car.model}`;
-    const taxRate = await invoiceTaxRate();
+    const taxRate = requestedTaxRate ?? (await invoiceTaxRate());
     const priced = priceInvoice(booking, carLabel, taxRate);
 
     if (!totalsMatchBooking(priced.totals, booking)) {

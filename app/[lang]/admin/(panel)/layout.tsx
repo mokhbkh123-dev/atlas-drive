@@ -46,15 +46,21 @@ export default async function PanelLayout({
 
   // Lazy operational reminders (upcoming pickups/returns, overdue…).
   await ensureDailyNotifications();
-  const unread = await prisma.notification.count({ where: { readAt: null } });
+  const [unread, pendingBookings, unreadMessages] = await Promise.all([
+    prisma.notification.count({ where: { readAt: null } }),
+    prisma.booking.count({ where: { status: "PENDING" } }),
+    prisma.message.count({ where: { readAt: null, archivedAt: null } }),
+  ]);
 
   return (
-    <div className={`${inter.variable} font-inter bg-[#080d14] text-[#f4f5f7] min-h-screen`}>
+    <div className={`${inter.variable} font-inter min-h-screen bg-admin-bg text-admin-ink`}>
       <ToastProvider>
         <AdminShell
           lang={lang}
           user={{ name: user.name, email: user.email, role: user.role }}
           unread={unread}
+          pendingBookings={pendingBookings}
+          unreadMessages={unreadMessages}
         >
           {children}
         </AdminShell>

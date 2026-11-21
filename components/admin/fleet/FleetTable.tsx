@@ -23,7 +23,6 @@ import {
   Button,
   DataTable,
   Select,
-  buttonClass,
   type Column,
 } from "@/components/admin/ui";
 import { useToast } from "@/components/admin/ui/toast";
@@ -39,16 +38,17 @@ import {
 } from "./helpers";
 import type { FleetLocationOption, FleetRow } from "./types";
 
-type EnumGroup = "category" | "transmission" | "fuel" | "carStatus";
+const ACTION_BTN =
+  "inline-flex h-8 w-8 items-center justify-center rounded-lg text-admin-muted transition-colors hover:bg-admin-bg hover:text-admin-ink disabled:opacity-40";
+
+type EnumGroup = "transmission" | "fuel" | "carStatus";
 
 const enumValueOf = (row: FleetRow, group: EnumGroup): string =>
-  group === "category"
-    ? row.category
-    : group === "transmission"
-      ? row.transmission
-      : group === "fuel"
-        ? row.fuelType
-        : row.status;
+  group === "transmission"
+    ? row.transmission
+    : group === "fuel"
+      ? row.fuelType
+      : row.status;
 
 function FilterSelect({
   label,
@@ -95,7 +95,6 @@ export default function FleetTable({
 
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
-  const [category, setCategory] = useState("");
   const [transmission, setTransmission] = useState("");
   const [fuel, setFuel] = useState("");
   const [location, setLocation] = useState("");
@@ -104,7 +103,6 @@ export default function FleetTable({
   const hasFilters =
     query.trim() !== "" ||
     status !== "" ||
-    category !== "" ||
     transmission !== "" ||
     fuel !== "" ||
     location !== "";
@@ -112,7 +110,6 @@ export default function FleetTable({
   function resetFilters() {
     setQuery("");
     setStatus("");
-    setCategory("");
     setTransmission("");
     setFuel("");
     setLocation("");
@@ -122,7 +119,6 @@ export default function FleetTable({
     const q = query.trim().toLowerCase();
     return rows.filter((row) => {
       if (status && canonicalEnum("carStatus", enumValueOf(row, "carStatus")) !== status) return false;
-      if (category && canonicalEnum("category", enumValueOf(row, "category")) !== category) return false;
       if (transmission && canonicalEnum("transmission", enumValueOf(row, "transmission")) !== transmission) return false;
       if (fuel && canonicalEnum("fuel", enumValueOf(row, "fuel")) !== fuel) return false;
       if (location && row.locationId !== location) return false;
@@ -133,7 +129,7 @@ export default function FleetTable({
       }
       return true;
     });
-  }, [rows, query, status, category, transmission, fuel, location]);
+  }, [rows, query, status, transmission, fuel, location]);
 
   // These columns are free text, so `Diesel` and `DIESEL` are one value and an
   // option is only offered when the fleet really holds it.
@@ -220,8 +216,8 @@ export default function FleetTable({
       header: t.columns.vehicle,
       sortValue: (row) => row.name,
       cell: (row) => (
-        <div className="flex items-center gap-3">
-          <div className="h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-admin-line bg-slate-100">
+        <div className="flex items-center gap-2.5">
+          <div className="h-11 w-14 shrink-0 overflow-hidden rounded-lg border border-admin-line bg-slate-100">
             {row.imageUrl ? (
               // External URLs are user-provided; the public site also uses <img>.
               // eslint-disable-next-line @next/next/no-img-element
@@ -240,7 +236,7 @@ export default function FleetTable({
           <div className="min-w-0">
             <Link
               href={`/${lang}/admin/cars/${row.id}`}
-              className="block max-w-52 truncate font-medium text-admin-ink transition-colors hover:text-admin-navy-3"
+              className="block max-w-72 truncate font-medium text-admin-ink transition-colors hover:text-admin-navy-3"
             >
               {row.name}
             </Link>
@@ -261,14 +257,6 @@ export default function FleetTable({
         </span>
       ),
       className: "w-16",
-    },
-    {
-      key: "category",
-      header: t.columns.category,
-      sortValue: (row) => row.category,
-      cell: (row) => (
-        <Badge tone="navy">{tEnum(dict, "category", row.category)}</Badge>
-      ),
     },
     {
       key: "transmission",
@@ -342,7 +330,7 @@ export default function FleetTable({
           {formatDate(row.createdAt, lang)}
         </span>
       ),
-      secondary: true,
+      className: "hidden whitespace-nowrap min-[1440px]:table-cell",
     },
     {
       key: "actions",
@@ -351,12 +339,12 @@ export default function FleetTable({
         const busy = busyId === row.id;
         const action = (label: string) => `${label} — ${row.name}`;
         return (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center">
             <Link
               href={`/${lang}/admin/cars/${row.id}`}
               aria-label={action(t.view)}
               title={t.view}
-              className={buttonClass("ghost", "sm")}
+              className={ACTION_BTN}
             >
               <Eye className="h-4 w-4" aria-hidden />
             </Link>
@@ -364,7 +352,7 @@ export default function FleetTable({
               href={`/${lang}/admin/cars/${row.id}#edit`}
               aria-label={action(t.edit)}
               title={t.edit}
-              className={buttonClass("ghost", "sm")}
+              className={ACTION_BTN}
             >
               <Pencil className="h-4 w-4" aria-hidden />
             </Link>
@@ -374,7 +362,7 @@ export default function FleetTable({
               disabled={busy}
               aria-label={action(t.duplicate)}
               title={t.duplicate}
-              className={buttonClass("ghost", "sm")}
+              className={ACTION_BTN}
             >
               <Copy className="h-4 w-4" aria-hidden />
             </button>
@@ -385,7 +373,7 @@ export default function FleetTable({
                 disabled={busy}
                 aria-label={action(t.unarchive)}
                 title={t.unarchive}
-                className={buttonClass("ghost", "sm")}
+                className={ACTION_BTN}
               >
                 <ArchiveRestore className="h-4 w-4" aria-hidden />
               </button>
@@ -396,7 +384,7 @@ export default function FleetTable({
                 disabled={busy}
                 aria-label={action(t.archive)}
                 title={t.archive}
-                className={buttonClass("ghost", "sm")}
+                className={ACTION_BTN}
               >
                 <Archive className="h-4 w-4" aria-hidden />
               </button>
@@ -408,7 +396,7 @@ export default function FleetTable({
                 disabled={busy}
                 aria-label={action(t.publish)}
                 title={t.publish}
-                className={buttonClass("ghost", "sm")}
+                className={ACTION_BTN}
               >
                 <Send className="h-4 w-4" aria-hidden />
               </button>
@@ -416,7 +404,7 @@ export default function FleetTable({
           </div>
         );
       },
-      className: "w-44 whitespace-nowrap",
+      className: "whitespace-nowrap",
     },
   ];
 
@@ -446,19 +434,6 @@ export default function FleetTable({
         {optionsFor("carStatus").map((value) => (
           <option key={value} value={value}>
             {tEnum(dict, "carStatus", value)}
-          </option>
-        ))}
-      </FilterSelect>
-
-      <FilterSelect
-        label={t.filters.category}
-        value={category}
-        onChange={setCategory}
-      >
-        <option value="">{t.filters.allCategories}</option>
-        {optionsFor("category").map((value) => (
-          <option key={value} value={value}>
-            {tEnum(dict, "category", value)}
           </option>
         ))}
       </FilterSelect>
@@ -522,20 +497,22 @@ export default function FleetTable({
   );
 
   return (
-    <DataTable
-      rows={filtered}
-      columns={columns}
-      getRowKey={(row) => row.id}
-      toolbar={toolbar}
-      defaultPageSize={10}
-      initialSort={{ key: "createdAt", dir: "desc" }}
-      emptyIcon={Car}
-      emptyTitle={
-        rows.length === 0 ? t.emptyTitle : t.noResultsTitle
-      }
-      emptyDescription={
-        rows.length === 0 ? t.emptyDescription : t.noResultsDescription
-      }
-    />
+    <div className="[&_td]:px-3 [&_th]:px-3">
+      <DataTable
+        rows={filtered}
+        columns={columns}
+        getRowKey={(row) => row.id}
+        toolbar={toolbar}
+        defaultPageSize={10}
+        initialSort={{ key: "createdAt", dir: "desc" }}
+        emptyIcon={Car}
+        emptyTitle={
+          rows.length === 0 ? t.emptyTitle : t.noResultsTitle
+        }
+        emptyDescription={
+          rows.length === 0 ? t.emptyDescription : t.noResultsDescription
+        }
+      />
+    </div>
   );
 }

@@ -150,5 +150,58 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  if (can(user.role, "contracts")) {
+    const contracts = await prisma.contract.findMany({
+      where: {
+        OR: [
+          { number: like },
+          { customer: { name: like } },
+          { booking: { publicRef: like } },
+        ],
+      },
+      select: {
+        id: true,
+        number: true,
+        status: true,
+        customer: { select: { name: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: MAX_PER_GROUP,
+    });
+    if (contracts.length) {
+      groups.push({
+        group: "contracts",
+        items: contracts.map((c) => ({
+          id: c.id,
+          title: c.number,
+          subtitle: c.customer?.name ?? null,
+          href: `/admin/contracts/${c.id}`,
+        })),
+      });
+    }
+  }
+
+  if (can(user.role, "messages")) {
+    const messages = await prisma.message.findMany({
+      where: {
+        OR: [{ name: like }, { email: like }, { subject: like }],
+      },
+      select: { id: true, name: true, subject: true, email: true },
+      orderBy: { createdAt: "desc" },
+      take: MAX_PER_GROUP,
+    });
+    if (messages.length) {
+      groups.push({
+        group: "messages",
+        items: messages.map((m) => ({
+          id: m.id,
+          title: `${m.name} — ${m.subject}`,
+          subtitle: m.email,
+          href: `/admin/messages`,
+        })),
+      });
+    }
+  }
+
   return NextResponse.json({ groups });
 }

@@ -74,6 +74,14 @@ const fr = {
     PAID: "Payée",
     VOID: "Annulée",
   },
+  /** Contract.status enum values. */
+  contractStatus: {
+    DRAFT: "Brouillon",
+    ACTIVE: "En cours",
+    COMPLETED: "Terminé",
+    CANCELLED: "Annulé",
+    ARCHIVED: "Archivé",
+  },
   /** Maintenance.type values. */
   maintenanceType: {
     OIL: "Vidange",
@@ -184,6 +192,13 @@ export const enums: Record<Locale, typeof fr> = {
       PAID: "Paid",
       VOID: "Void",
     },
+    contractStatus: {
+      DRAFT: "Draft",
+      ACTIVE: "Active",
+      COMPLETED: "Completed",
+      CANCELLED: "Cancelled",
+      ARCHIVED: "Archived",
+    },
     maintenanceType: {
       OIL: "Oil change",
       TIRE: "Tires",
@@ -280,6 +295,13 @@ export const enums: Record<Locale, typeof fr> = {
       ISSUED: "صادرة",
       PAID: "مدفوعة",
       VOID: "ملغاة",
+    },
+    contractStatus: {
+      DRAFT: "مسودة",
+      ACTIVE: "ساري",
+      COMPLETED: "مكتمل",
+      CANCELLED: "ملغى",
+      ARCHIVED: "مؤرشف",
     },
     maintenanceType: {
       OIL: "تغيير الزيت",

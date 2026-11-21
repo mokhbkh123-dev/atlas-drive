@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, Headset, MapPin, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, Car } from "lucide-react";
 
+import AdvantagesSection from "@/components/AdvantagesSection";
 import CarCategories from "@/components/CarCategories";
 import DestinationCard from "@/components/DestinationCard";
 import FleetGrid from "@/components/FleetGrid";
@@ -9,8 +10,6 @@ import SearchBar from "@/components/SearchBar";
 import { prisma } from "@/lib/prisma";
 import { cityFacets, citySelectOptions } from "@/lib/locations";
 import { getDict, resolveLocale } from "@/i18n";
-
-const advantageIcons = [ShieldCheck, Wallet, MapPin, Headset];
 
 const HERO_FALLBACK =
   "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?q=80&w=2070&auto=format&fit=crop";
@@ -75,33 +74,36 @@ export default async function Home({
       {/* ------------------------------- Hero ------------------------------- */}
       <section className="relative isolate overflow-hidden bg-forest-deep">
         <HeroCarousel slides={slides} fallbackImage={HERO_FALLBACK}>
-          <div className="container-site relative flex min-h-[360px] items-center py-10 sm:min-h-[400px] lg:min-h-[420px] lg:py-0">
-            <div className="relative max-w-[34rem] animate-fade-up">
-              <p className="eyebrow eyebrow-light">{dict.home.heroBadge}</p>
+          <div className="home-hero-panel container-site relative flex min-h-[330px] items-start pt-5 pb-9 sm:min-h-[400px] sm:items-center sm:py-10 lg:min-h-[425px] lg:items-start lg:pt-5">
+            <div className="relative max-w-[34rem] animate-fade-up lg:max-w-[750px]">
+              <p className="eyebrow eyebrow-light lg:text-[15px] lg:tracking-[0.156em] lg:text-[#F2B94B]">
+                {dict.home.heroBadge}
+              </p>
 
-              <h1 className="mt-3 max-w-[34rem] text-balance font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight text-white sm:text-[2.6rem] lg:text-[3.25rem] [text-shadow:0_2px_24px_rgba(3,37,29,0.5)]">
+              <h1 className="mt-3 max-w-[34rem] text-balance font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight text-white sm:text-[2.6rem] lg:max-w-[750px] lg:text-[52px] lg:leading-[1.05] xl:text-[58px] 2xl:text-[64px] [text-shadow:0_2px_24px_rgba(6,27,53,0.55)]">
                 {dict.home.heroTitleLine1}
-                <span className="mt-1 block text-bronze-light">
+                <span className="mt-1 block text-bronze-light lg:text-[#F5C46B]">
                   {dict.home.heroTitleLine2}
                 </span>
               </h1>
 
-              <p className="mt-4 max-w-md text-[14px] leading-6 text-white/85 [text-shadow:0_1px_14px_rgba(3,37,29,0.55)]">
+              <p className="mt-4 max-w-md text-[14px] leading-6 text-white/85 sm:text-[15px] lg:max-w-[640px] lg:text-[18px] lg:leading-[1.6] lg:text-[#E2E8F0] 2xl:max-w-[600px] 2xl:text-[19px] [text-shadow:0_1px_14px_rgba(6,27,53,0.6)]">
                 {dict.home.heroText}
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center gap-2 sm:mt-6 sm:gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-2 sm:mt-6 sm:gap-3 lg:gap-4 2xl:gap-5">
                 <Link
                   href={`/${lang}/booking`}
-                  className="btn-primary !min-h-10 !px-2.5 !text-[11.5px] sm:!min-h-11 sm:!px-5 sm:!text-[13px]"
+                  className="btn-primary !min-h-10 !px-2.5 !text-[11.5px] sm:!min-h-11 sm:!px-5 sm:!text-[13px] lg:!min-h-[52px] lg:!rounded-xl lg:!border-[#F2B94B] lg:!bg-[#F2B94B] lg:!px-7 lg:!text-[15px] lg:hover:!border-[#F6C969] lg:hover:!bg-[#F6C969] 2xl:!min-h-[60px] 2xl:!px-9 2xl:!text-[16px]"
                 >
                   {dict.home.heroCtaPrimary}
                   <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4 rtl:-scale-x-100" aria-hidden />
                 </Link>
                 <Link
                   href={`/${lang}/cars`}
-                  className="btn-outline !min-h-10 !px-2.5 !text-[11.5px] sm:!min-h-11 sm:!px-5 sm:!text-[13px]"
+                  className="btn-outline !min-h-10 !px-2.5 !text-[11.5px] sm:!min-h-11 sm:!px-5 sm:!text-[13px] lg:!min-h-[52px] lg:!rounded-xl lg:!px-6 lg:!text-[15px] 2xl:!min-h-[60px] 2xl:!px-8 2xl:!text-[16px]"
                 >
+                  <Car className="hidden h-4 w-4 lg:inline-block" aria-hidden />
                   {dict.home.heroCtaSecondary}
                 </Link>
               </div>
@@ -111,57 +113,32 @@ export default async function Home({
       </section>
 
       {/* ----------------------------- Search ------------------------------ */}
-      <section className="container-site relative z-20 -mt-10 lg:-mt-11">
-        <SearchBar lang={lang} cities={cityOptions} />
+      <section className="relative z-20 mx-auto -mt-10 w-full px-4 sm:px-6 lg:-mt-11 lg:w-[calc(100%_-_64px)] lg:max-w-[1500px] lg:px-0">
+        <SearchBar lang={lang} cities={cityOptions} variant="hero" />
       </section>
 
       {/* --------------------------- Advantages ---------------------------- */}
-      <section className="py-8 sm:py-10 lg:py-12">
-        <div className="container-site">
-          <div className="mx-auto max-w-xl text-center">
-            <p className="eyebrow eyebrow-center justify-center">{dict.home.advantagesEyebrow}</p>
-            <h2 className="heading-display mt-2 text-[26px] sm:text-[30px]">
-              {dict.home.advantagesTitle}
-            </h2>
-            <p className="mt-2 text-[13px] leading-5 text-muted">{dict.home.advantagesText}</p>
-          </div>
-
-          <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-3.5">
-            {dict.home.advantages.map((advantage, index) => {
-              const Icon = advantageIcons[index] ?? ShieldCheck;
-              return (
-                <div
-                  key={advantage.title}
-                  className="card-site card-hover flex h-full flex-col p-3.5 sm:p-4"
-                >
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-bronze/45 text-bronze-dark">
-                    <Icon className="h-4 w-4" strokeWidth={1.7} aria-hidden />
-                  </span>
-                  <h3 className="mt-3 text-[13.5px] font-semibold leading-snug text-ink">
-                    {advantage.title}
-                  </h3>
-                  <p className="mt-1 text-[12px] leading-5 text-muted">
-                    {advantage.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <AdvantagesSection
+        eyebrow={dict.home.advantagesEyebrow}
+        title={dict.home.advantagesTitle}
+        subtitle={dict.home.advantagesText}
+        items={dict.home.advantages}
+      />
 
       {/* ------------------------------- Fleet ----------------------------- */}
       <section className="border-y border-line py-8 sm:py-10 lg:py-12">
         <div className="container-site">
-          <div className="mb-5 max-w-2xl">
+          <div className="mb-4 max-w-2xl text-center sm:mb-5 sm:text-left">
             <p className="eyebrow">{dict.home.fleetEyebrow}</p>
             <h2 className="heading-display mt-2 text-[26px] sm:text-[30px] lg:text-[32px]">
               {dict.home.fleetTitle}
             </h2>
-            <p className="mt-2 text-[13px] leading-6 text-muted">{dict.home.fleetText}</p>
+            <p className="mt-1.5 text-[13px] leading-6 text-muted sm:mt-2">{dict.home.fleetText}</p>
           </div>
 
-          <FleetGrid cars={cards} lang={lang} createdAt={createdAt} />
+          <div className="-mx-2 sm:mx-0">
+            <FleetGrid cars={cards} lang={lang} createdAt={createdAt} />
+          </div>
         </div>
       </section>
 

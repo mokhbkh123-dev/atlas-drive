@@ -149,7 +149,10 @@ export default function DataTable<T>({
           <thead>
             <tr>
               {columns.map((col) => (
-                <TH key={col.key} className={cn(col.secondary && "hidden md:table-cell")}>
+                <TH
+                  key={col.key}
+                  className={cn(col.secondary && "hidden md:table-cell", col.className)}
+                >
                   {col.sortValue ? (
                     <button
                       type="button"
@@ -180,7 +183,10 @@ export default function DataTable<T>({
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
               >
                 {columns.map((col) => (
-                  <TD key={col.key} className={cn(col.secondary && "hidden md:table-cell")}>
+                  <TD
+                    key={col.key}
+                    className={cn(col.secondary && "hidden md:table-cell", col.className)}
+                  >
                     {col.cell(row)}
                   </TD>
                 ))}

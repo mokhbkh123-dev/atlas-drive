@@ -5,30 +5,35 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
+  CalendarDays,
   Car,
   ChevronDown,
+  CreditCard,
+  Crown,
+  FileText,
+  Globe,
+  LayoutDashboard,
   LogOut,
+  Mail,
+  MapPin,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  ReceiptText,
   Settings,
   Users,
   UserCog,
-  Wrench,
-  CalendarDays,
-  FileText,
+  Wallet,
   X,
-  LayoutDashboard,
-  Globe,
-  MapPin,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import AdminLanguageSwitcher from "./LanguageSwitcher";
+import AdminThemeToggle from "./AdminThemeToggle";
 import NotificationsBell from "./NotificationsBell";
 import GlobalSearch from "./GlobalSearch";
 import Dropdown, { DropdownItem } from "./ui/dropdown";
-import { can, modulesFor } from "@/lib/access";
+import { modulesFor } from "@/lib/access";
 import { getDict, type Locale } from "@/i18n";
 import type { UserRole } from "@prisma/client";
 import { cn } from "./ui/utils";
@@ -40,86 +45,87 @@ const COLLAPSE_KEY = "atlas-admin-sidebar-collapsed";
 /** Sidebar entries; each key resolves to `adminLayout.nav` in the visitor's language. */
 type NavKey =
   | "dashboard"
-  | "fleet"
   | "reservations"
-  | "invoices"
-  | "maintenance"
+  | "calendar"
+  | "fleet"
   | "customers"
+  | "contracts"
+  | "invoices"
+  | "payments"
+  | "finances"
+  | "reports"
   | "locations"
   | "staff"
-  | "reports"
   | "settings";
 
+const LEGACY_ACCOUNT_NAMES = new Set(["atlas", "atlas drive", "atlas-drive", "atlasdrive"]);
+
+/** The seeded account was labelled with the old platform name; show a neutral
+ * fallback instead of that label, but keep any real user name unchanged. */
+function displayName(name: string | null | undefined): string {
+  const trimmed = (name ?? "").trim();
+  if (!trimmed || LEGACY_ACCOUNT_NAMES.has(trimmed.toLowerCase())) return "Admin";
+  return trimmed;
+}
+
 function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]!.toUpperCase())
+      .join("") || "A"
+  );
 }
 
 const ATLAS_NAV: { key: NavKey; href: string; icon: LucideIcon }[] = [
   { key: "dashboard", href: "/admin", icon: LayoutDashboard },
-  { key: "fleet", href: "/admin/cars", icon: Car },
   { key: "reservations", href: "/admin/bookings", icon: CalendarDays },
-  { key: "invoices", href: "/admin/invoices", icon: FileText },
-  { key: "maintenance", href: "/admin/maintenance", icon: Wrench },
+  { key: "calendar", href: "/admin/calendar", icon: CalendarDays },
+  { key: "fleet", href: "/admin/cars", icon: Car },
   { key: "customers", href: "/admin/customers", icon: Users },
+  { key: "contracts", href: "/admin/contracts", icon: FileText },
+  { key: "invoices", href: "/admin/invoices", icon: ReceiptText },
+  { key: "payments", href: "/admin/payments", icon: CreditCard },
+  { key: "finances", href: "/admin/finances", icon: Wallet },
+  { key: "reports", href: "/admin/reports", icon: BarChart3 },
   { key: "locations", href: "/admin/locations", icon: MapPin },
   { key: "staff", href: "/admin/staff", icon: UserCog },
-  { key: "reports", href: "/admin/reports", icon: BarChart3 },
   { key: "settings", href: "/admin/settings", icon: Settings },
 ];
 
-/** Breadcrumb trail derived from the current pathname. */
-function useBreadcrumbs(lang: Locale, pathname: string) {
-  const dict = getDict(lang);
-  const t = dict.adminLayout;
-  const base = `/${lang}/admin`;
-  if (pathname === base) return [];
-
-  const rest = pathname.startsWith(base + "/")
-    ? pathname.slice(base.length + 1).split("/")
-    : [];
-
-  const trail: { label: string; href?: string }[] = [];
-  const moduleLabel = (seg: string): string | null => {
-    const item = ATLAS_NAV.find(
-      (i) => i.href === `/admin/${seg}`
-    );
-    if (item) return t.nav[item.key];
-    return null;
-  };
-
-  rest.forEach((seg, idx) => {
-    const label = moduleLabel(seg);
-    if (label) {
-      trail.push({ label, href: `${base}/${seg}` });
-    } else if (seg === "new") {
-      trail.push({ label: t.breadcrumbs.new });
-    } else if (seg === "forbidden") {
-      trail.push({ label: t.breadcrumbs.forbidden });
-    } else if (idx === rest.length - 1) {
-      trail.push({ label: t.breadcrumbs.details });
-    }
-  });
-  return trail;
+function BrandLogo({ className }: { className?: string }) {
+  return (
+    <img
+      src="/brand/gestcar-logo.png"
+      alt="GEST CAR"
+      width={1758}
+      height={895}
+      decoding="async"
+      className={className}
+    />
+  );
 }
 
 export default function AdminShell({
   lang,
   user,
   unread,
+  pendingBookings,
+  unreadMessages,
   children,
 }: {
   lang: Locale;
   user: ShellUser;
   unread: number;
+  pendingBookings: number;
+  unreadMessages: number;
   children: React.ReactNode;
 }) {
   const dict = getDict(lang);
   const t = dict.adminLayout;
+  const accountName = displayName(user.name);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -128,6 +134,7 @@ export default function AdminShell({
 
   useEffect(() => {
     try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot read of the persisted preference after hydration
       setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
     } catch {
       // private mode — ignore
@@ -147,10 +154,10 @@ export default function AdminShell({
   }
 
   // Close the mobile drawer on navigation.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- route change is the external event that closes the drawer
   useEffect(() => setMobileOpen(false), [pathname]);
 
   const allowed = modulesFor(user.role);
-  const breadcrumbs = useBreadcrumbs(lang, pathname);
 
   function isActive(href: string): boolean {
     if (href === "/admin") return pathname === `/${lang}/admin` || pathname === `/${lang}/admin/`;
@@ -164,34 +171,49 @@ export default function AdminShell({
   }
 
   const sidebarNav = (
-    <nav className="flex-1 overflow-y-auto px-3 pb-4 pt-2" aria-label={t.sidebar.navLabel}>
-      <ul className="space-y-1">
+    <nav className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-2 [@media(max-height:780px)]:pb-1 [@media(max-height:780px)]:pt-1" aria-label={t.sidebar.navLabel}>
+      <ul className="space-y-0.5">
         {ATLAS_NAV.filter((item) => allowed.includes(item.key)).map((item) => {
           const active = isActive(item.href);
           const Icon = item.icon;
           const label = t.nav[item.key];
+          const badge = item.key === "reservations" && pendingBookings > 0 ? pendingBookings : 0;
           return (
             <li key={item.key}>
               <Link
                 href={`/${lang}${item.href}`}
                 aria-current={active ? "page" : undefined}
-                title={collapsed ? label : undefined}
+                title={label}
                 className={cn(
-                  "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
-                  collapsed && "justify-center px-2 py-2.5",
+                  "group relative flex h-[40px] items-center gap-2.5 rounded-[10px] px-3 text-[13px] font-medium transition-all duration-200",
+                  collapsed && "justify-center px-2",
                   active
-                    ? "bg-[#e5b94f] text-[#0a0a0a] shadow-sm"
-                    : "text-[#f4f5f7]/80 hover:bg-admin-surface/5 hover:text-white"
+                    ? "bg-[linear-gradient(90deg,#f7d97d_0%,#e6b94e_55%,#d4a11f_100%)] text-[#17191c] shadow-[0_6px_18px_-8px_rgba(212,161,31,0.8)]"
+                    : "text-white/80 hover:bg-white/[0.07] hover:text-white"
                 )}
               >
                 <Icon
                   className={cn(
-                    "h-4.5 w-4.5 shrink-0 transition-colors",
-                    active ? "text-[#0a0a0a]" : "text-white/70 group-hover:text-white"
+                    "h-5 w-5 shrink-0 transition-colors",
+                    active ? "text-[#17191c]" : "text-[#c9a45c] group-hover:text-[#f4c95d]"
                   )}
                   aria-hidden
                 />
-                {!collapsed ? <span className="truncate">{label}</span> : null}
+                {!collapsed ? (
+                  <>
+                    <span className="truncate">{label}</span>
+                    {badge > 0 ? (
+                      <span
+                        className={cn(
+                          "ms-auto rounded-full px-2 py-0.5 text-[11px] font-bold",
+                          active ? "bg-black/15 text-[#17191c]" : "bg-[#f4c95d] text-[#17191c]"
+                        )}
+                      >
+                        {badge}
+                      </span>
+                    ) : null}
+                  </>
+                ) : null}
               </Link>
             </li>
           );
@@ -202,68 +224,49 @@ export default function AdminShell({
 
   const sidebarInner = (
     <>
-      <div className="flex flex-col items-center justify-center gap-1 px-4 py-6 border-b border-white/5">
-        <div className="flex items-center gap-2">
-          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14 2L18 10H10L14 2Z" fill="#e5b94f" />
-            <path d="M6 12L14 6L22 12L19 22H9L6 12Z" stroke="#e5b94f" strokeWidth="1.5" fill="none" />
-            <path d="M14 6V22" stroke="#e5b94f" strokeWidth="1" opacity="0.5" />
-          </svg>
-          {!collapsed ? (
-            <div className="text-center">
-              <div className="text-sm font-bold tracking-[0.25em] uppercase text-white">GESTCAR</div>
-              <div className="text-[9px] font-medium uppercase tracking-[0.4em] text-[#e5b94f]/90 mt-0.5">CAR RENTAL</div>
-            </div>
-          ) : null}
-        </div>
+      <div className={cn("flex flex-col px-5 pb-4 pt-6", collapsed && "items-center px-2")}>
+        <BrandLogo className={cn("mx-auto", collapsed ? "h-8 w-auto" : "h-12 w-auto")} />
+        {!collapsed ? (
+          <>
+            <p className="mt-2 text-center text-[11.5px] font-medium text-white/70">
+              Location de voitures
+            </p>
+            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(90deg,#f7d97d,#d9a62a)] px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#17191c] shadow-[0_6px_16px_-8px_rgba(212,161,31,0.9)]">
+              <Crown className="h-3.5 w-3.5" aria-hidden />
+              {t.panelBadge}
+            </span>
+          </>
+        ) : null}
       </div>
       {sidebarNav}
-      <div className="border-t border-white/5 px-3 py-2">
-        <Link
-          href={`/${lang}`}
-          className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/60 transition-colors hover:bg-admin-surface/5 hover:text-white",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          <Globe className="h-4 w-4 shrink-0" aria-hidden />
-          {!collapsed ? <span className="truncate">{t.backToSite}</span> : null}
-        </Link>
-        <button
-          type="button"
-          onClick={toggleCollapsed}
-          aria-label={collapsed ? t.sidebar.expand : t.sidebar.collapse}
-          className={cn(
-            "hidden w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/60 transition-colors hover:bg-admin-surface/5 hover:text-white lg:flex",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          {collapsed ? (
-            <PanelLeftOpen className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-          ) : (
-            <>
-              <PanelLeftClose className="h-4 w-4 shrink-0 rtl:-scale-x-100" aria-hidden />
-              <span className="truncate text-xs">{t.sidebar.collapse}</span>
-            </>
-          )}
-        </button>
-      </div>
+      {!collapsed ? (
+        <div className="relative mt-auto hidden h-[clamp(0px,calc(100vh-740px),252px)] shrink-0 overflow-hidden [@media(min-height:781px)]:block">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/admin/sidebar-duster.png"
+            alt=""
+            className="h-full w-full object-cover object-center opacity-95"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#151719_0%,rgba(21,23,25,0)_32%,rgba(21,23,25,0.08)_70%,rgba(21,23,25,0.7)_100%)]" />
+        </div>
+      ) : null}
     </>
   );
 
   const getPageTitle = () => {
+    if (pathname.startsWith(`/${lang}/admin/messages`)) return t.nav.messages;
     const entry = ATLAS_NAV.find((item) => isActive(item.href));
     if (entry && allowed.includes(entry.key)) return t.nav[entry.key];
-    return breadcrumbs[breadcrumbs.length - 1]?.label ?? t.nav.dashboard;
+    return t.nav.dashboard;
   };
 
   return (
-    <div className="flex min-h-screen bg-[#080d14]">
+    <div className="flex min-h-screen bg-admin-bg text-admin-ink">
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 start-0 z-40 hidden flex-col bg-[#030609] border-e border-white/5 transition-[width] duration-200 lg:flex print:hidden",
-          collapsed ? "w-[76px]" : "w-[230px]"
+          "fixed inset-y-0 start-0 z-40 hidden flex-col bg-admin-navy border-e border-white/5 transition-[width] duration-200 lg:flex print:hidden",
+          collapsed ? "w-[76px]" : "w-[220px]"
         )}
       >
         {sidebarInner}
@@ -277,7 +280,7 @@ export default function AdminShell({
             onClick={() => setMobileOpen(false)}
             aria-hidden
           />
-          <div className="absolute inset-y-0 start-0 flex w-[230px] flex-col bg-[#030609] opacity-100 shadow-2xl">
+          <div className="absolute inset-y-0 start-0 flex w-[220px] flex-col bg-admin-navy shadow-2xl">
             <button
               type="button"
               aria-label={t.sidebar.closeMenu}
@@ -295,16 +298,16 @@ export default function AdminShell({
       <div
         className={cn(
           "flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-200 print:ms-0",
-          collapsed ? "lg:ms-[76px]" : "lg:ms-[230px]"
+          collapsed ? "lg:ms-[76px]" : "lg:ms-[220px]"
         )}
       >
-        <header className="sticky top-0 z-30 border-b border-[#202c3a] bg-[#080d14] print:hidden">
+        <header className="sticky top-0 z-30 border-b border-admin-line bg-admin-surface print:hidden">
           <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
             <button
               type="button"
-              aria-label={t.sidebar.openMenu}
+              aria-label={mobileOpen ? t.sidebar.closeMenu : t.sidebar.openMenu}
               onClick={() => setMobileOpen(true)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-admin-surface/5 hover:text-white lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-admin-muted transition-colors hover:bg-admin-bg hover:text-admin-ink lg:hidden"
             >
               <Menu className="h-5 w-5" aria-hidden />
             </button>
@@ -312,62 +315,99 @@ export default function AdminShell({
               type="button"
               onClick={toggleCollapsed}
               aria-label={collapsed ? t.sidebar.expand : t.sidebar.collapse}
-              className="hidden h-8 w-8 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-admin-surface/5 hover:text-white lg:inline-flex"
+              className="hidden h-9 w-9 items-center justify-center rounded-lg text-admin-muted transition-colors hover:bg-admin-bg hover:text-admin-ink lg:inline-flex"
             >
-              <Menu className="h-4 w-4" aria-hidden />
+              {collapsed ? (
+                <PanelLeftOpen className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
+              ) : (
+                <PanelLeftClose className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
+              )}
             </button>
 
-            <span className="text-sm font-semibold text-[#f4f5f7]">
+            <span className="min-w-0 truncate text-[18px] font-bold tracking-tight text-admin-ink">
               {getPageTitle()}
             </span>
 
-            <div className="flex-1" />
-
-            <div className="hidden w-56 xl:block">
-              <GlobalSearch lang={lang} />
+            <div className="hidden min-w-0 flex-1 justify-center px-2 xl:flex">
+              <div className="w-full max-w-[560px]">
+                <GlobalSearch lang={lang} />
+              </div>
             </div>
 
-            <AdminLanguageSwitcher lang={lang} />
+            <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+              <NotificationsBell lang={lang} initialUnread={unread} />
 
-            <NotificationsBell lang={lang} initialUnread={unread} />
+              <Link
+                href={`/${lang}/admin/messages`}
+                aria-label={t.messages.label}
+                title={t.messages.label}
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-admin-muted transition-colors hover:bg-admin-bg hover:text-admin-ink"
+              >
+                <Mail className="h-[18px] w-[18px]" aria-hidden />
+                {unreadMessages > 0 ? (
+                  <span className="absolute -top-0.5 -end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#b91c1c] px-1 text-[10px] font-bold text-white">
+                    {unreadMessages > 9 ? "9+" : unreadMessages}
+                  </span>
+                ) : null}
+              </Link>
 
-            <Dropdown
-              label={t.profile.label}
-              trigger={({ onClick, ...attrs }) => (
-                <button
-                  type="button"
-                  aria-label={t.profile.label}
-                  onClick={onClick}
-                  {...attrs}
-                  className="flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-admin-surface/5"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#1a2332] to-[#0d141e] text-xs font-semibold text-[#e5b94f] ring-1 ring-[#e5b94f]/40">
-                    {initials(user.name)}
-                  </span>
-                  <span className="hidden flex-col leading-tight sm:flex">
-                    <span className="text-xs font-medium text-[#f4f5f7]">{user.name}</span>
-                    <span className="text-[10px] text-[#8190a1]">{t.roles[user.role]}</span>
-                  </span>
-                  <ChevronDown className="h-3 w-3 text-[#8190a1]" aria-hidden />
-                </button>
-              )}
-            >
-              {(close) => (
-                <DropdownItem
-                  icon={LogOut}
-                  onClick={() => {
-                    close();
-                    logout();
-                  }}
-                >
-                  {t.profile.logout}
-                </DropdownItem>
-              )}
-            </Dropdown>
+              <div className="hidden sm:block">
+                <AdminLanguageSwitcher lang={lang} />
+              </div>
+
+              <AdminThemeToggle lang={lang} />
+
+              <Dropdown
+                label={t.profile.label}
+                panelClassName="w-60"
+                trigger={({ onClick, ...attrs }) => (
+                  <button
+                    type="button"
+                    aria-label={t.profile.label}
+                    onClick={onClick}
+                    {...attrs}
+                    className="ms-1 flex items-center gap-2 rounded-full py-1 ps-1 pe-1.5 transition-colors hover:bg-admin-bg"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,#f2cf8a,#c58a16)] text-[11px] font-extrabold text-[#17191c] ring-2 ring-white/70 dark:ring-white/10">
+                      {initials(accountName)}
+                    </span>
+                    <span className="hidden flex-col items-start leading-tight xl:flex">
+                      <span className="text-[12.5px] font-semibold text-admin-ink">{accountName}</span>
+                      <span className="text-[10.5px] text-admin-muted">{t.roles[user.role]}</span>
+                    </span>
+                    <ChevronDown className="hidden h-3.5 w-3.5 text-admin-muted xl:block" aria-hidden />
+                  </button>
+                )}
+              >
+                {(close) => (
+                  <>
+                    <div className="border-b border-admin-line px-3.5 py-2.5">
+                      <p className="truncate text-xs font-semibold text-admin-ink">{accountName}</p>
+                      <p className="truncate text-[11px] text-admin-muted">{user.email}</p>
+                    </div>
+                    <DropdownItem href={`/${lang}/admin/settings`} icon={Settings} onClick={close}>
+                      {t.profile.settings}
+                    </DropdownItem>
+                    <DropdownItem href={`/${lang}`} icon={Globe} onClick={close}>
+                      {t.profile.viewSite}
+                    </DropdownItem>
+                    <DropdownItem
+                      icon={LogOut}
+                      onClick={() => {
+                        close();
+                        logout();
+                      }}
+                    >
+                      {t.profile.logout}
+                    </DropdownItem>
+                  </>
+                )}
+              </Dropdown>
+            </div>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-6 print:p-0">{children}</main>
+        <main className="flex-1 p-4 sm:p-5 lg:p-[clamp(14px,1.28vw,20px)] print:p-0">{children}</main>
       </div>
     </div>
   );

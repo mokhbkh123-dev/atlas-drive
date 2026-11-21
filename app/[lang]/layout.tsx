@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Noto_Sans_Arabic, Playfair_Display } from "next/font/google";
 import "../globals.css";
 import InlineScript from "@/components/InlineScript";
+import LocaleMemory from "@/components/LocaleMemory";
 import ThemeRestore from "@/components/ThemeRestore";
 import { defaultLocale, dirOf, getDict, hasLocale, locales } from "@/i18n";
 
@@ -81,6 +82,7 @@ export default async function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeRestore />
+        <LocaleMemory locale={locale} />
         {children}
       </body>
     </html>

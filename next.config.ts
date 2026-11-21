@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // PDFKit resolves its standard fonts and helpers from its own package tree,
+  // so it must stay a real node module instead of being bundled.
+  serverExternalPackages: ["pdfkit"],
   images: {
     remotePatterns: [
       {

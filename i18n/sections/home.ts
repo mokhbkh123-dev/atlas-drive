@@ -43,7 +43,7 @@ const fr = {
   advantages: [
     { title: "Véhicules vérifiés", desc: "Entretien rigoureux et contrôle qualité" },
     { title: "Tarifs transparents", desc: "Sans frais cachés, prix clairs" },
-    { title: "Service à domicile", desc: "Livraison et récupération" },
+    { title: "Service à domicile", desc: "Livraison et récupération à l'adresse de votre choix" },
     { title: "Réponse rapide", desc: "Confirmation sous 24h" },
   ],
 
@@ -102,7 +102,7 @@ export const home: Record<Locale, typeof fr> = {
     advantages: [
       { title: "Verified vehicles", desc: "Rigorous maintenance and quality control" },
       { title: "Transparent pricing", desc: "No hidden fees, clear prices" },
-      { title: "Door-to-door service", desc: "Delivery and pick-up" },
+      { title: "Door-to-door service", desc: "Delivery and pick-up at the address of your choice" },
       { title: "Quick response", desc: "Confirmation within 24h" },
     ],
 
@@ -153,7 +153,7 @@ export const home: Record<Locale, typeof fr> = {
     advantages: [
       { title: "سيارات موثقة", desc: "صيانة دقيقة وفحص جودة" },
       { title: "أسعار شفافة", desc: "بدون رسوم خفية، أسعار واضحة" },
-      { title: "خدمة التوصيل المنزلي", desc: "التوصيل والاستلام" },
+      { title: "خدمة التوصيل المنزلي", desc: "التوصيل والاستلام في العنوان الذي تختاره" },
       { title: "استجابة سريعة", desc: "تأكيد خلال 24 ساعة" },
     ],
 

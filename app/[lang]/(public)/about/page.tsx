@@ -1,18 +1,9 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Check,
-  Headset,
-  MapPin,
-  Quote,
-  ShieldCheck,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, Check, Quote } from "lucide-react";
 
+import AdvantagesSection from "@/components/AdvantagesSection";
 import { prisma } from "@/lib/prisma";
 import { getDict, resolveLocale } from "@/i18n";
-
-const advantageIcons = [ShieldCheck, Wallet, MapPin, Headset];
 
 export default async function AboutPage({
   params,
@@ -152,38 +143,12 @@ export default async function AboutPage({
       </section>
 
       {/* ------------------------------ Advantages --------------------------- */}
-      <section className="border-y border-line bg-cream-2 py-14 sm:py-16 lg:py-20">
-        <div className="container-site">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow eyebrow-center justify-center">
-              {dict.home.advantagesEyebrow}
-            </p>
-            <h2 className="heading-display mt-3 text-3xl sm:text-4xl">
-              {dict.home.advantagesTitle}
-            </h2>
-            <p className="mt-4 text-sm leading-7 text-muted sm:text-base">
-              {dict.home.advantagesText}
-            </p>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {dict.home.advantages.map((advantage, index) => {
-              const Icon = advantageIcons[index] ?? ShieldCheck;
-              return (
-                <div key={advantage.title} className="card-site card-hover flex gap-4 p-6">
-                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-forest-tint text-forest-ink">
-                    <Icon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <div>
-                    <h3 className="text-base font-semibold text-ink">{advantage.title}</h3>
-                    <p className="mt-1.5 text-sm leading-6 text-muted">{advantage.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <AdvantagesSection
+        eyebrow={dict.home.advantagesEyebrow}
+        title={dict.home.advantagesTitle}
+        subtitle={dict.home.advantagesText}
+        items={dict.home.advantages}
+      />
 
       {/* ------------------------------- Services ---------------------------- */}
       <section className="py-14 sm:py-16 lg:py-20">

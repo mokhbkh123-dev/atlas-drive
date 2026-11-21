@@ -12,8 +12,8 @@ function BrandLogo({ lang }: { lang: Locale }) {
       <img
         src="/brand/gestcar-logo.png"
         alt="GESTCAR"
-        width={192}
-        height={98}
+        width={1758}
+        height={895}
         decoding="async"
         className="h-[38px] w-auto"
       />

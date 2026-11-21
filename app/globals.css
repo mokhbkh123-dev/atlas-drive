@@ -6,61 +6,61 @@
 
 /* ---------------------------------------------------------------------------
    GESTCAR — public site tokens.
-   Light: clean cream, fir green, deep bronze (AA contrast on every pairing).
+   Light: ivory surfaces, midnight navy chrome, warm gold accents.
    Dark: same identity, inverted surfaces. Components below read these tokens
    only, so adding a rule here styles the whole public site at once.
 --------------------------------------------------------------------------- */
 :root {
-  /* Brand palette: primary green, header green, deep footer green, premium
-     gold, ivory and warm neutrals. */
+  /* Approved reference palette: midnight navy primary/secondary, two golds,
+     ivory light surfaces and warm neutral text/borders. */
   --background: #faf8f4;
-  --foreground: #202a25;
-  --accent: #8a6522;
-  --accent-foreground: #ffffff;
+  --foreground: #14253a;
+  --accent: #d4a64f;
+  --accent-foreground: #061b35;
 
-  --forest: #062b22;
-  --forest-deep: #03251d;
-  --forest-soft: #0b392d;
-  --forest-tint: #eaf1eb;
-  --header: #103b2f;
-  /* Foreground use of the green (icons, "clear filters" links) — in dark mode
-     this becomes a light green while --forest stays a dark band colour. */
-  --forest-ink: #0b3a2c;
+  --forest: #0a294b;
+  --forest-deep: #061b35;
+  --forest-soft: #123a63;
+  --forest-tint: #e9eef5;
+  --header: #061b35;
+  /* Foreground use of the navy (icons, "clear filters" links) — in dark mode
+     this becomes a light blue while --forest stays a dark band colour. */
+  --forest-ink: #0a294b;
 
-  /* Premium gold is a fill/accent colour; small text on ivory uses
-     --bronze-dark so it still clears AA. */
-  --bronze: #c69b45;
+  /* Gold is a fill/accent colour; small text on ivory uses --bronze-dark so
+     it still clears AA. */
+  --bronze: #e8b54f;
   --bronze-dark: #8a6522;
-  --bronze-light: #d9b363;
-  --bronze-soft: rgba(198, 155, 69, 0.14);
-  --bronze-foreground: #062b22;
+  --bronze-light: #f0c878;
+  --bronze-soft: rgba(232, 181, 79, 0.16);
+  --bronze-foreground: #061b35;
 
   --cream: #faf8f4;
-  --cream-2: #f4f0e8;
+  --cream-2: #f4f1ea;
   --paper: #ffffff;
 
-  --ink: #202a25;
-  --muted: #68736f;
-  --line: #e8e2d7;
-  --line-strong: #d3c9b7;
+  --ink: #14253a;
+  --muted: #66717c;
+  --line: #e6e3dc;
+  --line-strong: #d8d2c7;
 
-  --placeholder: #8d9a92;
-  --shadow-card: 0 1px 2px rgba(6, 43, 34, 0.04), 0 10px 24px -22px rgba(6, 43, 34, 0.28);
-  --shadow-lift: 0 18px 36px -28px rgba(6, 43, 34, 0.35);
-  --shadow-raised: 0 22px 48px -34px rgba(6, 43, 34, 0.5);
-  --shadow-brand: 0 12px 26px -18px rgba(198, 155, 69, 0.7);
+  --placeholder: #8b949d;
+  --shadow-card: 0 1px 2px rgba(6, 27, 53, 0.05), 0 10px 24px -22px rgba(6, 27, 53, 0.3);
+  --shadow-lift: 0 18px 36px -28px rgba(6, 27, 53, 0.38);
+  --shadow-raised: 0 22px 48px -34px rgba(6, 27, 53, 0.52);
+  --shadow-brand: 0 12px 26px -18px rgba(212, 166, 79, 0.7);
   --paper-grid-image:
-    linear-gradient(rgba(32, 42, 37, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(32, 42, 37, 0.045) 1px, transparent 1px);
+    linear-gradient(rgba(20, 37, 58, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 37, 58, 0.045) 1px, transparent 1px);
   --rule-gold-image: linear-gradient(
     90deg,
-    rgba(198, 155, 69, 0.7),
-    rgba(198, 155, 69, 0.14) 60%,
+    rgba(212, 166, 79, 0.7),
+    rgba(212, 166, 79, 0.14) 60%,
     transparent
   );
   --zellige-image:
-    radial-gradient(circle at 50% 50%, rgba(198, 155, 69, 0.16) 0 6px, transparent 7px),
-    radial-gradient(circle at 0 0, rgba(198, 155, 69, 0.1) 0 6px, transparent 7px);
+    radial-gradient(circle at 50% 50%, rgba(212, 166, 79, 0.16) 0 6px, transparent 7px),
+    radial-gradient(circle at 0 0, rgba(212, 166, 79, 0.1) 0 6px, transparent 7px);
 
   --badge-foreground: #ffffff;
   --badge-sport: #a8322d;
@@ -70,58 +70,87 @@
   --badge-luxury: #96691a;
   --badge-economy: #5c6b62;
   --badge-utility: #4b5563;
-  --badge-default: #123a2b;
+  --badge-default: #0a294b;
+
+  /* Compact fleet card palette (mobile): flips with the theme so the navy
+     text stays legible on the dark card surface. */
+  --fleet-ink: #082849;
+  --fleet-spec-icon: #b77908;
+
+  /* Admin panel — day palette (reference screenshot: noir / blanc / or). */
+  --admin-bg: #f7f8fa;
+  --admin-surface: #ffffff;
+  --admin-surface-2: #fbf9f4;
+  --admin-line: #e5e0d8;
+  --admin-border-strong: #d5cec2;
+  --admin-ink: #17191c;
+  --admin-muted: #626a73;
+  --admin-muted-2: #8b9199;
+  --admin-gold: #c58a16;
+  --admin-gold-light: #f4c95d;
+  --admin-gold-dark: #a9740f;
+  --admin-gold-soft: #fff5df;
+  --admin-sidebar: #151719;
+  --admin-sidebar-2: #0c0e10;
+  --admin-success: #16a34a;
+  --admin-warning: #d99500;
+  --admin-danger: #dc2626;
+  --admin-red: #dc2626;
+  --admin-neutral: #626a73;
+  --admin-on-gold: #17191c;
+  --admin-shadow-card: 0 1px 2px rgba(23, 25, 28, 0.04),
+    0 10px 26px -22px rgba(23, 25, 28, 0.2);
 
   color-scheme: light;
 }
 
-/* Night: same hues, pulled toward the green-black end so bronze still reads
-   as the brand accent rather than as plain yellow-on-grey. */
+/* Night: same navy/gold identity, pulled toward the deep-navy end so gold
+   still reads as the brand accent rather than as plain yellow-on-grey. */
 .dark {
-  --background: #0b1411;
-  --foreground: #e9efe9;
-  --accent: #e2c185;
-  --accent-foreground: #0b1411;
+  --background: #061321;
+  --foreground: #e8eef5;
+  --accent: #e8b54f;
+  --accent-foreground: #061b35;
 
-  --forest: #0d2a21;
-  --forest-deep: #061712;
-  --forest-soft: #16493a;
-  --forest-tint: #14251d;
-  --forest-ink: #a6d5ba;
+  --forest: #0a294b;
+  --forest-deep: #04101f;
+  --forest-soft: #123a63;
+  --forest-tint: #13263a;
+  --forest-ink: #a8c5e6;
 
-  --bronze: #d8b069;
+  --bronze: #e8b54f;
   /* The ramp inverts: on a dark canvas the "dark" stop has to go brighter. */
-  --bronze-dark: #eccf95;
-  --bronze-light: #f2dfb4;
-  --bronze-soft: rgba(216, 176, 105, 0.16);
-  --bronze-foreground: #0b1411;
+  --bronze-dark: #f2cf8a;
+  --bronze-light: #f7dcae;
+  --bronze-soft: rgba(232, 181, 79, 0.16);
+  --bronze-foreground: #061b35;
 
-  --cream: #0b1411;
-  --cream-2: #111d18;
-  --paper: #14211b;
+  --cream: #061321;
+  --cream-2: #0b1d31;
+  --paper: #0d2138;
 
-  --ink: #e9efe9;
-  --muted: #a0b1a7;
-  --line: #25332b;
-  --line-strong: #3b4c41;
+  --ink: #e8eef5;
+  --muted: #9fb0c2;
+  --line: #1d3149;
+  --line-strong: #2b4460;
 
-  --placeholder: #6f8177;
+  --placeholder: #6f8298;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-lift: 0 22px 44px -26px rgba(0, 0, 0, 0.8);
   --shadow-raised: 0 24px 60px -40px rgba(0, 0, 0, 0.85);
-  --shadow-brand: 0 10px 26px -16px rgba(216, 176, 105, 0.5);
+  --shadow-brand: 0 10px 26px -16px rgba(232, 181, 79, 0.5);
   --paper-grid-image:
-    linear-gradient(rgba(233, 239, 233, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(233, 239, 233, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(232, 238, 245, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 238, 245, 0.05) 1px, transparent 1px);
   --rule-gold-image: linear-gradient(
     90deg,
-    rgba(216, 176, 105, 0.55),
-    rgba(216, 176, 105, 0.14) 60%,
+    rgba(232, 181, 79, 0.55),
+    rgba(232, 181, 79, 0.14) 60%,
     transparent
   );
   --zellige-image:
-    radial-gradient(circle at 50% 50%, rgba(242, 223, 180, 0.12) 0 6px, transparent 7px),
-    radial-gradient(circle at 0 0, rgba(242, 223, 180, 0.07) 0 6px, transparent 7px);
+    radial-gradient(circle at 50% 50%, rgba(240, 200, 120, 0.12) 0 6px, transparent 7px),
+    radial-gradient(circle at 0 0, rgba(240, 200, 120, 0.07) 0 6px, transparent 7px);
 
   --badge-foreground: #10201a;
   --badge-sport: #e0625b;
@@ -131,12 +160,45 @@
   --badge-luxury: #e6cd97;
   --badge-economy: #a3b3a8;
   --badge-utility: #9aa6b5;
-  --badge-default: #7cc7a0;
+  --badge-default: #8ab4e8;
+
+  --fleet-ink: #e8eef5;
+  --fleet-spec-icon: #e8b54f;
+
+  /* Admin panel — night palette (spec §11). */
+  --admin-bg: #0c1014;
+  --admin-surface: #151b20;
+  --admin-surface-2: #1a222a;
+  --admin-line: #29313a;
+  --admin-border-strong: #3a4450;
+  --admin-ink: #f5f6f7;
+  --admin-muted: #a9b2bb;
+  --admin-muted-2: #78838e;
+  --admin-gold: #e0ae42;
+  --admin-gold-light: #f4c95d;
+  --admin-gold-dark: #b8862a;
+  --admin-gold-soft: rgba(224, 174, 66, 0.14);
+  --admin-sidebar: #0a0d10;
+  --admin-sidebar-2: #070a0d;
+  --admin-success: #22c55e;
+  --admin-warning: #f0a500;
+  --admin-danger: #ef4444;
+  --admin-red: #ef4444;
+  --admin-neutral: #a9b2bb;
+  --admin-on-gold: #17191c;
+  --admin-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45),
+    0 10px 26px -22px rgba(0, 0, 0, 0.7);
 
   color-scheme: dark;
 }
 
 @theme inline {
+  /* 1440px: full-size desktop header type (see components/Navbar.tsx). */
+  --breakpoint-3xl: 90rem;
+  /* 1200px: admin dashboard desktop grid (kept below 1280 so a scrollbar on a
+     1280px screen cannot collapse the four-column layout). */
+  --breakpoint-dash: 75rem;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
@@ -155,14 +217,14 @@
   --color-bronze-soft: var(--bronze-soft);
   --color-bronze-foreground: var(--bronze-foreground);
 
-  /* Public footer palette. Fixed hex values on purpose: the reference design
-     is the same deep green / gold in light and night mode, unlike the tokens
+  /* Public footer palette. Fixed values on purpose: the reference design keeps
+     the same midnight navy / gold in light and night mode, unlike the tokens
      above. Only components/Footer.tsx uses them. */
-  --color-footer-bg: #03251d;
-  --color-footer-gold: #c69b45;
-  --color-footer-gold-hover: #d9b363;
-  --color-footer-line: rgba(198, 155, 69, 0.24);
-  --color-footer-muted: #c4cfc8;
+  --color-footer-bg: #061b35;
+  --color-footer-gold: #d4a64f;
+  --color-footer-gold-hover: #e8b54f;
+  --color-footer-line: rgba(212, 166, 79, 0.24);
+  --color-footer-muted: #c7d2df;
 
   --color-cream: var(--cream);
   --color-cream-2: var(--cream-2);
@@ -177,56 +239,51 @@
   --font-display: var(--font-display);
   --font-mono: var(--font-geist-mono);
 
-  /* Admin panel design system — GESTCAR Dark Gold (unchanged). */
-  --color-admin-navy: #080d14;
-  --color-admin-navy-2: #030609;
-  --color-admin-navy-3: #0d141e;
-  --color-admin-bg: #080d14;
-  --color-admin-surface: #0d141e;
-  --color-admin-surface-elevated: #111b27;
-  --color-admin-surface-hover: #172331;
-  --color-admin-ink: #f4f5f7;
-  --color-admin-muted: #b5c0cd;
-  --color-admin-muted-2: #8190a1;
-  --color-admin-line: #202c3a;
-  --color-admin-border-strong: #35404d;
-  --color-admin-red: #fa655e;
-  --color-admin-gold: #e5b94f;
-  --color-admin-gold-light: #f6d57a;
-  --color-admin-gold-dark: #ad8431;
-  --color-admin-gold-soft: rgba(229, 185, 79, 0.13);
-  --color-admin-success: #27d99a;
-  --color-admin-warning: #f4c34f;
-  --color-admin-danger: #fa655e;
-  --color-admin-neutral: #a9b2bf;
+  /* Admin panel design system — day/night via --admin-* (see :root/.dark).
+     Every admin page consumes these tokens, so one theme switch re-skins the
+     whole panel without touching page markup. */
+  --color-admin-navy: var(--admin-sidebar);
+  --color-admin-navy-2: var(--admin-sidebar-2);
+  --color-admin-navy-3: var(--admin-surface-2);
+  --color-admin-bg: var(--admin-bg);
+  --color-admin-surface: var(--admin-surface);
+  --color-admin-surface-elevated: var(--admin-surface-2);
+  --color-admin-surface-hover: var(--admin-surface-2);
+  --color-admin-ink: var(--admin-ink);
+  --color-admin-muted: var(--admin-muted);
+  --color-admin-muted-2: var(--admin-muted-2);
+  --color-admin-line: var(--admin-line);
+  --color-admin-border-strong: var(--admin-border-strong);
+  --color-admin-red: var(--admin-red);
+  --color-admin-gold: var(--admin-gold);
+  --color-admin-gold-light: var(--admin-gold-light);
+  --color-admin-gold-dark: var(--admin-gold-dark);
+  --color-admin-gold-soft: var(--admin-gold-soft);
+  --color-admin-success: var(--admin-success);
+  --color-admin-warning: var(--admin-warning);
+  --color-admin-danger: var(--admin-danger);
+  --color-admin-neutral: var(--admin-neutral);
+  --color-admin-on-gold: var(--admin-on-gold);
 
-  /* Admin "panel" palette — the approved black-green/gold mockup.
-     Deliberately separate from --color-admin-* above: those tokens are used by
-     ~300 class names across every other admin page, and repointing them would
-     re-skin pages this task must not redesign. Only the panel chrome (sidebar,
-     top bar, page background) and the dashboard consume these. Values sampled
-     from the reference artwork. */
-  --color-panel-rail: #010d0a;
-  --color-panel-bg: #04140f;
-  --color-panel-surface: #071a14;
-  --color-panel-surface-2: #0c2219;
-  --color-panel-line: #123024;
-  --color-panel-gold: #e0a62d;
-  --color-panel-gold-light: #f2c757;
-  --color-panel-gold-soft: rgba(224, 166, 45, 0.12);
-  --color-panel-ink: #f5f7f4;
-  --color-panel-muted: #a9bcaf;
-  --color-panel-muted-2: #7d9385;
-  --color-panel-success: #2fd07f;
-  --color-panel-warning: #f0932b;
-  --color-panel-danger: #ef5350;
+  /* Dashboard-scoped aliases. */
+  --color-panel-rail: var(--admin-sidebar-2);
+  --color-panel-bg: var(--admin-bg);
+  --color-panel-surface: var(--admin-surface);
+  --color-panel-surface-2: var(--admin-surface-2);
+  --color-panel-line: var(--admin-line);
+  --color-panel-gold: var(--admin-gold);
+  --color-panel-gold-light: var(--admin-gold-light);
+  --color-panel-gold-soft: var(--admin-gold-soft);
+  --color-panel-ink: var(--admin-ink);
+  --color-panel-muted: var(--admin-muted);
+  --color-panel-muted-2: var(--admin-muted-2);
+  --color-panel-success: var(--admin-success);
+  --color-panel-warning: var(--admin-warning);
+  --color-panel-danger: var(--admin-danger);
 }
 
 /* Inter for the admin workspace (public site keeps Geist + Playfair). */
 .font-inter {
-  /* Both admin shells wrap their page in this class, so the panel keeps its
-     own navy/gold day theme even when the public site is in night mode. */
-  color-scheme: light;
   font-family: var(--font-inter), var(--font-noto-arabic), system-ui, -apple-system,
     BlinkMacSystemFont, sans-serif;
 }
@@ -374,7 +431,7 @@ body {
     background: var(--forest);
     border: 1px solid var(--forest);
     color: #ffffff;
-    box-shadow: 0 12px 26px -20px rgba(8, 47, 37, 0.9);
+    box-shadow: 0 12px 26px -20px rgba(6, 27, 53, 0.9);
   }
 
   .btn-dark:hover {
@@ -454,6 +511,16 @@ body {
     color: var(--placeholder);
   }
 
+  /* Booking fields already show a gold calendar icon; the native indicator
+     duplicates it and steals the width needed to keep date and time on one
+     line. Tapping the input still opens the picker. */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0;
+    width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
   .field:hover {
     border-color: var(--bronze-light);
   }
@@ -522,6 +589,828 @@ body {
     background-size: 44px 44px;
     background-position: 0 0, 22px 22px;
   }
+
+  /* ---------------------------- Advantages ----------------------------- */
+  .advantages-section {
+    background: #faf8f4;
+    padding: 28px 12px;
+  }
+
+  .advantages-shell {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+
+  .advantages-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    line-height: 1;
+    text-transform: uppercase;
+    color: #c99531;
+  }
+
+  .advantages-eyebrow::before,
+  .advantages-eyebrow::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 24px;
+    height: 1.5px;
+    border-radius: 9999px;
+    background: currentColor;
+  }
+
+  .advantages-title {
+    margin-top: 12px;
+    text-align: center;
+    text-wrap: balance;
+    font-family: var(--font-display), var(--font-noto-arabic), Georgia, serif;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: #061b35;
+  }
+
+  .advantages-subtitle {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #536176;
+  }
+
+  .advantages-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .advantage-card {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px;
+    border: 1px solid #e8e4dc;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(6, 27, 53, 0.07);
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .advantage-icon-ring {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(201, 149, 49, 0.28);
+    border-radius: 9999px;
+    background: #fff9eb;
+    color: #c99531;
+    box-shadow: 0 2px 8px rgba(201, 149, 49, 0.14);
+  }
+
+  .advantage-icon-ring svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .advantage-divider {
+    flex: 0 0 auto;
+    align-self: center;
+    width: 1px;
+    height: 36px;
+    background: #e1ded8;
+  }
+
+  .advantage-body {
+    min-width: 0;
+    text-align: start;
+  }
+
+  .advantage-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #061b35;
+  }
+
+  .advantage-desc {
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #536176;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .advantage-card:hover {
+      border-color: #ddd7cb;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(6, 27, 53, 0.13);
+    }
+
+    .dark .advantage-card:hover {
+      border-color: #3a5876;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .advantages-section {
+      padding: 40px 20px;
+    }
+
+    .advantages-eyebrow {
+      gap: 16px;
+      font-size: 13px;
+    }
+
+    .advantages-eyebrow::before,
+    .advantages-eyebrow::after {
+      width: 40px;
+    }
+
+    .advantages-title {
+      font-size: 32px;
+    }
+
+    .advantages-subtitle {
+      font-size: 15px;
+    }
+
+    .advantages-grid {
+      gap: 16px;
+      margin-top: 26px;
+    }
+
+    .advantage-card {
+      gap: 14px;
+      min-height: 140px;
+      padding: 18px;
+      border-radius: 16px;
+    }
+
+    .advantage-icon-ring {
+      width: 60px;
+      height: 60px;
+    }
+
+    .advantage-icon-ring svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .advantage-divider {
+      height: 52px;
+    }
+
+    .advantage-title {
+      font-size: 17px;
+    }
+
+    .advantage-desc {
+      margin-top: 4px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .advantages-section {
+      padding: 48px 24px;
+    }
+
+    .advantages-shell {
+      width: 95%;
+      max-width: none;
+    }
+
+    .advantages-eyebrow {
+      font-size: 15px;
+    }
+
+    .advantages-eyebrow::before,
+    .advantages-eyebrow::after {
+      width: 50px;
+    }
+
+    .advantages-title {
+      font-size: 38px;
+    }
+
+    .advantages-subtitle {
+      font-size: 16px;
+    }
+
+    .advantages-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .advantage-card {
+      gap: 10px;
+      min-height: 150px;
+      padding: 12px;
+      border-radius: 14px;
+    }
+
+    .advantage-icon-ring {
+      width: 48px;
+      height: 48px;
+    }
+
+    .advantage-icon-ring svg {
+      width: 23px;
+      height: 23px;
+    }
+
+    .advantage-divider {
+      height: 38px;
+      background: #d8d8d8;
+    }
+
+    .advantage-title {
+      font-size: 14.5px;
+      line-height: 1.28;
+    }
+
+    .advantage-desc {
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1.42;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .advantages-grid {
+      gap: 20px;
+    }
+
+    .advantage-card {
+      gap: 12px;
+      min-height: 124px;
+      padding: 14px 16px;
+      border-radius: 16px;
+    }
+
+    .advantage-icon-ring {
+      width: 54px;
+      height: 54px;
+    }
+
+    .advantage-icon-ring svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .advantage-divider {
+      height: 44px;
+    }
+
+    .advantage-title {
+      font-size: 16px;
+    }
+
+    .advantage-desc {
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+  }
+
+  /* 320–374px: keep the horizontal layout but give the text more room. */
+  @media (max-width: 374px) {
+    .advantage-card {
+      gap: 6px;
+      padding: 9px;
+    }
+
+    .advantage-icon-ring {
+      width: 34px;
+      height: 34px;
+    }
+
+    .advantage-icon-ring svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .advantage-divider {
+      height: 32px;
+    }
+
+    .advantage-title {
+      font-size: 12px;
+    }
+  }
+
+  .dark .advantages-section {
+    background: #061b35;
+  }
+
+  .dark .advantages-eyebrow {
+    color: #d4a64f;
+  }
+
+  .dark .advantages-title,
+  .dark .advantage-title {
+    color: #ffffff;
+  }
+
+  .dark .advantages-subtitle,
+  .dark .advantage-desc {
+    color: #c4cfda;
+  }
+
+  .dark .advantage-card {
+    border-color: #29445e;
+    background: #102c4b;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.3);
+  }
+
+  .dark .advantage-icon-ring {
+    border-color: rgba(212, 166, 79, 0.4);
+    background: rgba(212, 166, 79, 0.1);
+    color: #d4a64f;
+  }
+
+  .dark .advantage-divider {
+    background: #29445e;
+  }
+
+  [dir="rtl"] .advantages-eyebrow {
+    letter-spacing: 0;
+  }
+
+  [dir="rtl"] .advantages-title {
+    font-family: var(--font-inter), var(--font-noto-arabic), system-ui, sans-serif;
+    letter-spacing: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .advantage-card {
+      transition: none;
+    }
+
+    .advantage-card:hover {
+      transform: none;
+    }
+  }
+
+  /* -------------------------- Home booking bar -------------------------- */
+  /* Compact white bar straddling the home hero. Fields share one surface on
+     phones (2 per row), stack cleanly on tablets and become one 90px row with
+     52px separators from 1200px up. */
+  .booking-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "pickup return"
+      "pdate rdate"
+      "submit submit";
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #f0ede8;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  }
+
+  .booking-field {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 9px;
+    border: 1px solid #f0ede8;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .booking-field--pickup {
+    grid-area: pickup;
+  }
+
+  .booking-field--return {
+    grid-area: return;
+  }
+
+  .booking-field--pdate {
+    grid-area: pdate;
+  }
+
+  .booking-field--rdate {
+    grid-area: rdate;
+  }
+
+  .booking-field:hover {
+    border-color: #e7e2d8;
+    background: #fcfbf8;
+  }
+
+  .booking-field:focus-within {
+    border-color: #e9a900;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(233, 169, 0, 0.12);
+  }
+
+  .booking-field-icon {
+    display: flex;
+    flex-shrink: 0;
+    color: #e9a900;
+  }
+
+  .booking-field-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+  }
+
+  .booking-field-text {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .booking-field-label {
+    overflow: hidden;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.15;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #667080;
+  }
+
+  .booking-select {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #071b36;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .booking-select:focus,
+  .booking-date:focus,
+  .booking-time-select:focus {
+    outline: none;
+  }
+
+  .booking-chevron {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    color: #98a2b3;
+  }
+
+  .booking-field--pdate > .booking-chevron,
+  .booking-field--rdate > .booking-chevron {
+    display: none;
+  }
+
+  .booking-date-row {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+  }
+
+  .booking-date {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 1 auto;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #071b36;
+    color-scheme: light;
+  }
+
+  .dark .booking-date {
+    color-scheme: dark;
+  }
+
+  .booking-time {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .booking-clock {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    color: #667080;
+  }
+
+  .booking-time-select {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #071b36;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .booking-submit {
+    grid-area: submit;
+    display: inline-flex;
+    height: 48px;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ffd166 0%, #f4b400 100%);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #071b36;
+    cursor: pointer;
+    box-shadow: 0 10px 20px -14px rgba(244, 180, 0, 0.9);
+    transition:
+      filter 180ms ease,
+      transform 180ms ease;
+  }
+
+  .booking-submit:hover {
+    filter: brightness(1.05);
+  }
+
+  .booking-submit:active {
+    transform: translateY(1px);
+  }
+
+  .booking-submit svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .booking-error {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0 4px 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #b42318;
+  }
+
+  @media (max-width: 359px) {
+    .booking-field {
+      gap: 6px;
+      padding: 7px 8px;
+    }
+
+    .booking-field-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .booking-field-label {
+      font-size: 9px;
+      letter-spacing: 0.03em;
+    }
+
+    .booking-select {
+      font-size: 11.5px;
+    }
+
+    .booking-chevron {
+      display: none;
+    }
+
+    .booking-date,
+    .booking-time-select {
+      font-size: 11px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .booking-bar {
+      gap: 10px;
+      padding: 12px;
+      border-radius: 20px;
+    }
+
+    .booking-field {
+      gap: 10px;
+      padding: 10px 14px;
+    }
+
+    .booking-field-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .booking-field-label {
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .booking-select,
+    .booking-date {
+      font-size: 15px;
+    }
+
+    .booking-time-select {
+      font-size: 14px;
+    }
+
+    .booking-chevron {
+      width: 16px;
+      height: 16px;
+    }
+
+    .booking-clock {
+      width: 16px;
+      height: 16px;
+    }
+
+    .booking-field--pdate > .booking-chevron,
+    .booking-field--rdate > .booking-chevron {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .booking-bar {
+      grid-template-columns: minmax(0, 20fr) minmax(0, 23fr) minmax(0, 20fr) minmax(0, 23fr) 175px;
+      grid-template-areas: "pickup pdate return rdate submit";
+      align-items: center;
+      min-height: 90px;
+      gap: 0;
+      padding: 8px 14px;
+      border-radius: 20px;
+    }
+
+    .booking-field {
+      min-height: 62px;
+      gap: 12px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 8px;
+    }
+
+    .booking-field:hover {
+      background: #fbf9f4;
+    }
+
+    .booking-field:focus-within {
+      background: #fffdf7;
+      box-shadow: inset 0 0 0 1px rgba(233, 169, 0, 0.5);
+    }
+
+    .booking-field + .booking-field::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      top: 50%;
+      width: 1px;
+      height: 46px;
+      background: #d9dee5;
+      transform: translateY(-50%);
+    }
+
+    .booking-field-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .booking-field-text {
+      gap: 3px;
+    }
+
+    .booking-field-label {
+      overflow: visible;
+      font-size: 12px;
+    }
+
+    .booking-select,
+    .booking-date {
+      font-size: 16px;
+    }
+
+    .booking-date-row {
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+
+    .booking-clock {
+      width: 18px;
+      height: 18px;
+    }
+
+    .booking-time {
+      gap: 6px;
+    }
+
+    .booking-time-select {
+      font-size: 15px;
+    }
+
+    .booking-submit {
+      width: 175px;
+      margin-inline-start: auto;
+    }
+
+    .dark .booking-field + .booking-field::before {
+      background: #2b4460;
+    }
+  }
+
+  .dark .booking-bar {
+    border-color: #1d3149;
+    background: #0d2138;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  .dark .booking-field {
+    border-color: #1d3149;
+  }
+
+  .dark .booking-field:hover {
+    border-color: #2b4460;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .dark .booking-field:focus-within {
+    border-color: #d4a64f;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0 0 3px rgba(212, 166, 79, 0.16);
+  }
+
+  .dark .booking-field-label,
+  .dark .booking-clock,
+  .dark .booking-chevron {
+    color: #93a5ba;
+  }
+
+  .dark .booking-select,
+  .dark .booking-date,
+  .dark .booking-time-select {
+    color: #e8eef5;
+  }
+
+  .dark .booking-error {
+    color: #fca5a5;
+  }
+
+  [dir="rtl"] .booking-field-label {
+    letter-spacing: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .booking-field,
+    .booking-submit {
+      transition: none;
+    }
+  }
 }
 
 /* Arabic reads better without the Latin display tracking. */
@@ -570,5 +1459,233 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Destinations page, mobile only: compact premium header requested for this
+   page. Scoped with :has(.destinations-page) so the shared navbar keeps its
+   current sizing on every other page.
+--------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  body:has(.destinations-page) .site-header {
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+  }
+
+  body:has(.destinations-page) .site-header nav {
+    height: 64px;
+    padding-inline: 0.75rem;
+    gap: 0.375rem;
+  }
+
+  body:has(.destinations-page) .site-header nav > a:first-child img {
+    width: clamp(88px, 27vw, 105px);
+    height: auto;
+  }
+
+  body:has(.destinations-page) .site-header nav > div:last-child {
+    gap: 0.375rem;
+  }
+
+  body:has(.destinations-page) .site-header nav > div:last-child > a[href$="/booking"] {
+    height: 36px;
+    border-radius: 9px;
+    padding-inline: 0.625rem;
+    font-size: 12px;
+  }
+
+  body:has(.destinations-page) .site-header nav button[aria-controls="mobile-menu"] {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  body:has(.destinations-page) .site-header nav button[aria-pressed] {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  body:has(.destinations-page) .site-header nav button[aria-pressed] svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  body:has(.destinations-page) .site-header nav button[aria-haspopup="menu"] {
+    height: 36px;
+    border-radius: 10px;
+    border-color: #42536b;
+  }
+
+  body:has(.destinations-page) #mobile-menu {
+    top: 64px;
+  }
+}
+
+@media (max-width: 374px) {
+  body:has(.destinations-page) .site-header nav,
+  body:has(.destinations-page) .site-header nav > div:last-child {
+    gap: 0.25rem;
+  }
+
+  body:has(.destinations-page) .site-header nav > a:first-child img {
+    width: 68px;
+  }
+
+  body:has(.destinations-page) .site-header nav > div:last-child > a[href$="/booking"] {
+    padding-inline: 0.375rem;
+    font-size: 10px;
+  }
+}
+
+/* Destinations mobile hero shade: mirrored so the copy side stays dark in RTL. */
+.destinations-hero-shade {
+  background: linear-gradient(
+    90deg,
+    rgba(3, 22, 44, 0.97) 0%,
+    rgba(3, 22, 44, 0.82) 42%,
+    rgba(3, 22, 44, 0.18) 100%
+  );
+}
+
+[dir="rtl"] .destinations-hero-shade {
+  background: linear-gradient(
+    270deg,
+    rgba(3, 22, 44, 0.97) 0%,
+    rgba(3, 22, 44, 0.82) 42%,
+    rgba(3, 22, 44, 0.18) 100%
+  );
+}
+
+/* Home hero: compact desktop height that follows the viewport height. */
+@media (min-width: 1024px) {
+  .home-hero-panel {
+    max-width: none;
+    min-height: 425px;
+    padding-inline: clamp(2rem, 10.1vw, 12rem);
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 900px) {
+  .home-hero-panel {
+    min-height: 445px;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 1000px) {
+  .home-hero-panel {
+    min-height: 465px;
+  }
+}
+
+/* Desktop header: wider side insets so the bar breathes like the mock. */
+@media (min-width: 1280px) {
+  header.site-header > nav {
+    padding-inline: clamp(2rem, 7vw, 7.75rem);
+  }
+}
+
+/* Desktop header bottom: the navy bar swells into a single soft curve under
+   the logo, then the gold hairline runs straight to the right edge. The bulge
+   width tracks the logo + padding so it always stops ~16px before "Accueil"
+   (182px at 1024, 252-263px at 1280-1439, 271-290px from 1440 up). */
+@media (min-width: 1024px) {
+  .site-header {
+    --hdr-curve-w: 182px;
+    --hdr-curve-depth: 42px;
+  }
+
+  .site-header .hdr-rule {
+    display: block;
+    position: absolute;
+    inset-inline-start: var(--hdr-curve-w);
+    inset-inline-end: 0;
+    top: 100%;
+    height: 2px;
+    background: #e8b54f;
+  }
+
+  .site-header .hdr-curve {
+    display: block;
+    position: absolute;
+    inset-inline-start: 0;
+    top: 100%;
+    width: var(--hdr-curve-w);
+    height: calc(var(--hdr-curve-depth) + 4px);
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  [dir="rtl"] .site-header .hdr-curve {
+    transform: scaleX(-1);
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-header {
+    --hdr-curve-w: calc(clamp(2rem, 7vw, 7.75rem) + 162px);
+  }
+}
+
+@media (min-width: 1440px) {
+  .site-header {
+    --hdr-curve-w: min(290px, calc(clamp(2rem, 7vw, 7.75rem) + 170px));
+  }
+}
+
+/* Large desktop: fatter search button, compact advantage cards. */
+@media (min-width: 1440px) {
+  .booking-bar {
+    grid-template-columns: minmax(0, 20fr) minmax(0, 23fr) minmax(0, 20fr) minmax(0, 23fr) 183px;
+  }
+
+  .booking-bar .booking-submit {
+    width: 183px;
+    height: 54px;
+    min-height: 54px;
+    font-size: 16px;
+  }
+
+  .advantages-grid {
+    gap: 22px;
+    margin-top: 24px;
+  }
+
+  .advantage-card {
+    gap: 14px;
+    min-height: 120px;
+    padding: 16px 20px;
+    border-color: #e8e3dc;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+  }
+
+  .advantage-icon-ring {
+    width: 60px;
+    height: 60px;
+    border-color: rgba(212, 154, 34, 0.3);
+    color: #d49a22;
+  }
+
+  .advantage-icon-ring svg {
+    width: 27px;
+    height: 27px;
+  }
+
+  .advantage-divider {
+    height: 48px;
+    background: #d8d8d8;
+  }
+
+  .advantage-title {
+    font-size: 19px;
+    line-height: 1.25;
+  }
+
+  .advantage-desc {
+    margin-top: 5px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #56647c;
   }
 }

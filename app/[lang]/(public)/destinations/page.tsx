@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, CarFront, Compass, MapPin, Route } from "lucide-react";
+import {
+  ArrowRight,
+  CarFront,
+  ChevronRight,
+  Compass,
+  MapPin,
+  Route,
+} from "lucide-react";
 
 import DestinationCard from "@/components/DestinationCard";
 import { prisma } from "@/lib/prisma";
@@ -48,42 +55,63 @@ export default async function DestinationsPage({
   const bannerImage = bannerCar?.images[0]?.url ?? null;
 
   return (
-    <div>
+    <div className="destinations-page">
       {/* ------------------------------- Banner ------------------------------ */}
-      <section className="relative isolate overflow-hidden bg-forest">
+      <section className="relative isolate flex min-h-[250px] items-center overflow-hidden bg-forest md:block md:min-h-0">
+        <img
+          src="/destinations/hero-morocco.jpg"
+          alt={dict.destinations.heroImageAlt}
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 -z-10 h-full w-full object-cover object-[60%_center] md:hidden"
+        />
         {bannerImage ? (
           <img
             src={bannerImage}
             alt=""
             decoding="async"
-            className="absolute inset-0 -z-10 h-full w-full object-cover"
+            className="absolute inset-0 -z-10 hidden h-full w-full object-cover md:block"
           />
         ) : (
           <div aria-hidden className="zellige absolute inset-0 -z-10 opacity-70" />
         )}
+        <div aria-hidden className="destinations-hero-shade absolute inset-0 -z-10 md:hidden" />
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-deep via-forest-deep/75 to-forest/45"
+          className="absolute inset-0 -z-10 hidden bg-gradient-to-t from-forest-deep via-forest-deep/75 to-forest/45 md:block"
         />
 
-        <div className="container-site py-14 sm:py-20 lg:py-24">
-          <nav aria-label={dict.footer.navigation} className="flex flex-wrap items-center gap-2 text-xs text-white/60">
-            <Link href={`/${lang}`} className="transition-colors hover:text-bronze-light">
+        <div className="container-site py-4 md:py-20 lg:py-24">
+          <nav
+            aria-label={dict.footer.navigation}
+            className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-white/60 md:text-xs md:font-normal"
+          >
+            <Link
+              href={`/${lang}`}
+              className="text-[#E2E7EF] transition-colors hover:text-bronze-light md:text-white/60"
+            >
               {dict.navbar.home}
             </Link>
-            <span aria-hidden className="text-white/30">
+            <ChevronRight className="h-[13px] w-[13px] text-[#FFBF35] md:hidden" aria-hidden />
+            <span aria-hidden className="hidden text-white/30 md:inline">
               /
             </span>
-            <span className="text-white/85">{dict.navbar.destinations}</span>
+            <span className="text-[#FFBF35] md:text-white/85">{dict.navbar.destinations}</span>
           </nav>
 
-          <div className="mt-6 max-w-2xl">
-            <p className="eyebrow eyebrow-light">{dict.destinations.eyebrow}</p>
-            <h1 className="mt-4 text-balance font-display text-[clamp(2.25rem,6vw,4rem)] font-bold leading-[1.05] text-white">
+          <div className="mt-5 max-w-2xl md:mt-6">
+            <p className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[2px] text-[#FFBF35] md:hidden">
+              <span aria-hidden className="h-[2px] w-[26px] shrink-0 bg-[#FFBF35]" />
+              {dict.destinations.eyebrow}
+            </p>
+            <p className="eyebrow eyebrow-light hidden md:inline-flex">{dict.destinations.eyebrow}</p>
+            <h1 className="mt-2.5 text-balance font-display text-[34px] font-bold leading-[1.12] tracking-[-0.5px] text-white md:mt-4 md:text-[clamp(2.25rem,6vw,4rem)] md:leading-[1.05] md:tracking-normal">
               {dict.destinations.title}{" "}
-              <span className="text-bronze-light">{dict.destinations.titleHighlight}</span>
+              <span className="text-[#FFBF35] md:text-bronze-light">
+                {dict.destinations.titleHighlight}
+              </span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-8 text-white/70">
+            <p className="mt-2.5 max-w-[95%] text-[12.5px] leading-[1.5] text-white md:mt-5 md:max-w-xl md:text-base md:leading-8 md:text-white/70">
               {dict.destinations.subtitle}
             </p>
           </div>
@@ -91,9 +119,16 @@ export default async function DestinationsPage({
       </section>
 
       {/* ------------------------------- Tiles ------------------------------- */}
-      <section className="py-14 sm:py-16 lg:py-20">
-        <div className="container-site">
-          <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="bg-[#FAF9F7] pb-8 pt-[22px] dark:bg-cream-2 md:bg-transparent md:py-16 md:dark:bg-transparent lg:py-20">
+        <div className="mx-auto w-full max-w-[80rem] px-3 md:px-6 lg:px-8">
+          <div className="mb-4 md:hidden">
+            <h2 className="font-display text-[26px] font-bold leading-[1.2] text-[#061B34] dark:text-ink">
+              {dict.destinations.popularTitle}
+            </h2>
+            <span aria-hidden className="mt-2 block h-[3px] w-10 rounded-[2px] bg-[#FFBF35]" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-2 md:gap-x-5 md:gap-y-10 lg:grid-cols-4">
             {dict.destinations.items.map((item) => {
               const category = RECOMMENDED_CATEGORY[item.slug] ?? "Berline";
               const matches = (carsByCategory[category] ?? []).slice(0, 3);
@@ -116,16 +151,16 @@ export default async function DestinationsPage({
                     ctaLabel={dict.destinations.viewDetails}
                   />
 
-                  <p className="mt-4 text-sm leading-6 text-muted">{item.desc}</p>
+                  <p className="mt-4 hidden text-sm leading-6 text-muted md:block">{item.desc}</p>
 
                   {!hasPhoto ? (
-                    <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                    <p className="mt-3 hidden items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted md:inline-flex">
                       <MapPin className="h-3.5 w-3.5 text-bronze-dark" aria-hidden />
                       {dict.destinations.imageMissing}
                     </p>
                   ) : null}
 
-                  <div className="mt-4 flex items-start gap-2 border-t border-line pt-4">
+                  <div className="mt-4 hidden items-start gap-2 border-t border-line pt-4 md:flex">
                     <Route className="mt-0.5 h-4 w-4 shrink-0 text-bronze-dark" aria-hidden />
                     <p className="text-xs leading-5">
                       <span className="me-1.5 font-bold uppercase tracking-[0.1em] text-ink">
@@ -135,7 +170,7 @@ export default async function DestinationsPage({
                     </p>
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-4 hidden md:block">
                     <p className="field-label">{dict.cars.carType}</p>
                     <span className="chip mt-2">
                       <Compass className="h-3.5 w-3.5 text-bronze-dark" aria-hidden />

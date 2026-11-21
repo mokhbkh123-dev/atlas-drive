@@ -90,9 +90,9 @@ export default function HeroCarousel({
         ))}
         {/* Left-side green wash keeps the copy readable while the vehicle
             stays visible on the right. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-deep via-forest-deep/80 to-forest-deep/30 sm:hidden" />
-        <div className="absolute inset-0 hidden bg-gradient-to-r from-forest-deep via-forest-deep/70 to-transparent sm:block" />
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/80 via-transparent to-forest-deep/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-forest-deep via-forest-deep/80 to-forest-deep/25 sm:hidden" />
+        <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(6,27,53,0.94)_0%,rgba(6,27,53,0.68)_38%,rgba(6,27,53,0.12)_74%,rgba(6,27,53,0)_100%)] sm:block rtl:bg-[linear-gradient(270deg,rgba(6,27,53,0.94)_0%,rgba(6,27,53,0.68)_38%,rgba(6,27,53,0.12)_74%,rgba(6,27,53,0)_100%)]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/80 via-transparent to-forest-deep/30 lg:from-forest-deep/45 lg:to-forest-deep/25" />
       </div>
 
       {count > 1 && (

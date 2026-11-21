@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Printer } from "lucide-react";
 
-import { Button, ConfirmDialog, buttonClass } from "@/components/admin/ui";
+import { Button, ConfirmDialog } from "@/components/admin/ui";
 import { getDict, tApiError, type Locale } from "@/i18n";
 
 export default function InvoiceStatusActions({
@@ -70,15 +69,6 @@ export default function InvoiceStatusActions({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className={buttonClass("secondary", "sm")}
-        >
-          <Printer className="h-4 w-4" aria-hidden />
-          {dict.invoices.document.print}
-        </button>
-
         {status === "PAID" ? (
           <Button variant="secondary" size="sm" disabled={busy} onClick={() => patch("ISSUED")}>
             {t.reopen}

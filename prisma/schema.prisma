@@ -36,6 +36,7 @@ model User {
   activities   ActivityLog[]
   payments     Payment[]
   expenses     Expense[]
+  contracts    Contract[]
 }
 
 model Session {
@@ -103,6 +104,7 @@ model Car {
   bookings    Booking[]
   maintenances Maintenance[]
   expenses    Expense[]
+  contracts   Contract[]
 
   @@index([status])
   @@index([category])
@@ -177,7 +179,8 @@ model Customer {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  bookings Booking[]
+  bookings  Booking[]
+  contracts Contract[]
 
   @@index([phone])
   @@index([name])
@@ -235,6 +238,7 @@ model Booking {
   payments Payment[]
   invoice  Invoice?
   review   Review?
+  contract Contract?
 
   @@index([carId, pickupAt, returnAt])
   @@index([status])
@@ -301,6 +305,155 @@ model Invoice {
 
   @@index([bookingId])
   @@index([status])
+}
+
+// ---------------------------------------------------------------------------
+// Rental contracts
+// ---------------------------------------------------------------------------
+
+enum ContractStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  ARCHIVED
+}
+
+enum SigningStatus {
+  NOT_SENT
+  PENDING
+  SIGNED
+  EXPIRED
+  REVOKED
+}
+
+model Contract {
+  id              String         @id @default(cuid())
+  number          String         @unique
+  bookingId       String?        @unique
+  booking         Booking?       @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  customerId      String?
+  customer        Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  carId           String
+  car             Car            @relation(fields: [carId], references: [id], onDelete: Restrict)
+  startAt         DateTime
+  endAt           DateTime
+  dailyRate       Decimal
+  total           Decimal
+  deposit         Decimal        @default(0)
+  pickupLocation  String?
+  returnLocation  String?
+  status          ContractStatus @default(DRAFT)
+  signedByName    String?
+  signedAt        DateTime?
+  signatureData   String?
+  notes           String?
+  archivedAt      DateTime?
+  createdById     String?
+  createdBy       User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  // Snapshot of the parties and vehicle at contract time, so editing a
+  // Customer or Car later never rewrites an agreement already handed out.
+  customerName        String?
+  customerFirstName   String?
+  customerLastName    String?
+  customerPhone       String?
+  customerEmail       String?
+  customerAddress     String?
+  customerBirthDate   DateTime?
+  customerCin         String?
+  customerCinIssuedAt DateTime?
+  customerLicense     String?
+  customerLicenseAt   DateTime?
+  secondDriverName    String?
+  secondDriverLicense String?
+  secondDriverLicenseAt DateTime?
+  secondDriverLicensePlace String?
+  carBrand        String?
+  carModel        String?
+  carPlate        String?
+  carCategory     String?
+  carFuel         String?
+  fuelLevel       String? // "0" | "1/2" | "1"
+  equipment       String? // JSON array: RADIO | GPS | MP3 | SPARE
+  kmStart         Int?
+  kmReturn        Int?
+  observations    String?
+  damages         String? // JSON array of { x, y } ratios on the top-view diagram
+  insuranceAllRisk    Boolean @default(false)
+  insurancePassengers Boolean @default(false)
+  checkNumber     String?
+  paymentNote     String?
+
+  // Remote electronic signature. The drawn signature stays in the database and
+  // is only ever painted inside the client's box on the signed PDF.
+  signingStatus       SigningStatus @default(NOT_SENT)
+  signatureConsent    String?
+  signatureSource     String? // LINK | AGENCY
+  signatureIpHash     String?
+  signatureUserAgent  String?
+  presentedHash       String? // SHA-256 of the exact PDF the client was shown
+  signedDocumentHash  String? // SHA-256 of the stored signed PDF
+  supersedesId        String?
+  supersedes          Contract?  @relation("ContractVersions", fields: [supersedesId], references: [id], onDelete: SetNull)
+  supersededBy        Contract[] @relation("ContractVersions")
+
+  signLinks       ContractSignLink[]
+  documents       ContractDocument[]
+  audit           ContractAudit[]
+
+  @@index([status])
+  @@index([endAt])
+  @@index([carId])
+  @@index([signingStatus])
+}
+
+/// One active signing capability per contract. Only the SHA-256 of the random
+/// token is stored, so a database read cannot reconstruct a working link.
+model ContractSignLink {
+  id          String    @id @default(cuid())
+  contractId  String
+  contract    Contract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  // AES-256-GCM copy so the admin can copy an existing link again; useless
+  // without the app secret that derives the key.
+  tokenEnc    String?
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  createdById String?
+
+  @@index([contractId])
+}
+
+/// Immutable PDFs: PRESENTED is the version the client was shown, SIGNED is the
+/// countersigned file served from the admin panel afterwards.
+model ContractDocument {
+  id         String   @id @default(cuid())
+  contractId String
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  kind       String // PRESENTED | SIGNED
+  hash       String // SHA-256 of `bytes`
+  bytes      Bytes
+  createdAt  DateTime @default(now())
+
+  @@index([contractId, kind])
+}
+
+model ContractAudit {
+  id         String   @id @default(cuid())
+  contractId String
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  event      String // LINK_CREATED | LINK_REVOKED | DOCUMENT_VIEWED | SIGNED | SIGN_REJECTED
+  actor      String // ADMIN | CLIENT | SYSTEM
+  detail     String?
+  ipHash     String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([contractId, createdAt])
 }
 
 model Expense {
@@ -374,6 +527,21 @@ model Notification {
   dedupeKey String?   @unique
   readAt    DateTime?
   createdAt DateTime  @default(now())
+
+  @@index([readAt])
+  @@index([createdAt])
+}
+
+model Message {
+  id         String    @id @default(cuid())
+  name       String
+  email      String
+  phone      String?
+  subject    String
+  body       String
+  readAt     DateTime?
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
 
   @@index([readAt])
   @@index([createdAt])
