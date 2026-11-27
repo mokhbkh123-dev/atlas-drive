@@ -42,7 +42,7 @@
   }
 
   .gestcar-home-hero {
-    --hero-height: clamp(320px, 24.0885vw, 440px);
+    --hero-height: clamp(360px, 26.5vw, 480px);
     --hero-inset: clamp(86px, 8.5vw, 240px);
     --hero-overlap: clamp(32px, 2.6693vw, 56px);
   }
@@ -52,8 +52,8 @@
     max-width: none;
     height: var(--hero-height);
     min-height: var(--hero-height);
-    align-items: center;
-    padding: 0 var(--hero-inset) var(--hero-overlap);
+    align-items: flex-start;
+    padding: clamp(28px, 2.2vw, 44px) var(--hero-inset) var(--hero-overlap);
   }
 
   .gestcar-home-hero .home-hero-content {

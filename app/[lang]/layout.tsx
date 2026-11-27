@@ -13,7 +13,7 @@ const THEME_SCRIPT = `(function(){try{var k="atlas-theme";var s=localStorage.get
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
