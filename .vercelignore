@@ -1,0 +1,14 @@
+node_modules
+.next
+_scratch
+backups
+public/uploads
+*.db
+*.db-journal
+*.db.backup
+*.db.backup.*
+*.zip
+.env
+.env.*
+!.env.example
+.vercel
