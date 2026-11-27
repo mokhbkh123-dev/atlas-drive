@@ -17,13 +17,13 @@ export default function CarGallery({
 
   return (
     <div>
-      <div className="card-site relative aspect-[16/10] w-full overflow-hidden">
+      <div className="vehicle-gallery-main card-site relative aspect-[16/10] w-full overflow-hidden">
         {current ? (
           <img
             key={current.src}
             src={current.src}
             alt={current.alt || label}
-            className="h-full w-full object-cover"
+            className="vehicle-gallery-image h-full w-full object-cover"
             loading="eager"
             decoding="async"
           />
@@ -47,7 +47,7 @@ export default function CarGallery({
               onClick={() => setActive(index)}
               aria-label={`${label} — ${index + 1}`}
               aria-current={index === active ? "true" : undefined}
-              className={`relative aspect-[4/3] overflow-hidden rounded-lg border transition-colors ${
+              className={`vehicle-gallery-thumb relative aspect-[4/3] overflow-hidden rounded-lg border transition-colors ${
                 index === active
                   ? "border-bronze"
                   : "border-line hover:border-line-strong"
@@ -58,7 +58,7 @@ export default function CarGallery({
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover"
+                className="vehicle-gallery-thumb-image h-full w-full object-cover"
               />
             </button>
           ))}

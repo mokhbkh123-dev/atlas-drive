@@ -43,7 +43,7 @@ export default function FleetSortSelect({
           value={value}
           onChange={(event) => change(event.target.value)}
           aria-label={label}
-          className="h-9 max-w-[11rem] appearance-none truncate rounded-[10px] border border-[#E5E7EB] bg-white pe-7 ps-2.5 text-[12px] font-semibold text-[#061B34] focus:outline-none dark:border-line dark:bg-paper dark:text-ink"
+          className="public-sort-select h-9 max-w-[11rem] appearance-none truncate rounded-[10px] border border-[#E5E7EB] bg-white pe-7 ps-2.5 text-[12px] font-semibold text-[#061B34] focus:outline-none dark:border-line dark:bg-paper dark:text-ink"
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter, Noto_Sans_Arabic, Playfair_Display } from "next/font/google";
+import { Noto_Sans_Arabic, Poppins } from "next/font/google";
 import "../globals.css";
 import InlineScript from "@/components/InlineScript";
 import LocaleMemory from "@/components/LocaleMemory";
@@ -10,29 +10,13 @@ import { defaultLocale, dirOf, getDict, hasLocale, locales } from "@/i18n";
 // OS preference. Kept in sync with components/ThemeToggle.tsx.
 const THEME_SCRIPT = `(function(){try{var k="atlas-theme";var s=localStorage.getItem(k);var d=s==="dark"||(!s&&window.matchMedia("(prefers-color-scheme: dark)").matches);var c=document.documentElement.classList;d?c.add("dark"):c.remove("dark")}catch(e){}})();`;
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
 });
 
-// UI sans for the public site: navigation, buttons, descriptions and fields.
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-// Display serif for the public site's headings.
-const playfair = Playfair_Display({
-  variable: "--font-display",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-// Arabic glyphs (Geist only ships latin subsets) — used as fallback for AR.
 const notoArabic = Noto_Sans_Arabic({
   variable: "--font-noto-arabic",
   subsets: ["arabic"],
@@ -75,7 +59,7 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
       // The script in <head> writes class="dark" before hydration sees the DOM.
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${playfair.variable} ${notoArabic.variable} h-full antialiased`}
+      className={`${poppins.variable} ${notoArabic.variable} h-full antialiased`}
     >
       <head>
         <InlineScript html={THEME_SCRIPT} />

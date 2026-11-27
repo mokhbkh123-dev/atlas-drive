@@ -304,7 +304,7 @@ export default async function CarDetailPage({
 
   return (
     <div>
-      <div className="container-site py-8 sm:py-10 lg:py-12">
+      <div className="public-content-section container-site py-8 sm:py-10 lg:py-12">
         <nav aria-label={label}>
           <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             <li>

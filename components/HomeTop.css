@@ -1,0 +1,195 @@
+@media (min-width: 1024px) {
+  .gestcar-home-header.site-header {
+    --header-pad: clamp(30px, 4.1667vw, 110px);
+    --header-height: clamp(64px, 4.5573vw, 100px);
+    --header-logo-w: clamp(108px, 8.138vw, 160px);
+    --header-font: clamp(15px, 1.1076vw, 20px);
+    --header-book-height: clamp(40px, 2.9297vw, 56px);
+    --hdr-curve-depth: clamp(20px, 1.5625vw, 30px);
+    --hdr-curve-w: calc(var(--header-pad) + var(--header-logo-w) + 24px);
+  }
+
+  .gestcar-home-header.site-header > nav {
+    height: var(--header-height);
+    padding-inline: var(--header-pad);
+  }
+
+  .gestcar-home-header.site-header > nav > a:first-child img {
+    width: var(--header-logo-w);
+    height: auto;
+  }
+
+  .gestcar-home-header.site-header > nav > .header-desktop-nav {
+    gap: clamp(18px, 1.5vw, 32px);
+    font-size: var(--header-font);
+  }
+
+  .gestcar-home-header.site-header > nav > .header-desktop-nav > a {
+    height: var(--header-height);
+    font-size: inherit;
+  }
+
+  .gestcar-home-header.site-header > nav > div:last-child > .header-booking {
+    height: var(--header-book-height);
+  }
+
+  .gestcar-home-header.site-header .hdr-rule {
+    height: 1.5px;
+  }
+
+  .gestcar-home-header.site-header .hdr-curve {
+    height: calc(var(--hdr-curve-depth) + 2px);
+  }
+
+  .gestcar-home-hero {
+    --hero-height: clamp(320px, 24.0885vw, 440px);
+    --hero-inset: clamp(86px, 8.5vw, 240px);
+    --hero-overlap: clamp(32px, 2.6693vw, 56px);
+  }
+
+  .gestcar-home-hero .home-hero-panel {
+    width: 100%;
+    max-width: none;
+    height: var(--hero-height);
+    min-height: var(--hero-height);
+    align-items: center;
+    padding: 0 var(--hero-inset) var(--hero-overlap);
+  }
+
+  .gestcar-home-hero .home-hero-content {
+    max-width: min(52vw, 720px);
+  }
+
+  .gestcar-home-hero .home-hero-title {
+    max-width: none;
+    margin-top: 0;
+    font-size: clamp(46px, 3.776vw, 72px);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .gestcar-home-hero .home-hero-description {
+    max-width: min(42vw, 680px);
+    margin-top: clamp(8px, 0.65vw, 14px);
+    font-size: clamp(16px, 1.1719vw, 22px);
+    line-height: 1.55;
+  }
+
+  .gestcar-home-hero .home-hero-actions {
+    flex-wrap: nowrap;
+    gap: clamp(10px, 1.1vw, 22px);
+    margin-top: clamp(10px, 0.8vw, 18px);
+  }
+
+  .gestcar-home-hero .home-hero-actions > a {
+    height: clamp(48px, 3.5156vw, 64px);
+    min-height: clamp(48px, 3.5156vw, 64px) !important;
+    gap: clamp(7px, 0.75vw, 14px);
+    border-radius: clamp(10px, 0.9vw, 16px);
+    padding-inline: clamp(20px, 1.8vw, 36px);
+    font-size: clamp(14px, 1.0104vw, 19px);
+    white-space: nowrap;
+  }
+
+  .gestcar-home-hero .home-hero-actions > a svg {
+    width: clamp(16px, 1.1vw, 21px);
+    height: clamp(16px, 1.1vw, 21px);
+  }
+
+  .gestcar-home-hero .hero-slide-image {
+    object-position: 65% 54%;
+  }
+
+  .gestcar-home-booking-section.home-booking-section {
+    --bar-height: clamp(72px, 5.3385vw, 96px);
+    --bar-radius: clamp(18px, 1.4323vw, 28px);
+    --bar-pad: clamp(8px, 0.651vw, 12px);
+    --bar-inner-height: calc(var(--bar-height) - var(--bar-pad) - var(--bar-pad) - 2px);
+    --hero-overlap: clamp(32px, 2.6693vw, 56px);
+    width: 93%;
+    max-width: none;
+    margin-top: calc(-1 * var(--hero-overlap));
+    padding-inline: 0;
+  }
+
+  .gestcar-home-booking-section .gestcar-home-booking-bar.booking-bar {
+    height: var(--bar-height);
+    min-height: var(--bar-height);
+    grid-template-columns:
+      minmax(0, 19fr)
+      minmax(0, 24fr)
+      minmax(0, 19fr)
+      minmax(0, 24fr)
+      clamp(150px, 11.71875vw, 220px);
+    padding: var(--bar-pad);
+    border-radius: var(--bar-radius);
+    box-shadow:
+      0 18px 40px -28px rgba(6, 27, 53, 0.48),
+      0 6px 16px -14px rgba(6, 27, 53, 0.24);
+  }
+
+  .gestcar-home-booking-section .booking-field {
+    min-height: var(--bar-inner-height);
+    gap: clamp(8px, 0.75vw, 14px);
+    padding-inline: clamp(8px, 0.85vw, 18px);
+  }
+
+  .gestcar-home-booking-section .booking-field + .booking-field::before {
+    height: clamp(34px, 2.47vw, 46px);
+  }
+
+  .gestcar-home-booking-section .booking-field-icon svg {
+    width: clamp(20px, 1.4vw, 26px);
+    height: clamp(20px, 1.4vw, 26px);
+  }
+
+  .gestcar-home-booking-section .booking-field-label {
+    font-size: clamp(10px, 0.72vw, 13px);
+  }
+
+  .gestcar-home-booking-section .booking-select,
+  .gestcar-home-booking-section .booking-date {
+    font-size: clamp(13px, 0.98vw, 18px);
+  }
+
+  .gestcar-home-booking-section .booking-date {
+    width: clamp(80px, 6.9vw, 132px);
+  }
+
+  .gestcar-home-booking-section .booking-date-row {
+    flex-wrap: nowrap;
+    gap: clamp(4px, 0.45vw, 9px);
+  }
+
+  .gestcar-home-booking-section .booking-clock {
+    width: clamp(13px, 0.95vw, 18px);
+    height: clamp(13px, 0.95vw, 18px);
+  }
+
+  .gestcar-home-booking-section .booking-time {
+    gap: clamp(3px, 0.35vw, 7px);
+  }
+
+  .gestcar-home-booking-section .booking-time-select {
+    width: clamp(42px, 3.9vw, 72px);
+    padding-right: clamp(9px, 0.8vw, 15px);
+    font-size: clamp(11px, 0.85vw, 15px);
+  }
+
+  .gestcar-home-booking-section .booking-chevron {
+    width: clamp(13px, 0.95vw, 17px);
+    height: clamp(13px, 0.95vw, 17px);
+  }
+
+  .gestcar-home-booking-section .booking-submit {
+    height: clamp(48px, 3.5156vw, 64px);
+    min-height: clamp(48px, 3.5156vw, 64px);
+    border-radius: clamp(10px, 0.85vw, 15px);
+    font-size: clamp(13px, 0.95vw, 18px);
+  }
+
+  .gestcar-home-booking-section .booking-submit svg {
+    width: clamp(18px, 1.2vw, 23px);
+    height: clamp(18px, 1.2vw, 23px);
+  }
+}

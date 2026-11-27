@@ -100,7 +100,7 @@ export default function SearchBar({
 
   if (variant === "hero") {
     return (
-      <form onSubmit={submit} className="booking-bar" noValidate>
+      <form onSubmit={submit} className="booking-bar gestcar-home-booking-bar" noValidate>
         <label className="booking-field booking-field--pickup">
           <span className="booking-field-icon">
             <MapPin aria-hidden />
@@ -233,7 +233,7 @@ export default function SearchBar({
   return (
     <form
       onSubmit={submit}
-      className="rounded-xl border border-line bg-paper p-2 shadow-[var(--shadow-raised)] lg:min-h-[118px] lg:rounded-[20px] lg:p-3 lg:shadow-[0_12px_30px_rgba(0,0,0,0.12)] xl:p-3.5"
+      className="public-search rounded-xl border border-line bg-paper p-2 shadow-[var(--shadow-raised)] lg:min-h-[118px] lg:rounded-[20px] lg:p-3 lg:shadow-[0_12px_30px_rgba(0,0,0,0.12)] xl:p-3.5"
     >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-2.5 lg:grid-cols-[1fr_1.2fr_1fr_1.2fr_210px] lg:gap-0 xl:grid-cols-[1fr_1.25fr_1fr_1.25fr_230px]">
         <Field

@@ -130,7 +130,7 @@ export default async function CarCategories({ lang }: { lang: Locale }) {
 
   return (
     <div className="container-site" aria-labelledby="categories-title">
-      <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <div className="public-section-heading mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
           <p className="eyebrow eyebrow-light">{t.categoriesEyebrow}</p>
           <h2
@@ -151,7 +151,7 @@ export default async function CarCategories({ lang }: { lang: Locale }) {
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-3.5">
+      <div className="public-card-grid grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-3.5">
         {cards.map((card, index) => (
           <Link
             key={card.key}

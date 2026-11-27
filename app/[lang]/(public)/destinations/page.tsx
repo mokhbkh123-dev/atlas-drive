@@ -120,7 +120,7 @@ export default async function DestinationsPage({
 
       {/* ------------------------------- Tiles ------------------------------- */}
       <section className="bg-[#FAF9F7] pb-8 pt-[22px] dark:bg-cream-2 md:bg-transparent md:py-16 md:dark:bg-transparent lg:py-20">
-        <div className="mx-auto w-full max-w-[80rem] px-3 md:px-6 lg:px-8">
+        <div className="public-container mx-auto w-full px-3 md:px-6 lg:px-8">
           <div className="mb-4 md:hidden">
             <h2 className="font-display text-[26px] font-bold leading-[1.2] text-[#061B34] dark:text-ink">
               {dict.destinations.popularTitle}
@@ -128,7 +128,7 @@ export default async function DestinationsPage({
             <span aria-hidden className="mt-2 block h-[3px] w-10 rounded-[2px] bg-[#FFBF35]" />
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-2 md:gap-x-5 md:gap-y-10 lg:grid-cols-4">
+          <div className="public-card-grid grid grid-cols-2 gap-2.5 md:grid-cols-2 md:gap-x-5 md:gap-y-10 lg:grid-cols-4">
             {dict.destinations.items.map((item) => {
               const category = RECOMMENDED_CATEGORY[item.slug] ?? "Berline";
               const matches = (carsByCategory[category] ?? []).slice(0, 3);

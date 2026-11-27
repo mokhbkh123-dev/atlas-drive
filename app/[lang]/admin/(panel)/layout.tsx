@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 
 import AdminShell from "@/components/admin/AdminShell";
 import { ToastProvider } from "@/components/admin/ui";
@@ -7,12 +6,6 @@ import { ensureDailyNotifications } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/rbac";
 import { getDict, resolveLocale } from "@/i18n";
-
-// Spec §3: Inter (or similar) for the administration interface.
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
 
 /**
  * Admin panel shell. Auth-sensitive pages must stay dynamic — static
@@ -53,7 +46,7 @@ export default async function PanelLayout({
   ]);
 
   return (
-    <div className={`${inter.variable} font-inter min-h-screen bg-admin-bg text-admin-ink`}>
+    <div className="min-h-screen bg-admin-bg text-admin-ink">
       <ToastProvider>
         <AdminShell
           lang={lang}

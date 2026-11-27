@@ -98,7 +98,7 @@ export default function FleetFilterBar({
   };
 
   return (
-    <div>
+    <div className="public-filter-panel">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}

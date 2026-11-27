@@ -110,7 +110,7 @@ function CompactSwitcher({ lang, query }: { lang: Locale; query: string }) {
   }
 
   return (
-    <div ref={wrapperRef} className="relative sm:hidden">
+    <div ref={wrapperRef} className="relative header-language-compact sm:hidden md:block lg:hidden">
       <button
         ref={buttonRef}
         type="button"

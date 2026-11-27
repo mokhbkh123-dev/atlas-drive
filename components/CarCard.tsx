@@ -64,7 +64,7 @@ export default function CarCard({
       <Link
         href={detailHref}
         aria-label={`${label} — ${dict.cars.details}`}
-        className="relative block aspect-[4/3] w-full overflow-hidden bg-cream-2 sm:aspect-auto sm:h-[150px] lg:h-[175px]"
+        className="vehicle-card-media relative block aspect-[4/3] w-full overflow-hidden bg-cream-2 sm:aspect-auto sm:h-[150px] lg:h-[175px]"
       >
         {car.imageUrl ? (
           <img
@@ -72,7 +72,7 @@ export default function CarCard({
             alt={car.imageAlt || label}
             loading={eager ? "eager" : "lazy"}
             decoding="async"
-            className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04] sm:object-cover"
+            className="vehicle-card-image h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04] sm:object-cover"
           />
         ) : (
           <span className="flex h-full w-full items-center justify-center">
@@ -140,14 +140,14 @@ export default function CarCard({
           <div className="mt-1.5 flex flex-col gap-1.5 sm:mt-3 sm:grid sm:grid-cols-2 sm:gap-2">
             <Link
               href={withSearchContext(`/${lang}/booking?carId=${car.id}`, searchContext ?? {})}
-              className="btn-dark inline-flex items-center justify-center gap-1.5 !min-h-8 !whitespace-nowrap !px-1 !text-[10px] max-sm:!min-h-[34px] max-sm:!rounded-[10px] max-sm:!border-[#082849] max-sm:!bg-[#082849] max-sm:!text-[11px] sm:!min-h-9 sm:!px-2.5 sm:!text-[11.5px]"
+              className="btn-dark inline-flex items-center justify-center gap-1.5 !min-h-8 !whitespace-nowrap !px-1 !text-[10px] max-sm:!min-h-[34px] max-sm:!rounded-[10px] max-sm:!border-[#082849] max-sm:!bg-[#082849] max-sm:!text-[11px] sm:!min-h-9 md:!min-h-11 sm:!px-2.5 sm:!text-[11.5px] md:!text-sm"
             >
               <CalendarDays className="h-3 w-3 shrink-0 sm:hidden" aria-hidden />
               {dict.booking.ctaBookNow || dict.cars.bookCta}
             </Link>
             <Link
               href={detailHref}
-              className="btn-outline-dark inline-flex items-center justify-center gap-1.5 !min-h-8 !whitespace-nowrap !px-1 !text-[10px] max-sm:!min-h-[34px] max-sm:!rounded-[10px] max-sm:!border-[#c99531]/60 max-sm:!bg-white max-sm:!text-[11px] max-sm:!text-[#061b35] sm:!min-h-9 sm:!px-2.5 sm:!text-[11.5px]"
+              className="btn-outline-dark inline-flex items-center justify-center gap-1.5 !min-h-8 !whitespace-nowrap !px-1 !text-[10px] max-sm:!min-h-[34px] max-sm:!rounded-[10px] max-sm:!border-[#c99531]/60 max-sm:!bg-white max-sm:!text-[11px] max-sm:!text-[#061b35] sm:!min-h-9 md:!min-h-11 sm:!px-2.5 sm:!text-[11.5px] md:!text-sm"
             >
               <Info className="h-3 w-3 shrink-0 text-[#c99531] sm:hidden" aria-hidden />
               {dict.cars.details}

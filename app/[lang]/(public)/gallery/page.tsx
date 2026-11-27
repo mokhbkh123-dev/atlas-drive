@@ -49,7 +49,7 @@ export default async function GalleryPage({
               <p className="text-sm text-muted">{dict.gallery.empty}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="public-card-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {shots.map((shot, index) => {
                 const label = shot.car.name || `${shot.car.brand} ${shot.car.model}`;
                 return (
@@ -57,7 +57,7 @@ export default async function GalleryPage({
                     <img
                       src={shot.url}
                       alt={shot.alt || label}
-                      className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
+                      className="vehicle-photo vehicle-photo-frame aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
                       loading={index < 3 ? "eager" : "lazy"}
                       decoding="async"
                     />

@@ -61,7 +61,7 @@ export default function FleetGrid({
       <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2 sm:mb-4 sm:gap-3">
         <Link
           href={`/${lang}/cars`}
-          className="btn-outline-dark inline-flex items-center gap-2 !min-h-9 !text-[11.5px]"
+          className="btn-outline-dark inline-flex items-center gap-2 !min-h-9 !text-[11.5px] md:!min-h-11 md:!text-sm"
         >
           <ListFilter className="h-3.5 w-3.5" aria-hidden />
           {dict.cars.filter}
@@ -73,7 +73,7 @@ export default function FleetGrid({
           <select
             value={sort}
             onChange={(event) => setSort(event.target.value as SortKey)}
-            className="field !min-h-9 !w-auto !min-w-0 !py-1 !text-[11.5px]"
+            className="field !min-h-9 !w-auto !min-w-0 !py-1 !text-[11.5px] md:!min-h-11 md:!text-sm"
           >
             {options.map((option) => (
               <option key={option.value} value={option.value}>
@@ -97,7 +97,7 @@ export default function FleetGrid({
       <div className="mt-5 flex justify-center lg:justify-end">
         <Link
           href={`/${lang}/cars`}
-          className="btn-outline-dark inline-flex items-center gap-2 !min-h-9 !text-[11.5px]"
+          className="btn-outline-dark inline-flex items-center gap-2 !min-h-9 !text-[11.5px] md:!min-h-11 md:!text-sm"
         >
           {dict.home.fleetSeeAll}
           <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />

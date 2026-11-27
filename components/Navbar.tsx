@@ -47,12 +47,21 @@ export default function Navbar({ lang }: { lang: Locale }) {
     };
   }, [open]);
 
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
   return (
     <>
-      <header className="site-header sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-[rgba(6,27,51,0.88)] backdrop-blur-[10px] shadow-[0_14px_32px_-30px_rgba(0,0,0,0.9)] lg:border-b-0 lg:bg-[#061B35]">
+      <header className={`site-header sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-[rgba(6,27,51,0.88)] backdrop-blur-[10px] shadow-[0_14px_32px_-30px_rgba(0,0,0,0.9)] lg:border-b-0 lg:bg-[#061B35] ${pathWithoutLocale === "/" ? "gestcar-home-header" : ""}`}>
       <nav
         aria-label="Main navigation"
-        className="relative mx-auto flex h-[60px] w-full max-w-[80rem] items-center justify-between gap-2 px-4 min-[375px]:gap-4 sm:h-[72px] sm:px-6 lg:h-[94px] lg:max-w-none lg:justify-start lg:px-8"
+        className="relative mx-auto flex h-[60px] w-full max-w-[80rem] items-center justify-between gap-2 px-4 min-[375px]:gap-4 sm:h-[72px] sm:px-6 lg:h-[85px] lg:max-w-none lg:justify-start lg:px-8"
       >
         <Link
           href={`/${lang}`}
@@ -69,7 +78,7 @@ export default function Navbar({ lang }: { lang: Locale }) {
           />
         </Link>
 
-        <div className="hidden items-center lg:ms-8 lg:flex lg:gap-4 lg:text-[13px] xl:gap-3 xl:text-[14px] 3xl:gap-[18px] 3xl:text-[17px]">
+        <div className="header-desktop-nav hidden items-center gap-x-3 md:flex lg:gap-x-5 xl:gap-x-7">
           {navItems.map((item, index) => (
             <Fragment key={item.href}>
               {index > 0 && (
@@ -78,7 +87,7 @@ export default function Navbar({ lang }: { lang: Locale }) {
               <Link
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
-                className={`group flex h-[72px] items-center whitespace-nowrap text-[13px] font-semibold tracking-[0.01em] transition-colors lg:h-[94px] lg:text-[13px] xl:text-[14px] 3xl:text-[17px] ${
+                className={`group flex h-[72px] items-center whitespace-nowrap text-[13px] font-semibold tracking-[0.01em] transition-colors lg:h-[85px] lg:text-[13px] xl:text-[14px] 3xl:text-[17px] ${
                   item.active ? "text-white" : "text-[#AAB4C4] hover:text-white"
                 }`}
               >
@@ -103,17 +112,17 @@ export default function Navbar({ lang }: { lang: Locale }) {
 
           <CompactLanguageSwitcher lang={lang} />
 
-          <div className="hidden sm:block">
+          <div className="header-language-full hidden sm:block md:hidden lg:block">
             <LanguageSwitcher lang={lang} size="lg" />
           </div>
 
-          <div className="hidden md:block">
+          <div className="header-theme hidden md:block">
             <ThemeToggle lang={lang} large />
           </div>
 
           <Link
             href={`/${lang}/booking`}
-            className="group inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#F2B94B] px-1.5 min-[375px]:px-2.5 text-[10px] font-bold uppercase tracking-[0.04em] text-[#061B33] shadow-[0_8px_20px_-14px_rgba(232,181,79,0.9)] transition-colors hover:bg-[#F8C266] sm:h-[38px] sm:gap-1.5 sm:px-4 sm:text-[12px] sm:tracking-[0.06em] lg:h-[56px] lg:gap-2 lg:rounded-[12px] lg:px-5 lg:text-[13px] xl:h-[56px] xl:min-w-[185px] xl:justify-center xl:rounded-[15px] xl:px-6 xl:text-[17px]"
+            className="header-booking group inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#F2B94B] px-1.5 min-[375px]:px-2.5 text-[10px] font-bold uppercase tracking-[0.04em] text-[#061B33] shadow-[0_8px_20px_-14px_rgba(232,181,79,0.9)] transition-colors hover:bg-[#F8C266] sm:h-[38px] sm:gap-1.5 sm:px-4 sm:text-[12px] sm:tracking-[0.06em]"
           >
             {dict.navbar.book}
             <ArrowUpRight
@@ -128,7 +137,7 @@ export default function Navbar({ lang }: { lang: Locale }) {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? dict.navbar.close : dict.navbar.menu}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white transition-colors hover:border-bronze-light hover:text-bronze-light lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white transition-colors hover:border-bronze-light hover:text-bronze-light md:hidden"
           >
             {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
           </button>
@@ -152,7 +161,7 @@ export default function Navbar({ lang }: { lang: Locale }) {
           d="M0 1 C 32 3, 58 26, 105 38 C 135 45, 168 44, 195 36 C 225 27, 255 4, 290 1"
           fill="none"
           stroke="#E8B54F"
-          strokeWidth="2"
+          strokeWidth="1.5"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
         />
@@ -166,7 +175,7 @@ export default function Navbar({ lang }: { lang: Locale }) {
           role="dialog"
           aria-modal="true"
           aria-label={dict.navbar.menu}
-          className="fixed inset-x-0 bottom-0 top-[60px] z-40 overflow-y-auto bg-forest-deep sm:top-[72px] lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-[60px] z-40 overflow-y-auto bg-forest-deep sm:top-[72px] md:hidden"
         >
           <div className="container-site flex min-h-full flex-col py-6">
             <nav aria-label="Mobile navigation" className="flex flex-col">

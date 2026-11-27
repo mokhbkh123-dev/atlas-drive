@@ -3,6 +3,7 @@
 const fr = {
   heroBadge: "GESTCAR • Maroc",
   heroTitleLine1: "Explorez le Maroc",
+  heroTitleLine1Desktop: "Louez votre voiture",
   heroTitleLine2: "en toute liberté",
   heroText:
     "Véhicules récents, tarifs transparents et service professionnel partout au Maroc.",
@@ -47,6 +48,31 @@ const fr = {
     { title: "Réponse rapide", desc: "Confirmation sous 24h" },
   ],
 
+  stepsEyebrow: "Réservation simple",
+  stepsTitle: "Trois étapes, puis prenez la route",
+  stepsText:
+    "Choisissez votre véhicule et envoyez votre demande. L'agence confirme la disponibilité et le tarif avant le départ.",
+  stepsCta: "Faire une demande",
+  steps: [
+    {
+      title: "Choisissez",
+      desc: "Sélectionnez un véhicule, vos dates et vos lieux de prise en charge et de retour.",
+    },
+    {
+      title: "Envoyez",
+      desc: "Complétez vos coordonnées et envoyez votre demande en quelques minutes.",
+    },
+    {
+      title: "Confirmez",
+      desc: "L'agence vérifie la disponibilité et vous confirme le tarif et les conditions.",
+    },
+  ],
+
+  faqEyebrow: "Avant de partir",
+  faqTitle: "Les réponses essentielles",
+  faqText: "Retrouvez les informations utiles pour préparer votre location.",
+  faqCta: "Voir toutes les questions",
+
   ctaTitle: "Prêt à prendre le volant ?",
   ctaText: "Réservez votre véhicule premium dès aujourd'hui",
   ctaPrimary: "Voir la flotte",
@@ -62,6 +88,7 @@ export const home: Record<Locale, typeof fr> = {
   en: {
     heroBadge: "GESTCAR • Morocco",
     heroTitleLine1: "Explore Morocco",
+    heroTitleLine1Desktop: "Rent your car",
     heroTitleLine2: "in complete freedom",
     heroText:
       "Recent vehicles, transparent prices and professional service all over Morocco.",
@@ -106,6 +133,31 @@ export const home: Record<Locale, typeof fr> = {
       { title: "Quick response", desc: "Confirmation within 24h" },
     ],
 
+    stepsEyebrow: "Simple booking",
+    stepsTitle: "Three steps, then hit the road",
+    stepsText:
+      "Choose your vehicle and send your request. The agency confirms availability and pricing before you leave.",
+    stepsCta: "Send a request",
+    steps: [
+      {
+        title: "Choose",
+        desc: "Select a vehicle, your dates, and your pick-up and return locations.",
+      },
+      {
+        title: "Send",
+        desc: "Add your contact details and send your request in a few minutes.",
+      },
+      {
+        title: "Confirm",
+        desc: "The agency checks availability and confirms the price and conditions with you.",
+      },
+    ],
+
+    faqEyebrow: "Before you leave",
+    faqTitle: "The essential answers",
+    faqText: "Find the useful information you need to prepare your rental.",
+    faqCta: "View all questions",
+
     ctaTitle: "Ready to take the wheel?",
     ctaText: "Book your premium vehicle starting today",
     ctaPrimary: "View the fleet",
@@ -114,6 +166,7 @@ export const home: Record<Locale, typeof fr> = {
   ar: {
     heroBadge: "GESTCAR • المغرب",
     heroTitleLine1: "اكتشفوا المغرب",
+    heroTitleLine1Desktop: "استأجروا سيارتكم",
     heroTitleLine2: "بكل حرية",
     heroText:
       "سيارات حديثة، أسعار شفافة وخدمة احترافية في جميع أنحاء المغرب.",
@@ -156,6 +209,31 @@ export const home: Record<Locale, typeof fr> = {
       { title: "خدمة التوصيل المنزلي", desc: "التوصيل والاستلام في العنوان الذي تختاره" },
       { title: "استجابة سريعة", desc: "تأكيد خلال 24 ساعة" },
     ],
+
+    stepsEyebrow: "حجز بكل بساطة",
+    stepsTitle: "ثلاث خطوات، ثم انطلقوا",
+    stepsText:
+      "اختاروا سيارتكم وأرسلوا طلبكم. تؤكد الوكالة التوفر والسعر قبل الانطلاق.",
+    stepsCta: "إرسال طلب",
+    steps: [
+      {
+        title: "اختاروا",
+        desc: "حددوا السيارة والتواريخ وأماكن الاستلام والإرجاع.",
+      },
+      {
+        title: "أرسلوا",
+        desc: "أدخلوا معلومات التواصل وأرسلوا الطلب في دقائق.",
+      },
+      {
+        title: "أكدوا",
+        desc: "تتحقق الوكالة من التوفر وتؤكد السعر والشروط معكم.",
+      },
+    ],
+
+    faqEyebrow: "قبل الانطلاق",
+    faqTitle: "الإجابات الأساسية",
+    faqText: "اطلعوا على المعلومات المفيدة للتحضير لكراء السيارة.",
+    faqCta: "عرض جميع الأسئلة",
 
     ctaTitle: "هل أنت مستعد لقيادة السيارة؟",
     ctaText: "احجز سيارتك الفاخرة بدءًا من اليوم",

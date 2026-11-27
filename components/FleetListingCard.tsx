@@ -26,20 +26,20 @@ export default function FleetListingCard({
   const bookHref = withSearchContext(`/${lang}/booking?carId=${car.id}`, searchContext ?? {});
 
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-[#E6E8ED] bg-white shadow-[0_3px_10px_rgba(0,0,0,0.06)] transition-shadow duration-200 hover:shadow-[0_12px_26px_rgba(6,27,53,0.12)] dark:border-line dark:bg-paper">
+    <article className="public-card group flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-[#E6E8ED] bg-white shadow-[0_3px_10px_rgba(0,0,0,0.06)] transition-shadow duration-200 hover:shadow-[0_12px_26px_rgba(6,27,53,0.12)] dark:border-line dark:bg-paper">
       <Link
         href={detailHref}
         aria-label={`${label} — ${dict.cars.details}`}
-        className="block w-full min-w-0 bg-[#F8F9FA] p-[6px] dark:bg-cream-2"
+        className="vehicle-card-media vehicle-card-media--listing block w-full min-w-0 bg-[#F8F9FA] p-[6px] dark:bg-cream-2"
       >
-        <span className="relative block aspect-[1.45/1] w-full overflow-hidden rounded-[9px]">
+        <span className="vehicle-card-frame relative block aspect-[1.45/1] w-full overflow-hidden rounded-[9px]">
           {car.imageUrl ? (
             <img
               src={car.imageUrl}
               alt={car.imageAlt || label}
               loading={eager ? "eager" : "lazy"}
               decoding="async"
-              className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              className="vehicle-card-image h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             />
           ) : (
             <span className="flex h-full w-full items-center justify-center">
@@ -85,7 +85,7 @@ export default function FleetListingCard({
 
           <Link
             href={bookHref}
-            className="mt-2.5 flex h-[38px] w-full items-center justify-center rounded-[9px] bg-[linear-gradient(180deg,#FFD166,#F4B400)] text-[13px] font-bold text-[#061B34] transition-[filter] hover:brightness-105"
+            className="mt-2.5 flex h-[38px] w-full items-center justify-center rounded-[9px] bg-[linear-gradient(180deg,#FFD166,#F4B400)] text-[13px] font-bold text-[#061B34] transition-[filter] hover:brightness-105 md:h-11 md:rounded-[10px] md:text-sm"
           >
             {dict.booking.ctaBookNow || dict.cars.bookCta}
           </Link>

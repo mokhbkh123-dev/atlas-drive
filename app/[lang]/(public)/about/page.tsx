@@ -118,7 +118,7 @@ export default async function AboutPage({
                     alt={photo.alt || featuredCar?.name || "GESTCAR"}
                     loading="lazy"
                     decoding="async"
-                    className="aspect-[4/3] w-full object-cover"
+                    className="vehicle-photo vehicle-photo-frame aspect-[4/3] w-full object-cover"
                   />
                 ) : (
                   <div className="zellige aspect-[4/3] w-full bg-gradient-to-br from-forest-soft via-forest to-forest-deep" />
@@ -153,7 +153,7 @@ export default async function AboutPage({
       {/* ------------------------------- Services ---------------------------- */}
       <section className="py-14 sm:py-16 lg:py-20">
         <div className="container-site">
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="public-section-heading mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
               <p className="eyebrow">{dict.services.subtitle}</p>
               <h2 className="heading-display mt-3 text-3xl sm:text-4xl">

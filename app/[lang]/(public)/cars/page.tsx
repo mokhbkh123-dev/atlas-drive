@@ -357,7 +357,7 @@ export default async function CarsPage({
   return (
     <div>
       {/* ------------------------------- Hero ------------------------------ */}
-      <section className="relative isolate overflow-hidden bg-[#061B34]">
+      <section className="public-page-hero relative isolate overflow-hidden bg-[#061B34]">
         {bannerImage ? (
           <img
             src={bannerImage}
@@ -375,7 +375,7 @@ export default async function CarsPage({
           className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(6,27,52,0.96)_0%,rgba(6,27,52,0.88)_45%,rgba(6,27,52,0.55)_75%,rgba(6,27,52,0.38)_100%)] rtl:bg-[linear-gradient(270deg,rgba(6,27,52,0.96)_0%,rgba(6,27,52,0.88)_45%,rgba(6,27,52,0.55)_75%,rgba(6,27,52,0.38)_100%)]"
         />
 
-        <div className="mx-auto flex min-h-[200px] w-full max-w-[1280px] flex-col justify-center px-4 py-[18px] sm:px-6 sm:py-7 lg:px-8 lg:py-9">
+        <div className="public-container mx-auto flex min-h-[200px] w-full flex-col justify-center px-4 py-[18px] sm:px-6 sm:py-7 lg:px-8 lg:py-9">
           <nav aria-label={dict.navbar.cars}>
             <ol className="flex flex-wrap items-center gap-[9px] text-[12px]">
               <li>
@@ -412,7 +412,7 @@ export default async function CarsPage({
       </section>
 
       {/* ----------------------- Filters, results, grid --------------------- */}
-      <section className="mx-auto w-full max-w-[1280px] px-3 pb-10 sm:px-6 sm:pb-14 lg:px-8">
+      <section className="public-content-section mx-auto w-full px-3 pb-10 sm:px-6 sm:pb-14 lg:px-8">
         <div className="mt-5">
           <FleetFilterBar
             key={[

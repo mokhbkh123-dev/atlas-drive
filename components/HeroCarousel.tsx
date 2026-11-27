@@ -78,7 +78,7 @@ export default function HeroCarousel({
                 loading={slideIndex === 0 ? "eager" : "lazy"}
                 fetchPriority={slideIndex === 0 ? "high" : "auto"}
                 decoding="async"
-                className="h-full w-full object-cover object-[64%_42%] sm:object-[66%_45%] lg:object-[62%_50%]"
+                className="hero-slide-image h-full w-full object-cover object-[64%_42%] sm:object-[66%_45%] lg:object-[62%_50%]"
               />
             ) : (
               <div
@@ -96,12 +96,12 @@ export default function HeroCarousel({
       </div>
 
       {count > 1 && (
-        <div className="pointer-events-none absolute inset-y-0 start-0 end-0 z-10 hidden items-center justify-between px-3 sm:px-6 lg:flex">
+        <div className="hero-slider-controls pointer-events-none absolute inset-y-0 start-0 end-0 z-10 hidden items-center justify-between px-3 sm:px-6 lg:flex">
           <button
             type="button"
             onClick={() => go(index - 1)}
             aria-label="Previous slide"
-            className="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/25 text-white backdrop-blur transition-colors hover:border-bronze-light hover:bg-bronze hover:text-bronze-foreground"
+            className="hero-slider-arrow pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/25 text-white backdrop-blur transition-colors hover:border-bronze-light hover:bg-bronze hover:text-bronze-foreground"
           >
             <ChevronLeft className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
           </button>
@@ -109,7 +109,7 @@ export default function HeroCarousel({
             type="button"
             onClick={() => go(index + 1)}
             aria-label="Next slide"
-            className="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/25 text-white backdrop-blur transition-colors hover:border-bronze-light hover:bg-bronze hover:text-bronze-foreground"
+            className="hero-slider-arrow pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/25 text-white backdrop-blur transition-colors hover:border-bronze-light hover:bg-bronze hover:text-bronze-foreground"
           >
             <ChevronRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
           </button>
@@ -117,7 +117,7 @@ export default function HeroCarousel({
       )}
 
       {count > 1 && (
-        <div className="absolute bottom-[4.75rem] start-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 rtl:translate-x-1/2 lg:flex">
+        <div className="hero-slider-dots absolute bottom-[4.75rem] start-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 rtl:translate-x-1/2 lg:flex">
           {slides.map((slide, slideIndex) => (
             <button
               key={slide.id}
@@ -125,7 +125,7 @@ export default function HeroCarousel({
               onClick={() => go(slideIndex)}
               aria-label={slide.name}
               aria-current={slideIndex === index ? "true" : undefined}
-              className={`h-1.5 rounded-full transition-all ${
+              className={`hero-slider-dot h-1.5 rounded-full transition-all ${
                 slideIndex === index ? "w-8 bg-bronze-light" : "w-3 bg-white/40 hover:bg-white/70"
               }`}
             />

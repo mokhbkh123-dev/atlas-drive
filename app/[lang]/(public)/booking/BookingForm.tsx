@@ -212,7 +212,7 @@ export default function BookingForm({
                 <img
                   src={carImage.url}
                   alt={carLabel}
-                  className="h-16 w-24 shrink-0 rounded-lg object-cover"
+                  className="vehicle-photo h-16 w-24 shrink-0 rounded-lg object-cover"
                   loading="lazy"
                   decoding="async"
                 />
@@ -440,12 +440,12 @@ export default function BookingForm({
       <aside className="space-y-4 lg:sticky lg:top-24">
         {selectedCar && (
           <div className="card-site overflow-hidden">
-            <div className="relative aspect-[16/9] bg-cream-2">
+            <div className="vehicle-photo-frame relative aspect-[16/9] bg-cream-2">
               {carImage ? (
                 <img
                   src={carImage.url}
                   alt={carLabel}
-                  className="h-full w-full object-cover"
+                  className="vehicle-photo h-full w-full object-cover"
                   loading="lazy"
                   decoding="async"
                 />
