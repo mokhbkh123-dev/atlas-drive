@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
-    "build:demo": "prisma db push && node scripts/seed-demo.mjs --demo && npm run build",
+    "build:demo": "prisma db push && prisma generate && node scripts/seed-demo.mjs --demo && next build",
     "start": "next start",
     "lint": "eslint",
     "backup": "node scripts/backup.js"
