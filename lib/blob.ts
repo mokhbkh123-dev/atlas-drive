@@ -1,5 +1,3 @@
-"use server";
-
 import { put, del, list, head } from "@vercel/blob";
 
 export const BLOB_FOLDERS = {
