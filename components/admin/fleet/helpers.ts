@@ -33,6 +33,8 @@ export function fleetError(
   if (code) {
     const messages = dict.fleet.errors as Record<string, string | undefined>;
     const translated = messages[code];
+    // For VALIDATION, prefer the specific server message over the generic one.
+    if (code === "VALIDATION" && fallback) return fallback;
     if (translated) return translated;
   }
   return fallback || dict.fleet.errors.GENERIC;
@@ -43,6 +45,7 @@ export function availabilityTone(
 ): BadgeTone {
   if (availability === "rented") return "accent";
   if (availability === "maintenance") return "warning";
+  if (availability === "unavailable") return "danger";
   return "success";
 }
 
