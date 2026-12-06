@@ -7,6 +7,12 @@ import { locales } from "@/i18n/config";
  */
 export function revalidatePublicPages(): void {
   for (const lang of locales) {
-    revalidatePath(`/${lang}`, "layout");
+    // Revalidate the home page and major static sections per locale.
+    revalidatePath(`/${lang}`);
+    revalidatePath(`/${lang}/cars`);
+    revalidatePath(`/${lang}/about`);
+    revalidatePath(`/${lang}/gallery`);
+    revalidatePath(`/${lang}/destinations`);
+    revalidatePath(`/${lang}/contact`);
   }
 }
