@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { revalidatePublicPages } from "@/lib/revalidate-public";
 import { apiAuth } from "@/lib/rbac";
 import { validateLocation } from "@/lib/locations";
 
@@ -48,6 +49,8 @@ export async function PATCH(
 
     const location = await prisma.location.update({ where: { id }, data: input.data });
 
+    revalidatePublicPages();
+
     return NextResponse.json({ success: true, location });
   } catch (error) {
     console.error("Update location error:", error);
@@ -82,6 +85,8 @@ export async function DELETE(
     // Car.locationId is `onDelete: SetNull`, so attached vehicles stay in the
     // fleet and simply lose their agency.
     await prisma.location.delete({ where: { id } });
+
+    revalidatePublicPages();
 
     return NextResponse.json({ success: true });
   } catch (error) {

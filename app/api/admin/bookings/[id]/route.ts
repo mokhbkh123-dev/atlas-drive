@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { BookingStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { revalidatePublicPages } from "@/lib/revalidate-public";
 import { apiAuth } from "@/lib/rbac";
 import { findPeriodConflict, RESERVED_BOOKING_STATUSES } from "@/lib/booking-availability";
 
@@ -45,6 +46,7 @@ export async function PATCH(
       }
 
       if (reservesVehicle) {
+        await tx.car.update({ where: { id: booking.carId }, data: { updatedAt: new Date() } });
         const conflict = await findPeriodConflict(tx, {
           carId: booking.carId,
           pickupAt: booking.pickupAt,
@@ -66,6 +68,7 @@ export async function PATCH(
       );
     }
 
+    revalidatePublicPages();
     return NextResponse.json({ success: true, booking: updated });
   } catch (error) {
     if (error instanceof Error && error.message === "BOOKING_CONFLICT") {
@@ -77,6 +80,12 @@ export async function PATCH(
     if (error instanceof Error && error.message === "MAINTENANCE_CONFLICT") {
       return NextResponse.json(
         { error: "Ce véhicule est en maintenance sur cette période", code: "MAINTENANCE_CONFLICT" },
+        { status: 400 }
+      );
+    }
+    if (error instanceof Error && error.message === "CAR_UNAVAILABLE") {
+      return NextResponse.json(
+        { error: "Véhicule indisponible (réservé, en maintenance ou bloqué)", code: "VEHICLE_UNAVAILABLE" },
         { status: 400 }
       );
     }

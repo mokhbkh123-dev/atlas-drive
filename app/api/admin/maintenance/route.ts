@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { revalidatePublicPages } from "@/lib/revalidate-public";
 import { apiAuth } from "@/lib/rbac";
 
 export async function GET() {
@@ -70,6 +71,8 @@ export async function POST(req: NextRequest) {
         data: { operationalStatus: "MAINTENANCE" },
       }).catch(() => {});
     }
+
+    revalidatePublicPages();
 
     return NextResponse.json({ success: true, maintenance }, { status: 201 });
   } catch (error) {

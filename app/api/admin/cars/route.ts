@@ -8,6 +8,7 @@ import {
 } from "@/components/admin/fleet/car-schema";
 import { logActivity } from "@/lib/activity";
 import { prisma } from "@/lib/prisma";
+import { revalidatePublicPages } from "@/lib/revalidate-public";
 import { apiAuth } from "@/lib/rbac";
 import { slugify } from "@/lib/utils";
 
@@ -75,6 +76,8 @@ export async function POST(req: NextRequest) {
         seats: data.seats,
         doors: data.doors,
         dailyPrice: data.dailyPrice,
+        dailyPrice1to6: data.dailyPrice1to6,
+        dailyPrice7plus: data.dailyPrice7plus,
         weeklyPrice: data.weeklyPrice,
         monthlyPrice: data.monthlyPrice,
         deposit: data.deposit,
@@ -92,6 +95,11 @@ export async function POST(req: NextRequest) {
         features: JSON.stringify(data.features),
         locationId: data.locationId,
         status: data.status,
+        hasInsurance: data.hasInsurance,
+        isExcellentCondition: data.isExcellentCondition,
+        hasBabySeat: data.hasBabySeat,
+        hasSecondDriver: data.hasSecondDriver,
+        hasRoofBars: data.hasRoofBars,
         images:
           data.images.length > 0
             ? {
@@ -114,6 +122,8 @@ export async function POST(req: NextRequest) {
         car.plateNumber ? ` — ${car.plateNumber}` : ""
       }`,
     });
+
+    revalidatePublicPages();
 
     return NextResponse.json({ success: true, car }, { status: 201 });
   } catch (error) {

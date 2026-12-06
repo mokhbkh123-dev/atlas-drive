@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { revalidatePublicPages } from "@/lib/revalidate-public";
 import { apiAuth } from "@/lib/rbac";
 import { SETTING_KEYS, type SettingKey } from "@/lib/settings";
 
@@ -174,7 +174,7 @@ export async function PATCH(req: NextRequest) {
       )
     );
 
-    revalidatePath("/[lang]/(public)", "layout");
+    revalidatePublicPages();
 
     const rows = await prisma.siteSetting.findMany({
       where: { key: { in: [...SETTING_KEYS] } },

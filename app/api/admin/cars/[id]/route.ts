@@ -10,6 +10,7 @@ import {
 } from "@/components/admin/fleet/car-schema";
 import { logActivity } from "@/lib/activity";
 import { prisma } from "@/lib/prisma";
+import { revalidatePublicPages } from "@/lib/revalidate-public";
 import { apiAuth, requireRoles } from "@/lib/rbac";
 import { slugify } from "@/lib/utils";
 
@@ -100,6 +101,7 @@ export async function PUT(
         entityId: car.id,
         summary: `Statut du véhicule ${car.brand} ${car.model} (${car.name}) : ${status}`,
       });
+      revalidatePublicPages();
       return NextResponse.json({ success: true, car });
     } catch (error) {
       console.error("Update car status error:", error);
@@ -148,6 +150,8 @@ export async function PUT(
           seats: data.seats,
           doors: data.doors,
           dailyPrice: data.dailyPrice,
+          dailyPrice1to6: data.dailyPrice1to6,
+          dailyPrice7plus: data.dailyPrice7plus,
           weeklyPrice: data.weeklyPrice,
           monthlyPrice: data.monthlyPrice,
           deposit: data.deposit,
@@ -165,6 +169,11 @@ export async function PUT(
           features: JSON.stringify(data.features),
           locationId: data.locationId,
           status: data.status,
+          hasInsurance: data.hasInsurance,
+          isExcellentCondition: data.isExcellentCondition,
+          hasBabySeat: data.hasBabySeat,
+          hasSecondDriver: data.hasSecondDriver,
+          hasRoofBars: data.hasRoofBars,
         },
       });
 
@@ -198,6 +207,8 @@ export async function PUT(
       }`,
     });
 
+    revalidatePublicPages();
+
     return NextResponse.json({ success: true, car });
   } catch (error) {
     if (prismaErrorCode(error) === "P2002") {
@@ -216,38 +227,70 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await apiAuth("fleet");
   if (!auth.ok) return auth.response;
 
-  // Archiving is the normal way to retire a vehicle; removing the row destroys
-  // its history, so it stays reserved for the owner account.
-  const forbidden = requireRoles(auth.user, "SUPER_ADMIN");
-  if (forbidden) return forbidden;
-
   const { id } = await params;
 
   const car = await prisma.car.findUnique({
     where: { id },
-    select: CAR_SELECT,
+    select: {
+      ...CAR_SELECT,
+      status: true,
+    },
   });
   if (!car) return notFoundError();
 
-  // Any booking — including finished ones — references this vehicle.
-  const bookings = await prisma.booking.count({ where: { carId: id } });
+  // Check for linked data that would prevent hard deletion
+  const [bookings, contracts, expenses, invoices] = await Promise.all([
+    prisma.booking.count({ where: { carId: id } }),
+    prisma.contract.count({ where: { carId: id } }),
+    prisma.expense.count({ where: { carId: id } }),
+    prisma.invoice.count({ where: { booking: { carId: id } } }),
+  ]);
 
-  if (bookings > 0) {
-    return NextResponse.json(
-      {
-        error:
-          "Ce véhicule a des réservations actives et ne peut pas être supprimé",
-        code: "CAR_HAS_BOOKINGS",
-      },
-      { status: 409 }
-    );
+  const hasLinkedData = bookings > 0 || contracts > 0 || expenses > 0 || invoices > 0;
+
+  // If there's linked data, always archive instead of hard delete to preserve history
+  if (hasLinkedData) {
+    try {
+      const archived = await prisma.car.update({
+        where: { id },
+        data: { status: "ARCHIVED" },
+      });
+
+      await logActivity(auth.user, {
+        action: "fleet.car.archived",
+        entityType: "Car",
+        entityId: archived.id,
+        summary: `Véhicule archivé (données liées) : ${archived.brand} ${archived.model} (${archived.name})${
+          archived.plateNumber ? ` — ${archived.plateNumber}` : ""
+        }`,
+      });
+
+      revalidatePublicPages();
+
+      return NextResponse.json({ 
+        success: true, 
+        car: archived, 
+        archived: true,
+        message: "Ce véhicule possède des réservations, contrats, dépenses ou factures liés. Il a été archivé pour préserver l'historique."
+      });
+    } catch (error) {
+      console.error("Archive car error:", error);
+      return NextResponse.json(
+        { error: "Erreur serveur", code: "SERVER_ERROR" },
+        { status: 500 }
+      );
+    }
   }
+
+  // Hard delete - only for SUPER_ADMIN when no linked data
+  const forbidden = requireRoles(auth.user, "SUPER_ADMIN");
+  if (forbidden) return forbidden;
 
   try {
     await prisma.car.delete({ where: { id } });
@@ -261,9 +304,10 @@ export async function DELETE(
       }`,
     });
 
+    revalidatePublicPages();
+
     return NextResponse.json({ success: true });
   } catch (error) {
-    // Historic bookings use onDelete: Restrict in the schema.
     if (prismaErrorCode(error) === "P2003") {
       return NextResponse.json(
         {

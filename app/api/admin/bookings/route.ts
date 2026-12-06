@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { revalidatePublicPages } from "@/lib/revalidate-public";
 import { apiAuth } from "@/lib/rbac";
 import { generateRef } from "@/lib/booking-ref";
 import { calculateRentalDuration, MIN_RENTAL_DAYS } from "@/lib/booking-pricing";
@@ -85,6 +86,7 @@ export async function POST(req: NextRequest) {
         throw new Error("VEHICLE_UNAVAILABLE");
       }
 
+      await tx.car.update({ where: { id: carId }, data: { updatedAt: new Date() } });
       const conflict = await findPeriodConflict(tx, {
         carId,
         pickupAt: pickup,
@@ -144,18 +146,20 @@ export async function POST(req: NextRequest) {
     });
 
     const booking = await prisma.booking.findUnique({ where: { id: result.id }, include: { car: true, customer: true, payments: true } });
+    revalidatePublicPages();
     return NextResponse.json({ success: true, booking }, { status: 201 });
-  } catch (error: any) {
-    if (error?.message === "BOOKING_CONFLICT") {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : undefined;
+    if (message === "BOOKING_CONFLICT") {
       return NextResponse.json({ code: "BOOKING_CONFLICT", error: "Conflit de réservation - ce véhicule est déjà réservé sur cette période" }, { status: 400 });
     }
-    if (error?.message === "MAINTENANCE_CONFLICT") {
+    if (message === "MAINTENANCE_CONFLICT") {
       return NextResponse.json({ code: "MAINTENANCE_CONFLICT", error: "Ce véhicule est en maintenance sur cette période" }, { status: 400 });
     }
-    if (error?.message === "VEHICLE_UNAVAILABLE") {
-      return NextResponse.json({ code: "VEHICLE_UNAVAILABLE", error: "Véhicule indisponible (en maintenance ou archivé)" }, { status: 400 });
+    if (message === "VEHICLE_UNAVAILABLE" || message === "CAR_UNAVAILABLE") {
+      return NextResponse.json({ code: "VEHICLE_UNAVAILABLE", error: "Véhicule indisponible (réservé, en maintenance ou bloqué)" }, { status: 400 });
     }
-    if (error?.message === "CAR_NOT_FOUND") {
+    if (message === "CAR_NOT_FOUND") {
       return NextResponse.json({ code: "CAR_NOT_FOUND", error: "Véhicule introuvable" }, { status: 400 });
     }
     console.error("Admin create booking error:", error);

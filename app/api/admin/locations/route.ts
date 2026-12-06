@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { revalidatePublicPages } from "@/lib/revalidate-public";
 import { apiAuth } from "@/lib/rbac";
 import { validateLocation } from "@/lib/locations";
 
@@ -59,6 +60,8 @@ export async function POST(req: NextRequest) {
         isPrimary: input.data.isPrimary,
       },
     });
+
+    revalidatePublicPages();
 
     return NextResponse.json({ success: true, location }, { status: 201 });
   } catch (error) {

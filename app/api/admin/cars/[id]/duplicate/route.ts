@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { logActivity } from "@/lib/activity";
 import { prisma } from "@/lib/prisma";
+import { revalidatePublicPages } from "@/lib/revalidate-public";
 import { apiAuth } from "@/lib/rbac";
 
 function notFoundError() {
@@ -105,6 +106,8 @@ export async function POST(
       entityId: car.id,
       summary: `Véhicule dupliqué depuis ${source.id} : ${car.brand} ${car.model} (${car.name})`,
     });
+
+    revalidatePublicPages();
 
     return NextResponse.json({ success: true, car }, { status: 201 });
   } catch (error) {
