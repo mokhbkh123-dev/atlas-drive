@@ -13,7 +13,7 @@ export interface BlobUploadResult {
   ok: true;
   url: string;
   pathname: string;
-  size: number;
+  size?: number;
   contentType: string;
 }
 
@@ -164,13 +164,13 @@ export async function deleteBlobsByUrls(urls: string[]): Promise<void> {
 /**
  * List all blobs in a folder (for debugging/migration).
  */
-export async function listBlobs(folder?: BlobFolder): Promise<Array<{ url: string; pathname: string; size: number }>> {
+export async function listBlobs(folder?: BlobFolder): Promise<Array<{ url: string; pathname: string; size?: number }>> {
   try {
     const token = getBlobToken();
     const storeId = getBlobStoreId();
     const prefix = folder ? `${BLOB_FOLDERS[folder]}/` : undefined;
     const { blobs } = await list({ prefix, token, ...(storeId ? { storeId } : {}) });
-    return blobs.map((b) => ({ url: b.url, pathname: b.pathname }));
+    return blobs.map((b) => ({ url: b.url, pathname: b.pathname, size: b.size }));
   } catch (error) {
     console.error("Blob list failed:", error);
     return [];
