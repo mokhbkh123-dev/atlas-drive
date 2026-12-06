@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Car, ChevronDown, Send, ShieldCheck } from "lucide-react";
 
@@ -9,11 +10,34 @@ import HeroCarousel from "@/components/HeroCarousel";
 import SearchBar from "@/components/SearchBar";
 import "@/components/HomeTop.css";
 import { prisma } from "@/lib/prisma";
-import { cityFacets, citySelectOptions } from "@/lib/locations";
+import { findCurrentlyUnavailableCarIds } from "@/lib/booking-availability";
+import { pageMetadata } from "@/lib/page-metadata";
+import { publicAsset } from "@/lib/site-images";
 import { getDict, resolveLocale } from "@/i18n";
 
 const HERO_FALLBACK =
   "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?q=80&w=2070&auto=format&fit=crop";
+
+export const revalidate = 30;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const lang = await resolveLocale(params);
+  const dict = getDict(lang);
+  const image = publicAsset("/destinations/surf-hero.jpg");
+
+  return pageMetadata({
+    lang,
+    path: "",
+    title: dict.meta.title,
+    description: dict.meta.description,
+    image,
+    imageAlt: dict.destinations.heroImageAlt,
+  });
+}
 
 export default async function Home({
   params,
@@ -23,13 +47,16 @@ export default async function Home({
   const lang = await resolveLocale(params);
   const dict = getDict(lang);
 
-  const cars = await prisma.car.findMany({
-    where: { status: "PUBLISHED" },
-    include: {
-      images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  const [cars, unavailableCarIds] = await Promise.all([
+    prisma.car.findMany({
+      where: { status: "PUBLISHED" },
+      include: {
+        images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    findCurrentlyUnavailableCarIds(prisma),
+  ]);
 
   const cards = cars.map((car) => {
     const image = car.images.find((img) => img.isPrimary) ?? car.images[0];
@@ -46,6 +73,7 @@ export default async function Home({
       dailyPrice: car.dailyPrice.toString(),
       imageUrl: image?.url ?? null,
       imageAlt: image?.alt ?? null,
+      available: !unavailableCarIds.has(car.id),
     };
   });
 
@@ -64,11 +92,6 @@ export default async function Home({
       href: `/${lang}/cars/${car.slug}`,
     }));
 
-  const agencies = await prisma.location.findMany({
-    where: { isActive: true },
-    select: { id: true, city: true },
-  });
-  const cityOptions = citySelectOptions(cityFacets(agencies), dict.destinations.items);
   const stepIcons = [CalendarDays, Send, ShieldCheck];
 
   return (
@@ -117,7 +140,7 @@ export default async function Home({
 
       {/* ----------------------------- Search ------------------------------ */}
       <section className="gestcar-home-booking-section home-booking-section relative z-20 mx-auto -mt-10 w-full px-4 sm:px-6 lg:-mt-11 lg:w-[calc(100%_-_64px)] lg:max-w-[1500px] lg:px-0">
-        <SearchBar lang={lang} cities={cityOptions} variant="hero" />
+        <SearchBar lang={lang} variant="hero" />
       </section>
 
       {/* --------------------------- Advantages ---------------------------- */}
@@ -171,6 +194,15 @@ export default async function Home({
                 variant="compact"
               />
             ))}
+          </div>
+          <div className="mt-5 flex justify-end">
+            <Link
+              href={`/${lang}/destinations`}
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-bronze-dark transition-colors hover:text-ink"
+            >
+              {dict.navbar.destinations}
+              <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+            </Link>
           </div>
         </div>
       </section>
