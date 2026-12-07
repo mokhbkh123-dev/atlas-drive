@@ -14,10 +14,10 @@ import {
   MoreVertical,
   Pencil,
   PlayCircle,
+  Trash2,
   XCircle,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-
 import { getDict, tApiError, tEnum, type Locale } from "@/i18n";
 import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 import { ConfirmDialog, Dropdown, DropdownDivider, DropdownItem } from "@/components/admin/ui";
@@ -106,10 +106,21 @@ type StatusAction = {
   destructive: boolean;
 };
 
-function actionsFor(row: ReservationRow, labels: ReturnType<typeof getDict>["reservations"]["management"]["actions"]): StatusAction[] {
+type DeleteAction = {
+  type: "delete";
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  destructive: true;
+};
+
+type AnyAction = StatusAction | DeleteAction;
+
+function actionsFor(row: ReservationRow, labels: ReturnType<typeof getDict>["reservations"]["management"]["actions"]): AnyAction[] {
   const describe = (template: string) => template.replace("{ref}", row.ref);
+  const statusActions: StatusAction[] = [];
   if (row.status === "PENDING") {
-    return [
+    statusActions.push(
       {
         status: "CONFIRMED",
         icon: CheckCircle2,
@@ -130,11 +141,10 @@ function actionsFor(row: ReservationRow, labels: ReturnType<typeof getDict>["res
         title: labels.cancelTitle,
         description: describe(labels.cancelDesc),
         destructive: true,
-      },
-    ];
-  }
-  if (row.status === "CONFIRMED" || row.status === "READY_FOR_PICKUP") {
-    return [
+      }
+    );
+  } else if (row.status === "CONFIRMED" || row.status === "READY_FOR_PICKUP") {
+    statusActions.push(
       {
         status: "IN_PROGRESS",
         icon: PlayCircle,
@@ -148,21 +158,28 @@ function actionsFor(row: ReservationRow, labels: ReturnType<typeof getDict>["res
         title: labels.cancelTitle,
         description: describe(labels.cancelDesc),
         destructive: true,
-      },
-    ];
-  }
-  if (row.status === "IN_PROGRESS") {
-    return [
+      }
+    );
+  } else if (row.status === "IN_PROGRESS") {
+    statusActions.push(
       {
         status: "COMPLETED",
         icon: CheckCheck,
         title: labels.completeTitle,
         description: describe(labels.completeDesc),
         destructive: false,
-      },
-    ];
+      }
+    );
   }
-  return [];
+  // Always add delete action (with Trash2 icon in red)
+  const deleteAction: DeleteAction = {
+    type: "delete",
+    icon: Trash2,
+    title: labels.deleteTitle,
+    description: labels.deleteDesc,
+    destructive: true,
+  };
+  return [...statusActions, deleteAction];
 }
 
 export default function ReservationsTable({
@@ -178,22 +195,32 @@ export default function ReservationsTable({
   const t = dict.reservations.management;
   const router = useRouter();
   const [selected, setSelected] = useState<ReservationRow | null>(null);
-  const [pending, setPending] = useState<{ row: ReservationRow; action: StatusAction } | null>(null);
+  const [pending, setPending] = useState<{ row: ReservationRow; action: AnyAction } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [financialConflict, setFinancialConflict] = useState<{
+    invoice: { id: string; number: string; status: string } | null;
+    contract: { id: string; number: string; status: string } | null;
+    paymentsCount: number;
+  } | null>(null);
 
   const apply = async () => {
     if (!pending) return;
     setBusy(true);
     setError("");
+    setFinancialConflict(null);
     try {
       const res = await fetch(`/api/admin/bookings/${pending.row.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: pending.action.status }),
+        method: "DELETE",
       });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
+        if (data?.code === "HAS_FINANCIAL_DOCUMENTS") {
+          setFinancialConflict(data.financial);
+          setPending(null);
+          setBusy(false);
+          return;
+        }
         setError(tApiError(dict, data?.code, data) || t.actions.error);
         setBusy(false);
         return;
@@ -378,7 +405,7 @@ export default function ReservationsTable({
                             {(close) => (
                               <>
                                 {actions.map((action, index) => (
-                                  <div key={action.status}>
+                                  <div key={index}>
                                     {index > 0 ? <DropdownDivider /> : null}
                                     <DropdownItem
                                       icon={action.icon}
@@ -427,6 +454,26 @@ export default function ReservationsTable({
         destructive={pending?.action.destructive ?? true}
         loading={busy}
       />
+
+      {financialConflict ? (
+        <ConfirmDialog
+          open={true}
+          onClose={() => setFinancialConflict(null)}
+          onConfirm={() => setFinancialConflict(null)}
+          title={t.actions.deleteTitle}
+          description={
+            `${t.actions.deleteDesc}\n\n` +
+            (financialConflict.invoice ? `Facture: ${financialConflict.invoice.number} (${financialConflict.invoice.status})\n` : "") +
+            (financialConflict.contract ? `Contrat: ${financialConflict.contract.number} (${financialConflict.contract.status})\n` : "") +
+            (financialConflict.paymentsCount > 0 ? `Paiements enregistrés: ${financialConflict.paymentsCount}\n` : "") +
+            "\nUtilisez l'archivage sécurisé au lieu de la suppression."
+          }
+          confirmLabel={t.actions.dismiss}
+          cancelLabel=""
+          destructive={false}
+          loading={false}
+        />
+      ) : null}
     </div>
   );
 }
