@@ -69,6 +69,8 @@ export default async function Home({
       fuelType: car.fuelType,
       seats: car.seats,
       dailyPrice: car.dailyPrice.toString(),
+      dailyPrice1to6: car.dailyPrice1to6 ? car.dailyPrice1to6.toString() : null,
+      dailyPrice7plus: car.dailyPrice7plus ? car.dailyPrice7plus.toString() : null,
       imageUrl: image?.url ?? null,
       imageAlt: image?.alt ?? null,
       available: !unavailableCarIds.has(car.id),
