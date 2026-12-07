@@ -3,7 +3,22 @@
  *   node scripts/smoke-admin.mjs
  *   SMOKE_BASE=http://localhost:3111 node scripts/smoke-admin.mjs
  */
+import fs from "node:fs";
+
 const BASE = process.env.SMOKE_BASE || "http://localhost:3000";
+const env = {};
+if (fs.existsSync(".env")) {
+  for (const line of fs.readFileSync(".env", "utf8").split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (match) env[match[1]] = match[2].replace(/^["']|["']$/g, "");
+  }
+}
+const adminEmail = process.env.ADMIN_EMAIL || env.ADMIN_EMAIL;
+const adminPassword = process.env.ADMIN_PASSWORD || env.ADMIN_PASSWORD;
+if (!adminEmail || !adminPassword) {
+  console.error("ADMIN_EMAIL and ADMIN_PASSWORD must be set in .env");
+  process.exit(2);
+}
 
 function fmt(res) {
   return `${res.status} ${res.url || ""} ${res.headers.get("location") || ""}`;
@@ -48,7 +63,7 @@ async function run() {
   res = await fetch(`${BASE}/api/admin/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "admin@atlasdrive.ma", password: "AtlasDrive#2026" }),
+    body: JSON.stringify({ email: adminEmail, password: adminPassword }),
   });
   const good = await res.json().catch(() => ({}));
   const cookie = (res.headers.get("set-cookie") || "").split(";")[0];
@@ -64,7 +79,7 @@ async function run() {
   res = await fetch(`${BASE}/fr/admin`, authed);
   const html = await res.text();
   ok("authenticated /fr/admin → 200", res.status === 200, String(res.status));
-  ok("dashboard HTML contains admin shell", html.includes("GESTCAR"));
+  ok("dashboard HTML contains Nombre Cars admin shell", html.includes("Nombre Cars"));
 
   // 7. /fr/admin/login while authenticated → redirect to /fr/admin
   res = await fetch(`${BASE}/fr/admin/login`, authed);

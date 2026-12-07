@@ -4,6 +4,30 @@ import { defaultLocale, hasLocale, locales } from "./i18n/config";
 
 const SESSION_COOKIE = "ad_session";
 
+const RETIRED_DESTINATION_SLUGS = new Set([
+  "taghazout",
+  "imsouane",
+  "sidi-kaouki",
+  "tamraght",
+  "anza",
+  "aourir",
+  "tamri",
+  "agadir",
+  "marrakech",
+  "essaouira",
+  "casablanca",
+  "rabat",
+  "tanger",
+  "chefchaouen",
+  "fes",
+  "meknes",
+  "ouarzazate",
+  "merzouga",
+  "dakhla",
+  "tetouan",
+  "sahara",
+]);
+
 /** Pick the best supported locale from the Accept-Language header. */
 function negotiateLocale(request: NextRequest): string {
   // Preference persisted by the language switcher.
@@ -36,6 +60,13 @@ function negotiateLocale(request: NextRequest): string {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  const retiredDestination = pathname.match(/^\/(fr|en|ar)\/destinations\/([^/]+)\/?$/);
+  if (retiredDestination && RETIRED_DESTINATION_SLUGS.has(retiredDestination[2])) {
+    const target = request.nextUrl.clone();
+    target.pathname = `/${retiredDestination[1]}/destinations`;
+    return NextResponse.redirect(target, 301);
+  }
 
   const pathnameHasLocale = locales.some(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)

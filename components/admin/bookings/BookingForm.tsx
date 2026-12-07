@@ -25,7 +25,7 @@ type Car = {
   brand: string;
   model: string;
   plateNumber: string | null;
-  dailyPrice: any;
+  dailyPrice: number;
   status: string;
 };
 
@@ -58,7 +58,7 @@ type FormValues = {
   internalNotes: string;
 };
 
-const labels: Record<Locale, any> = {
+const labels = {
   fr: {
     title: "Nouvelle réservation directe (Agence)",
     subtitle: "Enregistrer une location directement à l'agence",
@@ -167,8 +167,8 @@ const DEFAULT_FORM: FormValues = {
   customerEmail: "",
   pickupAt: "",
   returnAt: "",
-  pickupLocation: "Agence GESTCAR",
-  returnLocation: "Agence GESTCAR",
+  pickupLocation: "Nombre Cars — Agadir",
+  returnLocation: "Nombre Cars — Agadir",
   dailyPrice: "",
   discount: "0",
   deposit: "0",
@@ -230,7 +230,7 @@ export default function BookingForm({ lang, cars, initial }: Props) {
       }
       router.push(`/${lang}/admin/bookings`);
       router.refresh();
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
       setError(dict.apiErrors.GENERIC_ERROR);
       setLoading(false);
@@ -247,7 +247,7 @@ export default function BookingForm({ lang, cars, initial }: Props) {
       {error && (
         <p
           role="alert"
-          className="rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-4 py-3 text-sm text-admin-danger"
+          className="rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-4 py-3 text-sm text-admin-danger-ink"
         >
           {error}
         </p>

@@ -2,7 +2,7 @@
 
 const fr = {
   layout: {
-    brand: "GESTCAR Admin",
+    brand: "Nombre Cars Admin",
     dashboard: "Tableau de bord",
     cars: "Véhicules",
     bookings: "Réservations",
@@ -72,7 +72,7 @@ const fr = {
       contact_email: "Affiché dans le pied de page et sur la page Contact.",
       contact_address: "Affiché sur la page Contact et dans le lien plan.",
       contact_hours: "Affiché sur la page Contact.",
-      contact_website: "Imprimé dans le pied de page des contrats (ex. gestcar.ma). Laissez vide pour ne rien imprimer.",
+      contact_website: "Imprimé dans le pied de page des contrats (ex. example.com). Laissez vide pour ne rien imprimer.",
       invoice_tax_rate:
         "Appliqué aux factures émises ensuite. Laissez vide pour facturer hors taxes : le taux marocain reste à confirmer par l'agence.",
       contract_terms:
@@ -93,7 +93,7 @@ const fr = {
     readOnlyTitle: "En lecture seule",
     siteUrl: "URL du site",
     currency: "Devise",
-    currencyValue: "MAD (partout sur le site)",
+    currencyValue: "EUR (par défaut)",
     readOnlyHint: "Ces valeurs ne se règlent pas sur cette page.",
     envNotSet: "non défini dans l'environnement",
   },
@@ -208,7 +208,7 @@ export const admin: Record<Locale, typeof fr> = {
   fr,
   en: {
     layout: {
-      brand: "GESTCAR Admin",
+      brand: "Nombre Cars Admin",
       dashboard: "Dashboard",
       cars: "Vehicles",
       bookings: "Bookings",
@@ -278,7 +278,7 @@ export const admin: Record<Locale, typeof fr> = {
         contact_email: "Shown in the footer and on the Contact page.",
         contact_address: "Shown on the Contact page and in the map link.",
         contact_hours: "Shown on the Contact page.",
-        contact_website: "Printed in the contract footer (e.g. gestcar.ma). Leave empty to print nothing.",
+        contact_website: "Printed in the contract footer (e.g. example.com). Leave empty to print nothing.",
         invoice_tax_rate:
           "Applied to invoices issued afterwards. Leave empty to bill tax free: the Moroccan rate still has to be confirmed by the agency.",
         contract_terms:
@@ -299,7 +299,7 @@ export const admin: Record<Locale, typeof fr> = {
       readOnlyTitle: "Read only",
       siteUrl: "Site URL",
       currency: "Currency",
-      currencyValue: "MAD (site-wide)",
+      currencyValue: "EUR (default)",
       readOnlyHint: "These values are not edited on this page.",
       envNotSet: "not set in the environment",
     },
@@ -406,7 +406,7 @@ export const admin: Record<Locale, typeof fr> = {
   },
   ar: {
     layout: {
-      brand: "GESTCAR Admin",
+      brand: "Nombre Cars Admin",
       dashboard: "لوحة التحكم",
       cars: "السيارات",
       bookings: "الحجوزات",
@@ -476,7 +476,7 @@ export const admin: Record<Locale, typeof fr> = {
         contact_email: "يظهر في أسفل الصفحة وفي صفحة الاتصال.",
         contact_address: "يظهر في صفحة الاتصال وفي رابط الخريطة.",
         contact_hours: "يظهر في صفحة الاتصال.",
-        contact_website: "يُطبع في ذيل عقد الكراء (مثلاً gestcar.ma). اتركه فارغاً لعدم الطباعة.",
+        contact_website: "يُطبع في ذيل عقد الكراء (مثلاً example.com). اتركه فارغاً لعدم الطباعة.",
         invoice_tax_rate:
           "تُطبق على الفواتير الصادرة بعد ذلك. اتركه فارغاً للفوترة دون ضريبة: نسبة الضريبة المغربية يجب أن تحددها الوكالة.",
         contract_terms:
@@ -496,7 +496,7 @@ export const admin: Record<Locale, typeof fr> = {
       readOnlyTitle: "للقراءة فقط",
       siteUrl: "رابط الموقع",
       currency: "العملة",
-      currencyValue: "درهم (في كامل الموقع)",
+      currencyValue: "اليورو (افتراضي)",
       readOnlyHint: "هذه القيم لا تُعدَّل في هذه الصفحة.",
       envNotSet: "غير محدَّد في البيئة",
     },

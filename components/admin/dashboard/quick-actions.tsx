@@ -46,7 +46,7 @@ export default function DashboardQuickActions({ lang }: { lang: Locale }) {
               href={action.href}
               className="group flex items-center gap-2.5 rounded-lg border border-admin-line bg-admin-surface px-3 py-2.5 transition-all hover:border-admin-navy/20 hover:bg-admin-bg/60 hover:shadow-sm"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#e8edf7] text-admin-navy transition-colors group-hover:bg-admin-navy group-hover:text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-admin-gold-soft text-admin-gold-ink transition-colors group-hover:bg-admin-gold group-hover:text-admin-on-gold">
                 <Icon className="h-4 w-4" aria-hidden />
               </span>
               <span className="min-w-0 text-xs font-medium text-admin-ink">

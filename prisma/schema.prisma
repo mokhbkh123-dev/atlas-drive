@@ -1,11 +1,11 @@
-// ATLAS DRIVE - Prisma schema (v2: admin panel)
+// Nombre Cars - Prisma schema (v2: admin panel)
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 // ---------------------------------------------------------------------------
@@ -76,6 +76,8 @@ model Car {
   seats       Int
   doors       Int
   dailyPrice  Decimal
+  dailyPrice1to6 Decimal?
+  dailyPrice7plus Decimal?
   weeklyPrice Decimal?
   monthlyPrice Decimal?
   deposit     Decimal   @default(0)
@@ -93,6 +95,12 @@ model Car {
   insuranceExpiryAt   DateTime?
   technicalInspectionAt DateTime?
   features    String?   // JSON array of feature labels
+  // Advantages toggles
+  hasInsurance         Boolean @default(false)
+  isExcellentCondition Boolean @default(false)
+  hasBabySeat          Boolean @default(false)
+  hasSecondDriver      Boolean @default(false)
+  hasRoofBars          Boolean @default(false)
   locationId  String?
   location    Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
   status      CarStatus @default(DRAFT)

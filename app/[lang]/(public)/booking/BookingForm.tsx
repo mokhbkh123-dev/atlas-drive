@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, ImageOff, MapPin, ShieldCheck } from "lucide-react";
 import { getDict, tApiError, type Locale } from "@/i18n";
 import { calculateRentalDuration } from "@/lib/booking-pricing";
+import { CITY_AIRPORTS, cityKey } from "@/lib/locations";
 import { TIME_OPTIONS, withTime } from "@/lib/utils";
 
 type Car = {
@@ -40,6 +41,14 @@ export default function BookingForm({
   const dict = getDict(lang);
   const router = useRouter();
   const submitting = useRef(false);
+  const locationOptions = CITY_AIRPORTS.map((airport) => ({
+    value: airport.city,
+    label: dict.search.airports[airport.key],
+  }));
+  const airportCity = (value: string) =>
+    locationOptions.find(
+      (option) => option.value === cityKey(value) || option.label === value.trim()
+    )?.value ?? "";
   const [formData, setFormData] = useState({
     carId: selectedCarId || "",
     firstName: "",
@@ -49,8 +58,8 @@ export default function BookingForm({
     pickupTime: initialPickupTime,
     returnDate: initialReturnDate,
     returnTime: initialReturnTime,
-    pickupLocation: initialPickupLocation,
-    returnLocation: initialReturnLocation,
+    pickupLocation: airportCity(initialPickupLocation),
+    returnLocation: airportCity(initialReturnLocation),
     customerNotes: "",
   });
   const [loading, setLoading] = useState(false);
@@ -109,7 +118,12 @@ export default function BookingForm({
       setLoading(false);
       return;
     }
-    if (!formData.pickupLocation.trim()) {
+    const pickupLocation =
+      locationOptions.find((option) => option.value === formData.pickupLocation)?.label ?? "";
+    const returnLocation =
+      locationOptions.find((option) => option.value === formData.returnLocation)?.label ??
+      pickupLocation;
+    if (!pickupLocation) {
       setError(dict.booking?.errors?.pickupLocation || "Pickup location is required");
       setLoading(false);
       return;
@@ -147,8 +161,8 @@ export default function BookingForm({
           customerEmail: null,
           pickupAt,
           returnAt,
-          pickupLocation: formData.pickupLocation.trim(),
-          returnLocation: formData.returnLocation.trim() || formData.pickupLocation.trim(),
+          pickupLocation,
+          returnLocation,
           customerNotes: formData.customerNotes.trim() || null,
         }),
       });
@@ -396,14 +410,20 @@ export default function BookingForm({
                 <MapPin className="h-3.5 w-3.5 text-bronze-dark" aria-hidden />
                 {dict.booking.labels.pickupLocation} <span className="text-bronze-dark">*</span>
               </label>
-              <input
-                type="text"
+              <select
                 id="pickupLocation"
                 required
                 value={formData.pickupLocation}
                 onChange={(e) => setFormData({ ...formData, pickupLocation: e.target.value })}
                 className="field"
-              />
+              >
+                <option value="" />
+                {locationOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label htmlFor="returnLocation" className="field-label mb-2">
@@ -412,13 +432,19 @@ export default function BookingForm({
                   ({dict.booking.labels.optional})
                 </span>
               </label>
-              <input
-                type="text"
+              <select
                 id="returnLocation"
                 value={formData.returnLocation}
                 onChange={(e) => setFormData({ ...formData, returnLocation: e.target.value })}
                 className="field"
-              />
+              >
+                <option value="" />
+                {locationOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

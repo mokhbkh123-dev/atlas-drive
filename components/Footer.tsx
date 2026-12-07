@@ -2,20 +2,21 @@ import Link from "next/link";
 import { Clock, Mail, MapPin, MessageCircle } from "lucide-react";
 
 import { getDict, type Locale } from "@/i18n";
+import { DESTINATION_UI } from "@/lib/destination-guides";
 import { readSettings, settingOr } from "@/lib/settings";
 import { getOwnerWhatsAppNumber } from "@/lib/whatsapp";
 
 /** Compact wordmark used in the first footer row. */
 function BrandLogo({ lang }: { lang: Locale }) {
   return (
-    <Link href={`/${lang}`} aria-label="GESTCAR" className="inline-flex items-center">
+    <Link href={`/${lang}`} aria-label="Nombre Cars" className="inline-flex shrink-0 items-center">
       <img
-        src="/brand/gestcar-logo.png"
-        alt="GESTCAR"
-        width={1758}
-        height={895}
+        src="/brand/nombre-cars-logo.png"
+        alt="Nombre Cars"
+        width={2172}
+        height={724}
         decoding="async"
-        className="h-[38px] w-auto"
+        className="h-[38px] w-auto max-w-none"
       />
     </Link>
   );
@@ -33,6 +34,7 @@ export default async function Footer({ lang }: { lang: Locale }) {
     { label: dict.footer.home, href: `/${lang}` },
     { label: dict.footer.cars, href: `/${lang}/cars` },
     { label: dict.navbar.destinations, href: `/${lang}/destinations` },
+    { label: DESTINATION_UI[lang].surfCta, href: `/${lang}/destinations/surf` },
     { label: dict.footer.about, href: `/${lang}/about` },
     { label: dict.footer.contactLink, href: `/${lang}/contact` },
   ];
@@ -46,7 +48,7 @@ export default async function Footer({ lang }: { lang: Locale }) {
   const whatsappNumber = await getOwnerWhatsAppNumber();
   // A value the owner set in /admin/settings replaces the built-in wording.
   const settings = await readSettings();
-  const contactEmail = settingOr(settings, "contact_email", dict.contact.emailValue);
+  const contactEmail = settingOr(settings, "contact_email", "");
   const contactHours = settingOr(settings, "contact_hours", dict.contact.hoursValue);
   const contactAddress = settingOr(settings, "contact_address", dict.footer.address);
 
@@ -108,13 +110,23 @@ export default async function Footer({ lang }: { lang: Locale }) {
               {contactAddress}
             </li>
             <li>
-              <a
-                href={`mailto:${contactEmail}`}
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-footer-gold"
-              >
-                <Mail className="h-3.5 w-3.5 shrink-0 text-footer-gold" aria-hidden />
-                {contactEmail}
-              </a>
+              {contactEmail ? (
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-footer-gold"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0 text-footer-gold" aria-hidden />
+                  {contactEmail}
+                </a>
+              ) : (
+                <Link
+                  href={`/${lang}/contact`}
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-footer-gold"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0 text-footer-gold" aria-hidden />
+                  {dict.navbar.contact}
+                </Link>
+              )}
             </li>
             <li className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 shrink-0 text-footer-gold" aria-hidden />
@@ -124,7 +136,7 @@ export default async function Footer({ lang }: { lang: Locale }) {
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <span className="text-white/45">
-              &copy; {new Date().getFullYear()} GESTCAR. {dict.footer.rights}
+              &copy; {new Date().getFullYear()} Nombre Cars. {dict.footer.rights}
             </span>
             <span className="hidden h-3 w-px bg-footer-line sm:block" aria-hidden />
             {legalLinks.map((link) => (

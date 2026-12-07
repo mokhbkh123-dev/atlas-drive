@@ -165,7 +165,7 @@ export default function MessagesInbox({
                 </Button>
                 <a
                   href={`mailto:${selected.email}?subject=${encodeURIComponent(`Re: ${selected.subject}`)}`}
-                  className="inline-flex h-8 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-admin-gold to-[#b8943a] px-3 text-xs font-medium text-black transition-colors hover:from-admin-gold-soft hover:to-admin-gold"
+                  className="inline-flex h-8 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-admin-gold to-admin-gold-dark px-3 text-xs font-medium text-admin-on-gold transition-colors hover:from-admin-gold-dark hover:to-admin-gold"
                 >
                   <Reply className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
                   {t.detail.reply}
@@ -174,7 +174,7 @@ export default function MessagesInbox({
             </div>
 
             {error ? (
-              <p role="alert" className="mt-3 text-xs font-medium text-admin-danger">
+              <p role="alert" className="mt-3 text-xs font-medium text-admin-danger-ink">
                 {error}
               </p>
             ) : null}
@@ -188,7 +188,7 @@ export default function MessagesInbox({
               <div className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-admin-muted" aria-hidden />
                 <dd className="truncate">
-                  <a href={`mailto:${selected.email}`} className="text-admin-gold hover:underline">
+                  <a href={`mailto:${selected.email}`} className="text-admin-gold-ink hover:underline">
                     {selected.email}
                   </a>
                 </dd>

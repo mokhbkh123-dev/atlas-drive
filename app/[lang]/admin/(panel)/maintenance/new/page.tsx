@@ -26,7 +26,7 @@ export default async function NewMaintenancePage({
       model: true,
       plateNumber: true,
     },
-  }) as any[];
+  });
 
   return (
     <div className="space-y-6">

@@ -1,8 +1,21 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import BookingForm from "./BookingForm";
 import { notFound } from "next/navigation";
 import { cityParam, cityName, getDict, resolveLocale } from "@/i18n";
 import { dateParam, placeParam, timeParam } from "@/lib/utils";
+import { pageMetadata } from "@/lib/page-metadata";
+import { pageMeta } from "@/i18n/sections/meta";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const lang = await resolveLocale(params);
+  const meta = pageMeta[lang].booking;
+  return pageMetadata({ lang, path: "/booking", ...meta });
+}
 
 export default async function BookingPage({
   params,

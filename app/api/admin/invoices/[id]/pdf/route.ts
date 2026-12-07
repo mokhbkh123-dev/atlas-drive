@@ -81,7 +81,7 @@ export async function GET(
       collected,
       refunded: refundedTotal,
       company: {
-        name: "GEST CAR",
+        name: "Nombre Cars",
         address: settings.contact_address,
         email: settings.contact_email,
         phone: settings.whatsapp_number,

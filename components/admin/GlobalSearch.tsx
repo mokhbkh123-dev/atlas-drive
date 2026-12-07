@@ -67,10 +67,14 @@ export default function GlobalSearch({ lang }: { lang: Locale }) {
     []
   );
 
+  const openSearch = useCallback(() => {
+    if (!open) setLoading(query.trim().length >= 2);
+    setOpen(true);
+  }, [open, query]);
+
   useEffect(() => {
     if (timer.current) clearTimeout(timer.current);
     if (!open) return;
-    setLoading(query.trim().length >= 2);
     timer.current = setTimeout(() => runSearch(query), 280);
     return () => {
       if (timer.current) clearTimeout(timer.current);
@@ -87,7 +91,7 @@ export default function GlobalSearch({ lang }: { lang: Locale }) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         inputRef.current?.focus();
-        setOpen(true);
+        openSearch();
       }
     };
     document.addEventListener("mousedown", onDown);
@@ -96,7 +100,7 @@ export default function GlobalSearch({ lang }: { lang: Locale }) {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [openSearch]);
 
   function go(href: string) {
     setOpen(false);
@@ -120,19 +124,24 @@ export default function GlobalSearch({ lang }: { lang: Locale }) {
         aria-controls="global-search-results"
         aria-label={dict.adminLayout.search.label}
         value={query}
-        onFocus={() => setOpen(true)}
+        onFocus={openSearch}
         onChange={(e) => {
-          setQuery(e.target.value);
+          const nextQuery = e.target.value;
+          setQuery(nextQuery);
           setOpen(true);
+          setLoading(nextQuery.trim().length >= 2);
         }}
         placeholder={dict.adminLayout.search.placeholder}
-        className="h-10 w-full rounded-full border border-admin-line bg-admin-bg ps-11 pe-20 text-[13px] text-admin-ink placeholder:text-admin-muted-2/80 focus:border-admin-gold/60 focus:bg-admin-surface focus:outline-none focus:ring-2 focus:ring-admin-gold/15 [&::-webkit-search-cancel-button]:hidden"
+        className="h-10 w-full rounded-full border border-admin-border-strong bg-admin-bg ps-11 pe-20 text-[13px] text-admin-ink placeholder:text-admin-muted-2 focus:border-admin-gold-dark focus:bg-admin-surface focus:outline-none focus:ring-2 focus:ring-admin-gold-dark [&::-webkit-search-cancel-button]:hidden"
       />
       {query ? (
         <button
           type="button"
           aria-label="Clear"
-          onClick={() => setQuery("")}
+          onClick={() => {
+            setQuery("");
+            setLoading(false);
+          }}
           className="absolute end-16 top-1/2 -translate-y-1/2 text-admin-muted hover:text-admin-ink"
         >
           <X className="h-3.5 w-3.5" aria-hidden />
@@ -147,7 +156,7 @@ export default function GlobalSearch({ lang }: { lang: Locale }) {
         <div
           id="global-search-results"
           role="listbox"
-          className="absolute top-[calc(100%+0.5rem)] z-50 max-h-96 w-full min-w-80 overflow-y-auto rounded-xl border border-admin-line bg-admin-surface py-1 shadow-[var(--admin-shadow-card)]"
+          className="absolute top-[calc(100%+0.5rem)] z-50 max-h-96 w-full min-w-80 overflow-y-auto rounded-xl border border-admin-border-strong bg-admin-surface py-1 shadow-[var(--admin-shadow-card)]"
         >
           {loading ? (
             <p className="flex items-center justify-center gap-2 px-4 py-5 text-sm text-admin-muted">

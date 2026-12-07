@@ -45,12 +45,12 @@ import type {
 type SectionTone = "navy" | "red" | "amber" | "teal" | "blue" | "slate";
 
 const TONE_ICON: Record<SectionTone, string> = {
-  navy: "bg-[#e8edf7] text-admin-navy",
-  red: "bg-red-50 text-admin-red",
-  amber: "bg-amber-50 text-amber-700",
-  teal: "bg-teal-50 text-teal-700",
-  blue: "bg-blue-50 text-blue-600",
-  slate: "bg-slate-100 text-slate-600",
+  navy: "bg-admin-gold-soft text-admin-gold-ink",
+  red: "bg-admin-danger/10 text-admin-danger-ink",
+  amber: "bg-admin-warning/10 text-admin-warning-ink",
+  teal: "bg-admin-chart-teal/10 text-admin-chart-teal-ink",
+  blue: "bg-admin-info/10 text-admin-info-ink",
+  slate: "bg-admin-neutral/10 text-admin-neutral",
 };
 
 const TONE_BADGE: Record<SectionTone, BadgeTone> = {
@@ -105,7 +105,7 @@ function SectionCard({
         {viewAllHref && viewAllLabel ? (
           <Link
             href={viewAllHref}
-            className="inline-flex items-center gap-1 text-xs font-medium text-admin-muted transition-colors hover:text-admin-navy"
+            className="inline-flex items-center gap-1 text-xs font-medium text-admin-muted transition-colors hover:text-admin-gold-ink"
           >
             {viewAllLabel}
             <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
@@ -151,7 +151,7 @@ function AssignmentRow({
       href={`/${lang}/admin/bookings/${item.id}`}
       className={cn(
         "flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-admin-bg/60",
-        overdue && "bg-red-50/50 hover:bg-red-50"
+        overdue && "bg-admin-danger/10 hover:bg-admin-danger/15"
       )}
     >
       <div className="min-w-0">
@@ -284,28 +284,28 @@ function MaintenanceRow({
   );
 }
 
-function actionIcon(action: string): LucideIcon {
-  if (action.startsWith("booking.")) return CalendarDays;
-  if (action.startsWith("payment.")) return CreditCard;
-  if (action.startsWith("car.")) return Car;
-  if (action.startsWith("customer.")) return Users;
-  if (action.startsWith("maintenance.")) return Wrench;
-  if (action.startsWith("expense.")) return Wallet;
-  if (action.startsWith("invoice.")) return ReceiptText;
-  if (action.startsWith("staff.")) return UserCog;
-  if (action.startsWith("review.")) return Star;
-  if (action.startsWith("auth.")) return LogIn;
-  return Activity;
-}
+const ACTION_ICONS: Record<string, LucideIcon> = {
+  "booking.": CalendarDays,
+  "payment.": CreditCard,
+  "car.": Car,
+  "customer.": Users,
+  "maintenance.": Wrench,
+  "expense.": Wallet,
+  "invoice.": ReceiptText,
+  "staff.": UserCog,
+  "review.": Star,
+  "auth.": LogIn,
+};
 
 function ActivityRow({ lang, item }: { lang: Locale; item: ActivityRowData }) {
   const dict = getDict(lang);
   const t = dict.dashboard;
-  const Icon = actionIcon(item.action);
+  const actionPrefix = item.action.slice(0, item.action.indexOf(".") + 1);
+  const Icon = ACTION_ICONS[actionPrefix] ?? Activity;
 
   return (
     <div className="flex items-start gap-3 px-5 py-3">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e8edf7] text-admin-navy">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-admin-gold-soft text-admin-gold-ink">
         <Icon className="h-4 w-4" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
@@ -388,7 +388,7 @@ export default function OperationalSections({
         count={sections.overdue.count}
         empty={t.sections.overdue.empty}
         tone="red"
-        className={sections.overdue.count > 0 ? "border-red-200" : undefined}
+        className={sections.overdue.count > 0 ? "border-admin-danger-ink/30" : undefined}
         viewAllHref={bookingsHref}
         viewAllLabel={t.sections.viewAll}
       >

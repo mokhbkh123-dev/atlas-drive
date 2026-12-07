@@ -27,7 +27,8 @@ import {
 } from "@/components/admin/ui";
 import { useToast } from "@/components/admin/ui/toast";
 import { getDict, canonicalEnum, tEnum, type Locale } from "@/i18n";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
+import { AdminPrice } from "@/components/admin/Currency";
 
 import { downloadCsv } from "./csv";
 import {
@@ -217,7 +218,7 @@ export default function FleetTable({
       sortValue: (row) => row.name,
       cell: (row) => (
         <div className="flex items-center gap-2.5">
-          <div className="h-11 w-14 shrink-0 overflow-hidden rounded-lg border border-admin-line bg-slate-100">
+          <div className="h-11 w-14 shrink-0 overflow-hidden rounded-lg border border-admin-line bg-admin-bg">
             {row.imageUrl ? (
               // External URLs are user-provided; the public site also uses <img>.
               // eslint-disable-next-line @next/next/no-img-element
@@ -236,7 +237,7 @@ export default function FleetTable({
           <div className="min-w-0">
             <Link
               href={`/${lang}/admin/cars/${row.id}`}
-              className="block max-w-72 truncate font-medium text-admin-ink transition-colors hover:text-admin-navy-3"
+              className="block max-w-72 truncate font-medium text-admin-ink transition-colors hover:text-admin-gold-ink"
             >
               {row.name}
             </Link>
@@ -290,7 +291,7 @@ export default function FleetTable({
       sortValue: (row) => row.dailyPrice,
       cell: (row) => (
         <span className="font-semibold tabular-nums">
-          {formatCurrency(row.dailyPrice, lang)}
+          <AdminPrice amount={row.dailyPrice} lang={lang} />
         </span>
       ),
     },
@@ -421,7 +422,7 @@ export default function FleetTable({
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t.searchPlaceholder}
           aria-label={t.searchPlaceholder}
-          className="h-9 w-full rounded-lg border border-admin-line bg-admin-surface ps-9 pe-3 text-sm text-admin-ink placeholder:text-admin-muted/60 focus:border-admin-navy-3 focus:outline-none focus:ring-2 focus:ring-admin-navy/10"
+          className="h-9 w-full rounded-lg border border-admin-border-strong bg-admin-surface ps-9 pe-3 text-sm text-admin-ink placeholder:text-admin-muted-2 focus:border-admin-gold-dark focus:outline-none focus:ring-2 focus:ring-admin-gold-dark"
         />
       </div>
 

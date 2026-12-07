@@ -185,7 +185,7 @@ export default function ContractActions({
       </div>
 
       {signing ? (
-        <div className="mt-4 rounded-xl border border-admin-line bg-admin-surface-2 p-3">
+        <div className="mt-4 rounded-xl border border-admin-line bg-admin-surface-elevated p-3">
           <p className="text-xs text-admin-muted">{t.signHint}</p>
           <Input
             value={signerName}

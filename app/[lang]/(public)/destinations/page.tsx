@@ -1,254 +1,288 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CarFront,
-  ChevronRight,
-  Compass,
-  MapPin,
-  Route,
-} from "lucide-react";
+import { ArrowRight, ChevronRight, Info } from "lucide-react";
 
-import DestinationCard from "@/components/DestinationCard";
+import DestinationIndexCard, {
+  type DestinationIndexCar,
+} from "@/components/destinations/DestinationIndexCard";
+import DestinationJsonLd from "@/components/DestinationJsonLd";
+import {
+  DESTINATION_SLUGS,
+  getDestination,
+  type DestinationContent,
+  type DestinationSlug,
+} from "@/lib/destination-content";
+import { DESTINATION_INDEX_TEXT, DESTINATION_UI } from "@/lib/destination-guides";
 import { prisma } from "@/lib/prisma";
 import { publicAsset } from "@/lib/site-images";
-import { formatCurrency } from "@/lib/utils";
-import { getDict, resolveLocale, tEnum } from "@/i18n";
+import { getDict, resolveLocale } from "@/i18n";
+import { defaultLocale, locales } from "@/i18n/config";
 
-/**
- * The fleet only stores Sport | SUV | Berline | Supercar | Utility, so the
- * "compact city car" and "estate" wording of the destination blurbs both
- * reduce to Berline, and every "4x4 / taller vehicle" hint reduces to SUV.
- */
-const RECOMMENDED_CATEGORY: Record<string, string> = {
-  marrakech: "Berline",
-  agadir: "Berline",
-  fes: "Berline",
-  tanger: "Berline",
-  chefchaouen: "SUV",
-  essaouira: "Berline",
-  sahara: "SUV",
-  ouarzazate: "SUV",
+const FEATURED_DESTINATIONS: DestinationSlug[] = [
+  "agadir",
+  "marrakech",
+  "taghazout",
+  "tamraght",
+  "imsouane",
+  "aourir",
+  "essaouira",
+  "sidi-kaouki",
+];
+
+type DestinationsPageProps = {
+  params: Promise<{ lang: string }>;
 };
 
-export default async function DestinationsPage({
-  params,
-}: {
-  params: Promise<{ lang: string }>;
-}) {
+function recommendedCars(
+  destination: DestinationContent,
+  cars: DestinationIndexCar[]
+): DestinationIndexCar[] {
+  const preferred = cars.filter((car) => car.category === destination.recommendedCategory);
+  const remaining = cars.filter((car) => car.category !== destination.recommendedCategory);
+  return [...preferred, ...remaining].slice(0, 3);
+}
+
+export async function generateMetadata({ params }: DestinationsPageProps): Promise<Metadata> {
   const lang = await resolveLocale(params);
   const dict = getDict(lang);
+  const ui = DESTINATION_UI[lang];
+  const path = `/${lang}/destinations`;
+  const image = publicAsset("/destinations/surf-hero.jpg");
+  const title = ui.indexMetaTitle;
+  const description = ui.indexMetaDescription;
 
-  const cars = await prisma.car.findMany({
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: path,
+      languages: {
+        ...Object.fromEntries(locales.map((locale) => [locale, `/${locale}/destinations`])),
+        "x-default": `/${defaultLocale}/destinations`,
+      },
+    },
+    openGraph: {
+      type: "website",
+      locale: lang === "ar" ? "ar_MA" : lang === "en" ? "en_GB" : "fr_FR",
+      siteName: "Nombre Cars",
+      title,
+      description,
+      url: path,
+      images: image ? [{ url: image, alt: dict.destinations.heroImageAlt }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: image ? [image] : undefined,
+    },
+  };
+}
+
+export default async function DestinationsPage({ params }: DestinationsPageProps) {
+  const lang = await resolveLocale(params);
+  const dict = getDict(lang);
+  const ui = DESTINATION_UI[lang];
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+  const orderedSlugs = [
+    ...FEATURED_DESTINATIONS,
+    ...DESTINATION_SLUGS.filter((slug) => !FEATURED_DESTINATIONS.includes(slug)),
+  ];
+  const destinations = orderedSlugs
+    .map((slug) => getDestination(lang, slug))
+    .filter((destination): destination is DestinationContent => destination !== null);
+
+  const carRows = await prisma.car.findMany({
     where: { status: "PUBLISHED" },
-    include: {
-      images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      brand: true,
+      model: true,
+      category: true,
+      dailyPrice: true,
     },
     orderBy: { dailyPrice: "asc" },
   });
+  const cars: DestinationIndexCar[] = carRows.map((car) => ({
+    id: car.id,
+    slug: car.slug,
+    name: car.name || `${car.brand} ${car.model}`,
+    category: car.category,
+    dailyPrice: car.dailyPrice.toString(),
+  }));
 
-  const carsByCategory: Record<string, typeof cars> = {};
-  for (const car of cars) {
-    (carsByCategory[car.category] ??= []).push(car);
-  }
-
-  const bannerCar = cars.find((car) => car.images.length > 0);
-  const bannerImage = bannerCar?.images[0]?.url ?? null;
+  const agencyId = `${baseUrl}/#agency`;
+  const collectionJsonLd = {
+    "@type": "CollectionPage",
+    name: ui.indexTitle,
+    description: ui.indexMetaDescription,
+    url: `${baseUrl}/${lang}/destinations`,
+    provider: { "@id": agencyId },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: destinations.length,
+      itemListElement: destinations.map((destination, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: destination.slug === "aourir" ? ui.aourirName : destination.name,
+      })),
+    },
+  };
+  const agencyJsonLd = {
+    "@type": "AutoRental",
+    "@id": agencyId,
+    name: "Nombre Cars",
+    url: baseUrl,
+    description: ui.indexMetaDescription,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Agadir",
+      addressCountry: "MA",
+    },
+    areaServed: {
+      "@type": "City",
+      name: "Agadir",
+    },
+    availableLanguage: ["fr", "en", "ar"],
+  };
+  const breadcrumbJsonLd = {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: dict.navbar.home,
+        item: `${baseUrl}/${lang}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: dict.navbar.destinations,
+        item: `${baseUrl}/${lang}/destinations`,
+      },
+    ],
+  };
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [agencyJsonLd, collectionJsonLd, breadcrumbJsonLd],
+  };
+  const creditedDestinations = destinations.filter(
+    (destination) => destination.photoCredit !== undefined
+  );
 
   return (
-    <div className="destinations-page">
-      {/* ------------------------------- Banner ------------------------------ */}
-      <section className="relative isolate flex min-h-[250px] items-center overflow-hidden bg-forest md:block md:min-h-0">
-        <img
-          src="/destinations/hero-morocco.jpg"
-          alt={dict.destinations.heroImageAlt}
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 -z-10 h-full w-full object-cover object-[60%_center] md:hidden"
-        />
-        {bannerImage ? (
-          <img
-            src={bannerImage}
-            alt=""
-            decoding="async"
-            className="absolute inset-0 -z-10 hidden h-full w-full object-cover md:block"
-          />
-        ) : (
-          <div aria-hidden className="zellige absolute inset-0 -z-10 opacity-70" />
-        )}
-        <div aria-hidden className="destinations-hero-shade absolute inset-0 -z-10 md:hidden" />
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 hidden bg-gradient-to-t from-forest-deep via-forest-deep/75 to-forest/45 md:block"
-        />
+    <div className="destinations-page bg-cream text-ink dark:bg-cream-2">
+      <DestinationJsonLd data={jsonLd} />
 
-        <div className="container-site py-4 md:py-20 lg:py-24">
-          <nav
-            aria-label={dict.footer.navigation}
-            className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-white/60 md:text-xs md:font-normal"
-          >
-            <Link
-              href={`/${lang}`}
-              className="text-[#E2E7EF] transition-colors hover:text-bronze-light md:text-white/60"
+      <section className="container-site py-8 md:py-12" aria-labelledby="destinations-heading">
+        <nav
+          aria-label={dict.footer.navigation}
+          className="flex flex-wrap items-center gap-2 text-xs text-muted"
+        >
+          <Link href={`/${lang}`} className="transition-colors hover:text-ink">
+            {dict.navbar.home}
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5 text-bronze-dark rtl:-scale-x-100" aria-hidden />
+          <span className="font-semibold text-bronze-dark">{dict.navbar.destinations}</span>
+        </nav>
+
+        <div className="mt-6 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-3xl">
+            <p className="eyebrow">{ui.indexEyebrow}</p>
+            <h1
+              id="destinations-heading"
+              className="mt-2 text-balance font-display text-[clamp(2rem,4.5vw,3.4rem)] font-bold leading-[1.08] tracking-[-0.025em]"
             >
-              {dict.navbar.home}
-            </Link>
-            <ChevronRight className="h-[13px] w-[13px] text-[#FFBF35] md:hidden" aria-hidden />
-            <span aria-hidden className="hidden text-white/30 md:inline">
-              /
-            </span>
-            <span className="text-[#FFBF35] md:text-white/85">{dict.navbar.destinations}</span>
-          </nav>
-
-          <div className="mt-5 max-w-2xl md:mt-6">
-            <p className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[2px] text-[#FFBF35] md:hidden">
-              <span aria-hidden className="h-[2px] w-[26px] shrink-0 bg-[#FFBF35]" />
-              {dict.destinations.eyebrow}
-            </p>
-            <p className="eyebrow eyebrow-light hidden md:inline-flex">{dict.destinations.eyebrow}</p>
-            <h1 className="mt-2.5 text-balance font-display text-[34px] font-bold leading-[1.12] tracking-[-0.5px] text-white md:mt-4 md:text-[clamp(2.25rem,6vw,4rem)] md:leading-[1.05] md:tracking-normal">
-              {dict.destinations.title}{" "}
-              <span className="text-[#FFBF35] md:text-bronze-light">
-                {dict.destinations.titleHighlight}
-              </span>
+              {ui.indexTitle}
             </h1>
-            <p className="mt-2.5 max-w-[95%] text-[12.5px] leading-[1.5] text-white md:mt-5 md:max-w-xl md:text-base md:leading-8 md:text-white/70">
-              {dict.destinations.subtitle}
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-muted md:text-[15px]">
+              {ui.indexText}
             </p>
           </div>
+          <Link
+            href={`/${lang}/cars`}
+            className="btn-dark inline-flex min-h-11 w-fit shrink-0 items-center gap-2 px-5"
+          >
+            {ui.allCars}
+            <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          </Link>
         </div>
-      </section>
 
-      {/* ------------------------------- Tiles ------------------------------- */}
-      <section className="bg-[#FAF9F7] pb-8 pt-[22px] dark:bg-cream-2 md:bg-transparent md:py-16 md:dark:bg-transparent lg:py-20">
-        <div className="public-container mx-auto w-full px-3 md:px-6 lg:px-8">
-          <div className="mb-4 md:hidden">
-            <h2 className="font-display text-[26px] font-bold leading-[1.2] text-[#061B34] dark:text-ink">
-              {dict.destinations.popularTitle}
-            </h2>
-            <span aria-hidden className="mt-2 block h-[3px] w-10 rounded-[2px] bg-[#FFBF35]" />
-          </div>
+        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
+          {destinations.map((destination, index) => (
+            <DestinationIndexCard
+              key={destination.slug}
+              destination={destination}
+              displayName={destination.slug === "aourir" ? ui.aourirName : destination.name}
+              description={DESTINATION_INDEX_TEXT[lang][destination.slug]}
+              image={destination.image ? publicAsset(destination.image) : null}
+              cars={recommendedCars(destination, cars)}
+              lang={lang}
+              ui={ui}
+              perDay={dict.cars.perDay}
+              emptyCars={dict.cars.empty}
+              priority={index === 0}
+            />
+          ))}
+        </div>
 
-          <div className="public-card-grid grid grid-cols-2 gap-2.5 md:grid-cols-2 md:gap-x-5 md:gap-y-10 lg:grid-cols-4">
-            {dict.destinations.items.map((item) => {
-              const category = RECOMMENDED_CATEGORY[item.slug] ?? "Berline";
-              const matches = (carsByCategory[category] ?? []).slice(0, 3);
-              const hasPhoto = publicAsset(`/destinations/${item.slug}.jpg`);
+        <p className="mt-7 flex items-start gap-2.5 rounded-xl border border-line bg-paper p-4 text-xs leading-6 text-muted">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-bronze-dark" aria-hidden />
+          {ui.priceNotice}
+        </p>
 
-              return (
-                <section
-                  key={item.slug}
-                  id={item.slug}
-                  className="flex flex-col scroll-mt-32"
-                  aria-labelledby={`destination-${item.slug}`}
-                >
-                  <h2 id={`destination-${item.slug}`} className="sr-only">
-                    {item.name}
-                  </h2>
-
-                  <DestinationCard
-                    item={item}
-                    lang={lang}
-                    ctaLabel={dict.destinations.viewDetails}
-                  />
-
-                  <p className="mt-4 hidden text-sm leading-6 text-muted md:block">{item.desc}</p>
-
-                  {!hasPhoto ? (
-                    <p className="mt-3 hidden items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted md:inline-flex">
-                      <MapPin className="h-3.5 w-3.5 text-bronze-dark" aria-hidden />
-                      {dict.destinations.imageMissing}
-                    </p>
-                  ) : null}
-
-                  <div className="mt-4 hidden items-start gap-2 border-t border-line pt-4 md:flex">
-                    <Route className="mt-0.5 h-4 w-4 shrink-0 text-bronze-dark" aria-hidden />
-                    <p className="text-xs leading-5">
-                      <span className="me-1.5 font-bold uppercase tracking-[0.1em] text-ink">
-                        {dict.destinations.roadTip}
-                      </span>
-                      <span className="text-muted">{item.road}</span>
-                    </p>
-                  </div>
-
-                  <div className="mt-4 hidden md:block">
-                    <p className="field-label">{dict.cars.carType}</p>
-                    <span className="chip mt-2">
-                      <Compass className="h-3.5 w-3.5 text-bronze-dark" aria-hidden />
-                      {tEnum(dict, "category", category)}
-                    </span>
-
-                    {matches.length > 0 ? (
-                      <ul className="mt-3 space-y-2">
-                        {matches.map((car) => (
-                          <li key={car.id}>
-                            <Link
-                              href={`/${lang}/cars/${car.slug}`}
-                              className="flex items-center justify-between gap-3 rounded-lg border border-line bg-paper px-3 py-2 transition-colors hover:border-bronze"
-                            >
-                              <span className="flex min-w-0 items-center gap-2 text-sm text-ink">
-                                <CarFront
-                                  className="h-4 w-4 shrink-0 text-bronze"
-                                  aria-hidden
-                                />
-                                <span className="truncate">
-                                  {car.name || `${car.brand} ${car.model}`}
-                                </span>
-                              </span>
-                              <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-bronze-dark">
-                                {formatCurrency(car.dailyPrice.toString(), lang)}
-                                <span className="ms-1 text-[11px] font-normal text-muted">
-                                  {dict.cars.perDay}
-                                </span>
-                              </span>
-                            </Link>
-                          </li>
-                        ))}
-                        <li>
-                          <Link
-                            href={`/${lang}/cars?category=${encodeURIComponent(category)}`}
-                            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-bronze-dark transition-colors hover:text-ink"
-                          >
-                            {dict.home.categoriesCta}
-                            <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
-                          </Link>
-                        </li>
-                      </ul>
+        {creditedDestinations.length > 0 ? (
+          <details className="mt-6 rounded-xl border border-line bg-paper p-5">
+            <summary className="cursor-pointer list-none text-sm font-bold text-ink marker:hidden">
+              {ui.photoCredit}
+            </summary>
+            <ul className="mt-4 grid gap-2 text-[11px] leading-5 text-muted md:grid-cols-2">
+              {creditedDestinations.map((destination) => {
+                const credit = destination.photoCredit;
+                if (!credit) return null;
+                return (
+                  <li key={destination.slug}>
+                    <span className="font-semibold text-ink">{destination.name}</span>
+                    {" — "}
+                    {credit.authorUrl ? (
+                      <a
+                        href={credit.authorUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline decoration-bronze/50 underline-offset-2 hover:text-ink"
+                      >
+                        {credit.author}
+                      </a>
                     ) : (
-                      <p className="mt-2 text-sm leading-6 text-muted">{dict.cars.empty}</p>
+                      credit.author
                     )}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* -------------------------------- CTA -------------------------------- */}
-      <section className="relative isolate overflow-hidden bg-forest py-16 sm:py-20">
-        <div aria-hidden className="zellige absolute inset-0 opacity-60" />
-        <div className="container-site relative">
-          <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
-            <div className="max-w-2xl">
-              <p className="eyebrow eyebrow-light">{dict.destinations.eyebrow}</p>
-              <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-                {dict.destinations.ctaTitle}
-              </h2>
-              <p className="mt-4 text-base leading-7 text-white/70">
-                {dict.destinations.ctaText}
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Link href={`/${lang}/booking`} className="btn-primary w-full sm:w-auto">
-                {dict.destinations.ctaPrimary}
-                <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-              </Link>
-              <Link href={`/${lang}/cars`} className="btn-outline w-full sm:w-auto">
-                {dict.home.fleetSeeAll}
-              </Link>
-            </div>
-          </div>
-        </div>
+                    {" · "}
+                    <a
+                      href={credit.licenseUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-bronze/50 underline-offset-2 hover:text-ink"
+                    >
+                      {credit.license}
+                    </a>
+                    {" · "}
+                    <a
+                      href={credit.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-bronze/50 underline-offset-2 hover:text-ink"
+                    >
+                      Wikimedia Commons
+                    </a>
+                    {` · ${credit.changes}`}
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        ) : null}
       </section>
     </div>
   );

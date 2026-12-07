@@ -1,10 +1,10 @@
 import type { Locale } from "../config";
 
 const fr = {
-  brand: "GEST CAR",
+  brand: "Nombre Cars",
   panelBadge: "Admin Panel",
   meta: {
-    title: "Administration - GESTCAR",
+    title: "Administration - Nombre Cars",
   },
   nav: {
     dashboard: "Tableau de bord",
@@ -88,6 +88,7 @@ const fr = {
   },
   profile: {
     label: "Menu du compte",
+    historicalEmail: "Identifiant historique",
     settings: "Paramètres du compte",
     viewSite: "Voir le site",
     logout: "Se déconnecter",
@@ -118,10 +119,10 @@ const fr = {
 export const adminLayout: Record<Locale, typeof fr> = {
   fr,
   en: {
-    brand: "GEST CAR",
+    brand: "Nombre Cars",
     panelBadge: "Admin Panel",
     meta: {
-      title: "Administration - GESTCAR",
+      title: "Administration - Nombre Cars",
     },
     nav: {
       dashboard: "Dashboard",
@@ -205,6 +206,7 @@ export const adminLayout: Record<Locale, typeof fr> = {
     },
     profile: {
       label: "Account menu",
+      historicalEmail: "Historical login",
       settings: "Account settings",
       viewSite: "View website",
       logout: "Log out",
@@ -227,10 +229,10 @@ export const adminLayout: Record<Locale, typeof fr> = {
     backToSite: "View website",
   },
   ar: {
-    brand: "GEST CAR",
+    brand: "Nombre Cars",
     panelBadge: "لوحة الإدارة",
     meta: {
-      title: "الإدارة - GESTCAR",
+      title: "الإدارة - Nombre Cars",
     },
     nav: {
       dashboard: "لوحة التحكم",
@@ -314,6 +316,7 @@ export const adminLayout: Record<Locale, typeof fr> = {
     },
     profile: {
       label: "قائمة الحساب",
+      historicalEmail: "معرّف دخول تاريخي",
       settings: "إعدادات الحساب",
       viewSite: "عرض الموقع",
       logout: "تسجيل الخروج",

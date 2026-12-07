@@ -18,8 +18,6 @@ import { getDict, resolveLocale } from "@/i18n";
 const HERO_FALLBACK =
   "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?q=80&w=2070&auto=format&fit=crop";
 
-export const revalidate = 30;
-
 export async function generateMetadata({
   params,
 }: {

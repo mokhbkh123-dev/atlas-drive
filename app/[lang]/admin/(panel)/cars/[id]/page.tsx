@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requireModule } from "@/lib/rbac";
 import { resolveLocale, getDict, tEnum, type Dictionary, type Locale } from "@/i18n";
-import { formatCurrency, formatDate, isoDateValue } from "@/lib/utils";
+import { formatDate, isoDateValue } from "@/lib/utils";
 import { PageHeader, Card, CardHeader, CardTitle, CardContent, Badge, type BadgeTone } from "@/components/admin/ui";
 import { buttonClass } from "@/components/admin/ui/button";
 import CarForm from "@/components/admin/fleet/CarForm";
@@ -12,6 +12,7 @@ import { CarDetailActions } from "@/components/admin/fleet/CarDetailActions";
 import { FleetDetailTabs } from "@/components/admin/fleet/FleetDetailTabs";
 import { parseFeatures, carStatusTone } from "@/components/admin/fleet/helpers";
 import type { CarFormCar } from "@/components/admin/fleet/types";
+import { AdminPrice } from "@/components/admin/Currency";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -140,6 +141,17 @@ export default async function CarDetailPage({ params }: { params: Promise<{ lang
     orderBy: { startAt: "asc" },
   });
 
+  // Check for linked data that would prevent hard deletion
+  const [bookingsCount, contractsCount, expensesCount, invoicesCount] = await Promise.all([
+    prisma.booking.count({ where: { carId: id } }),
+    prisma.contract.count({ where: { carId: id } }),
+    prisma.expense.count({ where: { carId: id } }),
+    // The DELETE API also treats invoices (via the booking) as linked data.
+    prisma.invoice.count({ where: { booking: { carId: id } } }),
+  ]);
+  const hasLinkedData =
+    bookingsCount > 0 || contractsCount > 0 || expensesCount > 0 || invoicesCount > 0;
+
   const completedRevenueAgg = await prisma.booking.aggregate({
     where: { carId: id, status: "COMPLETED" },
     _sum: { totalPrice: true },
@@ -191,6 +203,8 @@ export default async function CarDetailPage({ params }: { params: Promise<{ lang
     seats: car.seats,
     doors: car.doors,
     dailyPrice: Number(car.dailyPrice),
+    dailyPrice1to6: car.dailyPrice1to6 ? Number(car.dailyPrice1to6) : null,
+    dailyPrice7plus: car.dailyPrice7plus ? Number(car.dailyPrice7plus) : null,
     weeklyPrice: car.weeklyPrice ? Number(car.weeklyPrice) : null,
     monthlyPrice: car.monthlyPrice ? Number(car.monthlyPrice) : null,
     deposit: Number(car.deposit),
@@ -210,6 +224,11 @@ export default async function CarDetailPage({ params }: { params: Promise<{ lang
     locationName: car.location ? `${car.location.name}${car.location.city ? `, ${car.location.city}` : ""}` : null,
     status: car.status,
     images,
+    hasInsurance: car.hasInsurance,
+    isExcellentCondition: car.isExcellentCondition,
+    hasBabySeat: car.hasBabySeat,
+    hasSecondDriver: car.hasSecondDriver,
+    hasRoofBars: car.hasRoofBars,
   };
 
   const bookingsRows = car.bookings.map((b) => ({
@@ -249,6 +268,7 @@ export default async function CarDetailPage({ params }: { params: Promise<{ lang
               status={car.status}
               canHardDelete={user.role === "SUPER_ADMIN"}
               duplicateSuffix={dict.fleet.list.duplicateSuffix}
+              hasLinkedData={hasLinkedData}
             />
           </div>
         }
@@ -277,27 +297,27 @@ export default async function CarDetailPage({ params }: { params: Promise<{ lang
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <div className="text-xs text-admin-muted">{dict.fleet.form.fields.dailyPrice}</div>
+                <div className="text-xs text-admin-muted">{dict.fleet.detail.pricing.daily1to6}</div>
                 <div className="mt-1 text-sm font-medium">
-                  {formatCurrency(Number(car.dailyPrice), lang)}
+                  <AdminPrice amount={car.dailyPrice1to6 ? Number(car.dailyPrice1to6) : Number(car.dailyPrice)} lang={lang} />
                 </div>
               </div>
               <div>
-                <div className="text-xs text-admin-muted">{dict.fleet.form.fields.weeklyPrice}</div>
+                <div className="text-xs text-admin-muted">{dict.fleet.detail.pricing.daily7plus}</div>
                 <div className="mt-1 text-sm font-medium">
-                  {car.weeklyPrice ? formatCurrency(Number(car.weeklyPrice), lang) : "—"}
+                  <AdminPrice amount={car.dailyPrice7plus ? Number(car.dailyPrice7plus) : Number(car.dailyPrice)} lang={lang} />
                 </div>
               </div>
               <div>
-                <div className="text-xs text-admin-muted">{dict.fleet.form.fields.monthlyPrice}</div>
+                <div className="text-xs text-admin-muted">{dict.fleet.detail.pricing.weekly}</div>
                 <div className="mt-1 text-sm font-medium">
-                  {car.monthlyPrice ? formatCurrency(Number(car.monthlyPrice), lang) : "—"}
+                  {car.weeklyPrice ? <AdminPrice amount={Number(car.weeklyPrice)} lang={lang} /> : "—"}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-admin-muted">{dict.fleet.form.fields.deposit}</div>
+                <div className="text-xs text-admin-muted">{dict.fleet.detail.pricing.deposit}</div>
                 <div className="mt-1 text-sm font-medium">
-                  {formatCurrency(Number(car.deposit), lang)}
+                  <AdminPrice amount={Number(car.deposit)} lang={lang} />
                 </div>
               </div>
             </CardContent>

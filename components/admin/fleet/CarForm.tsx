@@ -75,6 +75,13 @@ type FormValues = {
   description: string;
   status: string;
   locationId: string;
+  dailyPrice1to6: string;
+  dailyPrice7plus: string;
+  hasInsurance: boolean;
+  isExcellentCondition: boolean;
+  hasBabySeat: boolean;
+  hasSecondDriver: boolean;
+  hasRoofBars: boolean;
 };
 
 function initialValues(car?: CarFormCar): FormValues {
@@ -105,6 +112,13 @@ function initialValues(car?: CarFormCar): FormValues {
     description: car?.description ?? "",
     status: car?.status ?? "DRAFT",
     locationId: car?.locationId ?? "",
+    dailyPrice1to6: car?.dailyPrice1to6 != null ? String(car.dailyPrice1to6) : "",
+    dailyPrice7plus: car?.dailyPrice7plus != null ? String(car.dailyPrice7plus) : "",
+    hasInsurance: car?.hasInsurance ?? false,
+    isExcellentCondition: car?.isExcellentCondition ?? false,
+    hasBabySeat: car?.hasBabySeat ?? false,
+    hasSecondDriver: car?.hasSecondDriver ?? false,
+    hasRoofBars: car?.hasRoofBars ?? false,
   };
 }
 
@@ -211,6 +225,57 @@ export default function CarForm({
   }, []);
 
   function update<K extends keyof FormValues>(key: K, value: FormValues[K]) {
+    setValues((previous) => ({ ...previous, [key]: value }));
+    setErrors((previous) => {
+      if (!previous[key]) return previous;
+      const next = { ...previous };
+      delete next[key];
+      return next;
+    });
+  }
+  
+  // New fields
+  function updateDailyPrice1to6(key: "dailyPrice1to6", value: string) {
+    setValues((previous) => ({ ...previous, [key]: value }));
+    setErrors((previous) => {
+      if (!previous[key]) return previous;
+      const next = { ...previous };
+      delete next[key];
+      return next;
+    });
+  }
+  
+  function updateDailyPrice7plus(key: "dailyPrice7plus", value: string) {
+    setValues((previous) => ({ ...previous, [key]: value }));
+    setErrors((previous) => {
+      if (!previous[key]) return previous;
+      const next = { ...previous };
+      delete next[key];
+      return next;
+    });
+  }
+  
+  function updateWeeklyPrice(key: "weeklyPrice", value: string) {
+    setValues((previous) => ({ ...previous, [key]: value }));
+    setErrors((previous) => {
+      if (!previous[key]) return previous;
+      const next = { ...previous };
+      delete next[key];
+      return next;
+    });
+  }
+  
+  function updateMonthlyPrice(key: "monthlyPrice", value: string) {
+    setValues((previous) => ({ ...previous, [key]: value }));
+    setErrors((previous) => {
+      if (!previous[key]) return previous;
+      const next = { ...previous };
+      delete next[key];
+      return next;
+    });
+  }
+  
+  function updateDeposit(key: "deposit", value: string) {
     setValues((previous) => ({ ...previous, [key]: value }));
     setErrors((previous) => {
       if (!previous[key]) return previous;
@@ -369,7 +434,13 @@ export default function CarForm({
     integerAtLeastOne("doors");
 
     const nonNegative = (
-      key: "dailyPrice" | "weeklyPrice" | "monthlyPrice" | "deposit",
+      key:
+        | "dailyPrice"
+        | "weeklyPrice"
+        | "monthlyPrice"
+        | "deposit"
+        | "dailyPrice1to6"
+        | "dailyPrice7plus",
       required = false
     ) => {
       const value = values[key].trim();
@@ -386,6 +457,8 @@ export default function CarForm({
     nonNegative("weeklyPrice");
     nonNegative("monthlyPrice");
     nonNegative("deposit");
+    nonNegative("dailyPrice1to6");
+    nonNegative("dailyPrice7plus");
 
     const mileage = values.mileage.trim();
     if (mileage) {
@@ -466,6 +539,17 @@ export default function CarForm({
         features: features.map((feature) => feature.trim()).filter(Boolean),
         locationId: values.locationId || null,
         status: values.status,
+        dailyPrice1to6: values.dailyPrice1to6.trim()
+          ? Number(values.dailyPrice1to6)
+          : null,
+        dailyPrice7plus: values.dailyPrice7plus.trim()
+          ? Number(values.dailyPrice7plus)
+          : null,
+        hasInsurance: values.hasInsurance,
+        isExcellentCondition: values.isExcellentCondition,
+        hasBabySeat: values.hasBabySeat,
+        hasSecondDriver: values.hasSecondDriver,
+        hasRoofBars: values.hasRoofBars,
         images: cleanedImages.map((image) => ({
           url: image.url,
           alt: image.alt || null,
@@ -519,7 +603,7 @@ export default function CarForm({
       {formError ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-[#b91c1c]"
+          className="rounded-xl border border-admin-danger/30 bg-admin-danger/10 px-4 py-3 text-sm text-admin-danger-ink"
         >
           {formError}
         </div>
@@ -724,13 +808,13 @@ export default function CarForm({
                 }
                 className={cn(
                   "inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-navy/30",
-                  values.airConditioning ? "bg-admin-navy" : "bg-slate-300"
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-gold-dark",
+                  values.airConditioning ? "bg-admin-gold" : "bg-admin-border-strong"
                 )}
               >
                 <span
                   className={cn(
-                    "h-5 w-5 rounded-full bg-admin-surface shadow transition-all",
+                    "h-5 w-5 rounded-full bg-admin-on-gold shadow transition-all",
                     values.airConditioning ? "ms-auto" : "me-auto"
                   )}
                 />
@@ -811,6 +895,30 @@ export default function CarForm({
             step="0.01"
             value={values.dailyPrice}
             onChange={(event) => update("dailyPrice", event.target.value)}
+            placeholder="0.00"
+            inputMode="decimal"
+          />
+          <TextField
+            id="car-daily-price-1to6"
+            label={`${t.fields.dailyPrice1to6} *`}
+            error={errors.dailyPrice1to6}
+            type="number"
+            min={0}
+            step="0.01"
+            value={values.dailyPrice1to6}
+            onChange={(event) => update("dailyPrice1to6", event.target.value)}
+            placeholder="0.00"
+            inputMode="decimal"
+          />
+          <TextField
+            id="car-daily-price-7plus"
+            label={`${t.fields.dailyPrice7plus} *`}
+            error={errors.dailyPrice7plus}
+            type="number"
+            min={0}
+            step="0.01"
+            value={values.dailyPrice7plus}
+            onChange={(event) => update("dailyPrice7plus", event.target.value)}
             placeholder="0.00"
             inputMode="decimal"
           />
@@ -903,6 +1011,165 @@ export default function CarForm({
         </CardContent>
       </Card>
 
+      {/* Advantages toggles */}
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>{t.sections.advantages}</CardTitle>
+            <p className="mt-1 text-xs text-admin-muted">
+              {t.sections.advantagesHint}
+            </p>
+          </div>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <span className="mb-1.5 block text-[13px] font-medium text-admin-ink">
+              {t.fields.hasInsurance}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={values.hasInsurance}
+                aria-label={t.fields.hasInsurance}
+                onClick={() => update("hasInsurance", !values.hasInsurance)}
+                className={cn(
+                  "inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-gold-dark",
+                  values.hasInsurance ? "bg-admin-gold" : "bg-admin-border-strong"
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-5 w-5 rounded-full bg-admin-on-gold shadow transition-all",
+                    values.hasInsurance ? "ms-auto" : "me-auto"
+                  )}
+                />
+              </button>
+              <span className="text-sm text-admin-muted">
+                {values.hasInsurance ? t.yes : t.no}
+              </span>
+            </div>
+          </div>
+          <div>
+            <span className="mb-1.5 block text-[13px] font-medium text-admin-ink">
+              {t.fields.isExcellentCondition}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={values.isExcellentCondition}
+                aria-label={t.fields.isExcellentCondition}
+                onClick={() => update("isExcellentCondition", !values.isExcellentCondition)}
+                className={cn(
+                  "inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-gold-dark",
+                  values.isExcellentCondition ? "bg-admin-gold" : "bg-admin-border-strong"
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-5 w-5 rounded-full bg-admin-on-gold shadow transition-all",
+                    values.isExcellentCondition ? "ms-auto" : "me-auto"
+                  )}
+                />
+              </button>
+              <span className="text-sm text-admin-muted">
+                {values.isExcellentCondition ? t.yes : t.no}
+              </span>
+            </div>
+          </div>
+          <div>
+            <span className="mb-1.5 block text-[13px] font-medium text-admin-ink">
+              {t.fields.hasBabySeat}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={values.hasBabySeat}
+                aria-label={t.fields.hasBabySeat}
+                onClick={() => update("hasBabySeat", !values.hasBabySeat)}
+                className={cn(
+                  "inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-gold-dark",
+                  values.hasBabySeat ? "bg-admin-gold" : "bg-admin-border-strong"
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-5 w-5 rounded-full bg-admin-on-gold shadow transition-all",
+                    values.hasBabySeat ? "ms-auto" : "me-auto"
+                  )}
+                />
+              </button>
+              <span className="text-sm text-admin-muted">
+                {values.hasBabySeat ? t.yes : t.no}
+              </span>
+            </div>
+          </div>
+          <div>
+            <span className="mb-1.5 block text-[13px] font-medium text-admin-ink">
+              {t.fields.hasSecondDriver}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={values.hasSecondDriver}
+                aria-label={t.fields.hasSecondDriver}
+                onClick={() => update("hasSecondDriver", !values.hasSecondDriver)}
+                className={cn(
+                  "inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-gold-dark",
+                  values.hasSecondDriver ? "bg-admin-gold" : "bg-admin-border-strong"
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-5 w-5 rounded-full bg-admin-on-gold shadow transition-all",
+                    values.hasSecondDriver ? "ms-auto" : "me-auto"
+                  )}
+                />
+              </button>
+              <span className="text-sm text-admin-muted">
+                {values.hasSecondDriver ? t.yes : t.no}
+              </span>
+            </div>
+          </div>
+          <div>
+            <span className="mb-1.5 block text-[13px] font-medium text-admin-ink">
+              {t.fields.hasRoofBars}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={values.hasRoofBars}
+                aria-label={t.fields.hasRoofBars}
+                onClick={() => update("hasRoofBars", !values.hasRoofBars)}
+                className={cn(
+                  "inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-gold-dark",
+                  values.hasRoofBars ? "bg-admin-gold" : "bg-admin-border-strong"
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-5 w-5 rounded-full bg-admin-on-gold shadow transition-all",
+                    values.hasRoofBars ? "ms-auto" : "me-auto"
+                  )}
+                />
+              </button>
+              <span className="text-sm text-admin-muted">
+                {values.hasRoofBars ? t.yes : t.no}
+              </span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>{t.sections.description}</CardTitle>
@@ -957,7 +1224,7 @@ export default function CarForm({
             </Select>
           </Field>
           {locationsFailed ? (
-            <p className="mt-2 text-xs text-amber-700">{t.locationError}</p>
+            <p className="mt-2 text-xs text-admin-warning-ink">{t.locationError}</p>
           ) : locations !== null && locations.length === 0 ? (
             <p className="mt-2 text-xs text-admin-muted">{t.locationEmpty}</p>
           ) : null}
@@ -1001,8 +1268,8 @@ export default function CarForm({
             className={cn(
               "flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors",
               dragActive
-                ? "border-admin-navy-3 bg-admin-navy/5"
-                : "border-admin-line bg-slate-50/40"
+                ? "border-admin-gold bg-admin-gold-soft"
+                : "border-admin-line bg-admin-bg/40"
             )}
           >
             <p className="text-xs text-admin-muted">{t.uploadHint}</p>
@@ -1039,16 +1306,16 @@ export default function CarForm({
           {images.map((image, index) => (
             <div
               key={`${index}-${image.url}`}
-              className="rounded-lg border border-admin-line bg-slate-50/40 p-3"
+              className="rounded-lg border border-admin-line bg-admin-bg/40 p-3"
             >
               <div className="flex flex-col gap-3 sm:flex-row">
-                <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg border border-admin-line bg-slate-100">
+                <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg border border-admin-line bg-admin-bg">
                   <ImagePreview
                     src={image.url.trim()}
                     alt={image.alt || dict.fleet.detail.gallery.alt}
                   />
                   {image.isCover ? (
-                    <span className="absolute bottom-1 start-1 rounded bg-admin-navy px-1.5 py-0.5 text-[10px] font-medium text-white">
+                    <span className="absolute bottom-1 start-1 rounded bg-admin-gold px-1.5 py-0.5 text-[10px] font-medium text-admin-on-gold">
                       {t.primaryImage}
                     </span>
                   ) : null}

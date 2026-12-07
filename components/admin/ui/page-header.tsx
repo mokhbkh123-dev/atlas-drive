@@ -19,7 +19,7 @@ export function PageHeader({
     >
       <div className="min-w-0">
         <h1 className="text-xl font-semibold tracking-tight text-admin-ink sm:text-2xl">
-          <span className="bg-gradient-to-r from-admin-ink via-[#2f3320] to-admin-gold bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-admin-ink via-admin-muted to-admin-gold-dark bg-clip-text text-transparent">
             {title}
           </span>
         </h1>

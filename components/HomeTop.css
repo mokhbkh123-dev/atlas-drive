@@ -5,8 +5,6 @@
     --header-logo-w: clamp(108px, 8.138vw, 160px);
     --header-font: clamp(15px, 1.1076vw, 20px);
     --header-book-height: clamp(40px, 2.9297vw, 56px);
-    --hdr-curve-depth: clamp(20px, 1.5625vw, 30px);
-    --hdr-curve-w: calc(var(--header-pad) + var(--header-logo-w) + 24px);
   }
 
   .gestcar-home-header.site-header > nav {
@@ -35,10 +33,6 @@
 
   .gestcar-home-header.site-header .hdr-rule {
     height: 1.5px;
-  }
-
-  .gestcar-home-header.site-header .hdr-curve {
-    height: calc(var(--hdr-curve-depth) + 2px);
   }
 
   .gestcar-home-hero {

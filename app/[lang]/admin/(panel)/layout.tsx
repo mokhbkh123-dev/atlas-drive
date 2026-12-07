@@ -46,7 +46,7 @@ export default async function PanelLayout({
   ]);
 
   return (
-    <div className="min-h-screen bg-admin-bg text-admin-ink">
+    <div className="admin-app min-h-screen bg-admin-bg text-admin-ink">
       <ToastProvider>
         <AdminShell
           lang={lang}

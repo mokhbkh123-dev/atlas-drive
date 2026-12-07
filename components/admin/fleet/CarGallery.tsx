@@ -31,7 +31,7 @@ export function CarGallery({
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-gray-100">
+        <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-admin-bg">
           {current.url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -50,7 +50,7 @@ export function CarGallery({
                 onClick={() => setActive(idx)}
                 aria-label={img.isCover ? `${coverLabel} — ${img.alt}` : img.alt}
                 className={`relative h-16 w-24 overflow-hidden rounded-md border ${
-                  idx === active ? "border-admin-navy ring-2 ring-admin-navy/20" : "border-admin-line"
+                  idx === active ? "border-admin-gold-dark ring-2 ring-admin-gold-dark" : "border-admin-border-strong"
                 }`}
               >
                 {img.url ? (
@@ -62,7 +62,7 @@ export function CarGallery({
                   />
                 ) : null}
                 {img.isCover ? (
-                  <span className="absolute bottom-0 end-0 rounded-s bg-admin-navy px-1.5 py-0.5 text-[10px] font-medium text-white">
+                  <span className="absolute bottom-0 end-0 rounded-s bg-admin-gold px-1.5 py-0.5 text-[10px] font-medium text-admin-on-gold">
                     {coverLabel}
                   </span>
                 ) : null}

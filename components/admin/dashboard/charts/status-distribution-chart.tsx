@@ -78,7 +78,7 @@ export default function StatusDistributionChart({
                 key={item.status}
                 className={
                   item.count === 0
-                    ? "flex items-center gap-1.5 text-[11px] text-admin-muted/60"
+                    ? "flex items-center gap-1.5 text-[11px] text-admin-muted-2"
                     : "flex items-center gap-1.5 text-[11px] text-admin-muted"
                 }
               >

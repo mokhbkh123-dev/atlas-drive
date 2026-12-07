@@ -3,11 +3,14 @@ import type { Locale } from "../config";
 const fr = {
   /** Car.category values stored in the DB (French canonical values). */
   category: {
-    Sport: "Sport",
-    SUV: "SUV",
+    "Économique": "Économique",
+    Citadine: "Citadine",
+    Compacte: "Compacte",
     Berline: "Berline",
-    Supercar: "Supercar",
-    Utility: "Utilitaire",
+    "SUV / 4x4": "SUV / 4x4",
+    Familiale: "Familiale",
+    Utilitaire: "Utilitaire",
+    Premium: "Premium",
   },
   /** Car.transmission values stored in the DB. */
   transmission: {
@@ -40,6 +43,7 @@ const fr = {
   /** Car.operationalStatus — manual availability, RENTED stays derived. */
   operationalStatus: {
     AVAILABLE: "Disponible",
+    RENTED: "Réservé",
     MAINTENANCE: "En maintenance",
     UNAVAILABLE: "Indisponible",
   },
@@ -130,11 +134,14 @@ export const enums: Record<Locale, typeof fr> = {
   fr,
   en: {
     category: {
-      Sport: "Sport",
-      SUV: "SUV",
+      "Économique": "Economy",
+      Citadine: "City car",
+      Compacte: "Compact",
       Berline: "Sedan",
-      Supercar: "Supercar",
-      Utility: "Utility",
+      "SUV / 4x4": "SUV / 4x4",
+      Familiale: "Family",
+      Utilitaire: "Utility",
+      Premium: "Premium",
     },
     transmission: {
       Automatique: "Automatic",
@@ -162,6 +169,7 @@ export const enums: Record<Locale, typeof fr> = {
     },
     operationalStatus: {
       AVAILABLE: "Available",
+      RENTED: "Reserved",
       MAINTENANCE: "In maintenance",
       UNAVAILABLE: "Unavailable",
     },
@@ -234,11 +242,14 @@ export const enums: Record<Locale, typeof fr> = {
   },
   ar: {
     category: {
-      Sport: "رياضية",
-      SUV: "دفع رباعي",
+      "Économique": "اقتصادية",
+      Citadine: "حضرية",
+      Compacte: "مدمجة",
       Berline: "سيدان",
-      Supercar: "سيارة خارقة",
-      Utility: "نفعية",
+      "SUV / 4x4": "دفع رباعي / 4x4",
+      Familiale: "عائلية",
+      Utilitaire: "نفعية",
+      Premium: "فاخرة",
     },
     transmission: {
       Automatique: "أوتوماتيك",
@@ -266,6 +277,7 @@ export const enums: Record<Locale, typeof fr> = {
     },
     operationalStatus: {
       AVAILABLE: "متاحة",
+      RENTED: "محجوزة",
       MAINTENANCE: "قيد الصيانة",
       UNAVAILABLE: "غير متاحة",
     },

@@ -3,6 +3,7 @@ import { Noto_Sans_Arabic, Poppins } from "next/font/google";
 import "../globals.css";
 import InlineScript from "@/components/InlineScript";
 import LocaleMemory from "@/components/LocaleMemory";
+import { PublicCurrencyProvider } from "@/components/PublicCurrency";
 import ThemeRestore from "@/components/ThemeRestore";
 import { defaultLocale, dirOf, getDict, hasLocale, locales } from "@/i18n";
 
@@ -34,9 +35,17 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dict = getDict(lang);
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+
   return {
+    metadataBase: new URL(baseUrl),
     title: dict.meta.title,
     description: dict.meta.description,
+    openGraph: {
+      siteName: "Nombre Cars",
+      locale: lang === "ar" ? "ar_MA" : lang === "en" ? "en_US" : "fr_FR",
+      type: "website",
+    },
   };
 }
 
@@ -67,7 +76,7 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col">
         <ThemeRestore />
         <LocaleMemory locale={locale} />
-        {children}
+        <PublicCurrencyProvider>{children}</PublicCurrencyProvider>
       </body>
     </html>
   );

@@ -4,8 +4,9 @@ import type { BookingStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireModule } from "@/lib/rbac";
 import { RESERVED_BOOKING_STATUSES } from "@/lib/booking-availability";
-import { dateParam, formatCurrency, formatDate, formatMonth } from "@/lib/utils";
+import { dateParam, formatDate, formatMonth } from "@/lib/utils";
 import { getDict, resolveLocale, tEnum } from "@/i18n";
+import { AdminPrice } from "@/components/admin/Currency";
 
 export const dynamic = "force-dynamic";
 
@@ -95,7 +96,7 @@ export default async function AdminReportsPage({
     }),
   ]);
 
-  const money = (value: number) => formatCurrency(value, lang);
+  const money = (value: number) => <AdminPrice amount={value} lang={lang} />;
   const billable = bookingRows.filter((row) =>
     BILLABLE_STATUSES.includes(row.status)
   );
@@ -167,14 +168,14 @@ export default async function AdminReportsPage({
   ];
 
   const cell = "px-3 py-2 text-xs";
-  const head = "px-3 py-2 text-start text-[11px] font-medium uppercase tracking-wide text-[#8190a1]";
+  const head = "px-3 py-2 text-start text-[11px] font-medium uppercase tracking-wide text-admin-muted-2";
   const num = "px-3 py-2 text-end text-xs tabular-nums";
 
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-lg font-semibold text-[#f4f5f7]">{t.title}</h1>
-        <p className="mt-1 text-xs text-[#8190a1]">{t.subtitle}</p>
+        <h1 className="text-lg font-semibold text-admin-ink">{t.title}</h1>
+        <p className="mt-1 text-xs text-admin-muted-2">{t.subtitle}</p>
       </div>
 
       {/* A plain GET form: the period lives in the URL, so a report is shareable. */}
@@ -184,25 +185,25 @@ export default async function AdminReportsPage({
           name="from"
           defaultValue={fromParam ?? ""}
           aria-label={t.period.from}
-          className="rounded border border-[#202c3a] bg-[#0d141e] px-2 py-1.5 text-xs text-[#b5c0cd]"
+          className="rounded border border-admin-border-strong bg-admin-surface px-2 py-1.5 text-xs text-admin-muted focus:border-admin-gold-dark focus:outline-none focus:ring-2 focus:ring-admin-gold-dark"
         />
         <input
           type="date"
           name="to"
           defaultValue={toParam ?? ""}
           aria-label={t.period.to}
-          className="rounded border border-[#202c3a] bg-[#0d141e] px-2 py-1.5 text-xs text-[#b5c0cd]"
+          className="rounded border border-admin-border-strong bg-admin-surface px-2 py-1.5 text-xs text-admin-muted focus:border-admin-gold-dark focus:outline-none focus:ring-2 focus:ring-admin-gold-dark"
         />
         <button
           type="submit"
-          className="rounded bg-[#e5b94f] px-3 py-1.5 text-xs font-medium text-[#0a0a0a] hover:bg-[#f6d57a]"
+          className="rounded bg-admin-gold px-3 py-1.5 text-xs font-medium text-admin-on-gold hover:bg-admin-gold-light"
         >
           {t.period.apply}
         </button>
         {(fromParam || toParam) && (
           <Link
             href={`/${lang}/admin/reports`}
-            className="rounded border border-[#202c3a] px-3 py-1.5 text-xs text-[#b5c0cd] hover:bg-white/5"
+            className="rounded border border-admin-border-strong px-3 py-1.5 text-xs text-admin-muted hover:bg-admin-bg"
           >
             {t.period.reset}
           </Link>
@@ -210,11 +211,11 @@ export default async function AdminReportsPage({
       </form>
 
       {invalidDates ? (
-        <p className="rounded border border-[#fa655e]/40 bg-[#fa655e]/10 px-3 py-2 text-xs text-[#fa655e]">
+        <p className="rounded border border-admin-danger/40 bg-admin-danger/10 px-3 py-2 text-xs text-admin-danger-ink">
           {t.period.invalidDates}
         </p>
       ) : (
-        <p className="text-xs text-[#8190a1]">
+        <p className="text-xs text-admin-muted-2">
           {t.period.showing
             .replace("{from}", formatDate(start, lang))
             // `end` is exclusive, so the last covered day is the one before it.
@@ -224,22 +225,22 @@ export default async function AdminReportsPage({
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {cards.map((card) => (
-          <div key={card.label} className="rounded-xl border border-[#202c3a] bg-[#0d141e] p-4">
-            <p className="text-sm text-[#8190a1]">{card.label}</p>
-            <p className="mt-1 text-xl font-semibold text-[#f4f5f7]">{card.value}</p>
-            <p className="mt-1 text-[11px] text-[#8190a1]">{card.hint}</p>
+          <div key={card.label} className="rounded-xl border border-admin-line bg-admin-surface p-4">
+            <p className="text-sm text-admin-muted-2">{card.label}</p>
+            <p className="mt-1 text-xl font-semibold text-admin-ink">{card.value}</p>
+            <p className="mt-1 text-[11px] text-admin-muted-2">{card.hint}</p>
           </div>
         ))}
       </div>
 
-      <section className="rounded-xl border border-[#202c3a] bg-[#0d141e]">
-        <h2 className="border-b border-[#202c3a] px-3 py-2.5 text-sm font-semibold text-[#f4f5f7]">
+      <section className="rounded-xl border border-admin-line bg-admin-surface">
+        <h2 className="border-b border-admin-line px-3 py-2.5 text-sm font-semibold text-admin-ink">
           {t.monthly.title}
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="border-b border-[#202c3a]">
+              <tr className="border-b border-admin-line">
                 <th className={head}>{t.monthly.month}</th>
                 <th className={`${head} text-end`}>{t.monthly.bookings}</th>
                 <th className={`${head} text-end`}>{t.monthly.estimated}</th>
@@ -250,24 +251,24 @@ export default async function AdminReportsPage({
             </thead>
             <tbody>
               {monthly.map((row) => (
-                <tr key={row.start.toISOString()} className="border-b border-[#16202c] last:border-0">
+                <tr key={row.start.toISOString()} className="border-b border-admin-line last:border-0">
                   <td className={cell}>{formatMonth(row.start, lang)}</td>
-                  <td className={`${num} text-[#b5c0cd]`}>{row.bookings}</td>
-                  <td className={`${num} text-[#b5c0cd]`}>{money(row.estimated)}</td>
-                  <td className={`${num} text-[#27d99a]`}>{money(row.collected)}</td>
-                  <td className={`${num} text-[#fa655e]`}>{money(row.expenses)}</td>
-                  <td className={`${num} font-medium ${row.net < 0 ? "text-[#fa655e]" : "text-[#f4f5f7]"}`}>
+                  <td className={`${num} text-admin-muted`}>{row.bookings}</td>
+                  <td className={`${num} text-admin-muted`}>{money(row.estimated)}</td>
+                  <td className={`${num} text-admin-success-ink`}>{money(row.collected)}</td>
+                  <td className={`${num} text-admin-danger-ink`}>{money(row.expenses)}</td>
+                  <td className={`${num} font-medium ${row.net < 0 ? "text-admin-danger-ink" : "text-admin-ink"}`}>
                     {money(row.net)}
                   </td>
                 </tr>
               ))}
               <tr>
-                <td className={`${cell} font-semibold text-[#f4f5f7]`}>{t.totals}</td>
-                <td className={`${num} font-semibold text-[#f4f5f7]`}>{bookingRows.length}</td>
-                <td className={`${num} font-semibold text-[#f4f5f7]`}>{money(estimated)}</td>
-                <td className={`${num} font-semibold text-[#27d99a]`}>{money(collected)}</td>
-                <td className={`${num} font-semibold text-[#fa655e]`}>{money(expenses)}</td>
-                <td className={`${num} font-semibold ${collected - expenses < 0 ? "text-[#fa655e]" : "text-[#f4f5f7]"}`}>
+                <td className={`${cell} font-semibold text-admin-ink`}>{t.totals}</td>
+                <td className={`${num} font-semibold text-admin-ink`}>{bookingRows.length}</td>
+                <td className={`${num} font-semibold text-admin-ink`}>{money(estimated)}</td>
+                <td className={`${num} font-semibold text-admin-success-ink`}>{money(collected)}</td>
+                <td className={`${num} font-semibold text-admin-danger-ink`}>{money(expenses)}</td>
+                <td className={`${num} font-semibold ${collected - expenses < 0 ? "text-admin-danger-ink" : "text-admin-ink"}`}>
                   {money(collected - expenses)}
                 </td>
               </tr>
@@ -277,16 +278,16 @@ export default async function AdminReportsPage({
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="rounded-xl border border-[#202c3a] bg-[#0d141e]">
-          <h2 className="border-b border-[#202c3a] px-3 py-2.5 text-sm font-semibold text-[#f4f5f7]">
+        <section className="rounded-xl border border-admin-line bg-admin-surface">
+          <h2 className="border-b border-admin-line px-3 py-2.5 text-sm font-semibold text-admin-ink">
             {t.topCars.title}
           </h2>
           {topCars.length === 0 ? (
-            <p className="px-3 py-4 text-xs text-[#8190a1]">{t.topCars.empty}</p>
+            <p className="px-3 py-4 text-xs text-admin-muted-2">{t.topCars.empty}</p>
           ) : (
             <table className="w-full">
               <thead>
-                <tr className="border-b border-[#202c3a]">
+                <tr className="border-b border-admin-line">
                   <th className={head}>{t.topCars.car}</th>
                   <th className={`${head} text-end`}>{t.topCars.bookings}</th>
                   <th className={`${head} text-end`}>{t.topCars.amount}</th>
@@ -294,10 +295,10 @@ export default async function AdminReportsPage({
               </thead>
               <tbody>
                 {topCars.map((car) => (
-                  <tr key={car.label} className="border-b border-[#16202c] last:border-0">
+                  <tr key={car.label} className="border-b border-admin-line last:border-0">
                     <td className={cell}>{car.label}</td>
-                    <td className={`${num} text-[#b5c0cd]`}>{car.count}</td>
-                    <td className={`${num} text-[#b5c0cd]`}>{money(car.amount)}</td>
+                    <td className={`${num} text-admin-muted`}>{car.count}</td>
+                    <td className={`${num} text-admin-muted`}>{money(car.amount)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -305,16 +306,16 @@ export default async function AdminReportsPage({
           )}
         </section>
 
-        <section className="rounded-xl border border-[#202c3a] bg-[#0d141e]">
-          <h2 className="border-b border-[#202c3a] px-3 py-2.5 text-sm font-semibold text-[#f4f5f7]">
+        <section className="rounded-xl border border-admin-line bg-admin-surface">
+          <h2 className="border-b border-admin-line px-3 py-2.5 text-sm font-semibold text-admin-ink">
             {t.statusSplit.title}
           </h2>
           {statusSplit.length === 0 ? (
-            <p className="px-3 py-4 text-xs text-[#8190a1]">{t.topCars.empty}</p>
+            <p className="px-3 py-4 text-xs text-admin-muted-2">{t.topCars.empty}</p>
           ) : (
             <table className="w-full">
               <thead>
-                <tr className="border-b border-[#202c3a]">
+                <tr className="border-b border-admin-line">
                   <th className={head}>{t.statusSplit.status}</th>
                   <th className={`${head} text-end`}>{t.statusSplit.bookings}</th>
                   <th className={`${head} text-end`}>{t.statusSplit.amount}</th>
@@ -322,10 +323,10 @@ export default async function AdminReportsPage({
               </thead>
               <tbody>
                 {statusSplit.map(([status, row]) => (
-                  <tr key={status} className="border-b border-[#16202c] last:border-0">
+                  <tr key={status} className="border-b border-admin-line last:border-0">
                     <td className={cell}>{tEnum(dict, "bookingStatus", status)}</td>
-                    <td className={`${num} text-[#b5c0cd]`}>{row.count}</td>
-                    <td className={`${num} text-[#b5c0cd]`}>{money(row.amount)}</td>
+                    <td className={`${num} text-admin-muted`}>{row.count}</td>
+                    <td className={`${num} text-admin-muted`}>{money(row.amount)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -334,16 +335,16 @@ export default async function AdminReportsPage({
         </section>
       </div>
 
-      <section className="rounded-xl border border-[#202c3a] bg-[#0d141e]">
-        <h2 className="border-b border-[#202c3a] px-3 py-2.5 text-sm font-semibold text-[#f4f5f7]">
+      <section className="rounded-xl border border-admin-line bg-admin-surface">
+        <h2 className="border-b border-admin-line px-3 py-2.5 text-sm font-semibold text-admin-ink">
           {t.expenseSplit.title}
         </h2>
         {expenseSplit.length === 0 ? (
-          <p className="px-3 py-4 text-xs text-[#8190a1]">{t.expenseSplit.empty}</p>
+          <p className="px-3 py-4 text-xs text-admin-muted-2">{t.expenseSplit.empty}</p>
         ) : (
           <table className="w-full">
             <thead>
-              <tr className="border-b border-[#202c3a]">
+              <tr className="border-b border-admin-line">
                 <th className={head}>{t.expenseSplit.category}</th>
                 <th className={`${head} text-end`}>{t.expenseSplit.count}</th>
                 <th className={`${head} text-end`}>{t.expenseSplit.amount}</th>
@@ -351,10 +352,10 @@ export default async function AdminReportsPage({
             </thead>
             <tbody>
               {expenseSplit.map(([category, row]) => (
-                <tr key={category} className="border-b border-[#16202c] last:border-0">
+                <tr key={category} className="border-b border-admin-line last:border-0">
                   <td className={cell}>{tEnum(dict, "expenseCategory", category)}</td>
-                  <td className={`${num} text-[#b5c0cd]`}>{row.count}</td>
-                  <td className={`${num} text-[#b5c0cd]`}>{money(row.amount)}</td>
+                  <td className={`${num} text-admin-muted`}>{row.count}</td>
+                  <td className={`${num} text-admin-muted`}>{money(row.amount)}</td>
                 </tr>
               ))}
             </tbody>
@@ -362,7 +363,7 @@ export default async function AdminReportsPage({
         )}
       </section>
 
-      <p className="text-[11px] text-[#8190a1]">{t.note}</p>
+      <p className="text-[11px] text-admin-muted-2">{t.note}</p>
     </div>
   );
 }

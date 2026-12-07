@@ -36,11 +36,11 @@ export default async function AdminLocationsPage({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="flex items-center gap-2 text-lg font-semibold text-[#f4f5f7]">
-          <MapPin className="h-5 w-5 text-[#e5b94f]" aria-hidden />
+        <h1 className="flex items-center gap-2 text-lg font-semibold text-admin-ink">
+          <MapPin className="h-5 w-5 text-admin-gold-ink" aria-hidden />
           {dict.locations.title}
         </h1>
-        <p className="mt-1 max-w-3xl text-xs leading-5 text-[#8190a1]">
+        <p className="mt-1 max-w-3xl text-xs leading-5 text-admin-muted-2">
           {dict.locations.subtitle}
         </p>
       </div>

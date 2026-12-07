@@ -3,6 +3,7 @@ import path from "node:path";
 import PDFDocument from "pdfkit";
 
 import { getRentalDays } from "@/lib/booking-pricing";
+import { madToEur } from "@/lib/currency";
 import type { InvoiceLine } from "@/lib/invoicing";
 
 /**
@@ -34,8 +35,8 @@ const SUCCESS_LINE = "#BFE3CB";
 const NEUTRAL_BG = "#F4F2EC";
 const NEUTRAL_LINE = "#DCD6C8";
 
-const LOGO_PATH = path.join(process.cwd(), "public", "brand", "gestcar-logo.png");
-const LOGO_RATIO = 1758 / 895;
+const LOGO_PATH = path.join(process.cwd(), "public", "brand", "nombre-cars-logo.png");
+const LOGO_RATIO = 2172 / 724;
 
 export type InvoicePdfCompany = {
   name?: string;
@@ -71,14 +72,15 @@ export type InvoicePdfInput = {
   company: InvoicePdfCompany;
 };
 
-/** French money, always with a comma and a non-breaking thousands space. */
+/** French money in EUR: stored MAD value is converted, comma decimal, nbsp thousands. */
 function money(value: number, suffix = true): string {
-  const rounded = Math.round((value + Number.EPSILON) * 100) / 100;
+  const eur = madToEur(value);
+  const rounded = Math.round((eur + Number.EPSILON) * 100) / 100;
   const fixed = Math.abs(rounded).toFixed(2);
   const [whole, cents] = fixed.split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
   const sign = rounded < 0 ? "-" : "";
-  return `${sign}${grouped},${cents}${suffix ? " MAD" : ""}`;
+  return `${sign}${grouped},${cents}${suffix ? "\u00A0\u20AC" : ""}`;
 }
 
 function date(value: Date): string {
@@ -281,28 +283,30 @@ function drawHeader(
   logoImage: Buffer | null
 ) {
   doc.save();
+  // Corner pattern: deep over the logo, but the right tail is pulled in
+  // (endpoint x=280) so less black spreads to the right.
   doc.moveTo(0, 0)
     .lineTo(0, 86)
-    .bezierCurveTo(0, 38.5, 147.7, 0, 330, 0)
+    .bezierCurveTo(0, 38.5, 150, 86, 280, 0)
     .lineTo(0, 0)
     .closePath()
     .fill(INK);
   doc.lineWidth(5).strokeColor(GOLD);
-  doc.moveTo(0, 86).bezierCurveTo(0, 38.5, 147.7, 0, 330, 0).stroke();
+  doc.moveTo(0, 86).bezierCurveTo(0, 38.5, 150, 86, 280, 0).stroke();
   doc.restore();
 
   if (logoImage) {
     const width = 104;
     const height = width / LOGO_RATIO;
-    doc.image(logoImage, 30 + (120 - width) / 2, 17 + (60 - height) / 2, {
+    doc.image(logoImage, 8 + (120 - width) / 2, 4 + (60 - height) / 2, {
       width,
       height,
     });
   } else {
-    doc.font("Helvetica-Bold").fontSize(20).fillColor(INK);
-    doc.text("GEST", 40, 32, { lineBreak: false });
-    doc.fillColor(GOLD).text("CAR", 94, 32, { lineBreak: false });
-    doc.font("Helvetica").fontSize(6.4).fillColor(MUTED);
+    doc.font("Helvetica-Bold").fontSize(17).fillColor("#FFFFFF");
+    doc.text("Nombre", 40, 36, { lineBreak: false });
+    doc.fillColor(GOLD).text("Cars", 94, 36, { lineBreak: false });
+    doc.font("Helvetica").fontSize(6.4).fillColor("#F1E3BD");
     doc.text("Location de voitures", 40, 55, { lineBreak: false });
   }
 
@@ -436,12 +440,12 @@ function drawTableHeader(doc: PDFKit.PDFDocument, y: number) {
   doc.font("Helvetica-Bold").fontSize(8.6).fillColor("#FFFFFF");
   doc.text("Désignation", TABLE_X + 8, y + 6.4, { lineBreak: false });
   doc.text("Qté", COL_X.qty, y + 6.4, { width: COL_QTY, align: "center", lineBreak: false });
-  doc.text("P.U. (MAD)", COL_X.unit, y + 6.4, {
+  doc.text("P.U. (€)", COL_X.unit, y + 6.4, {
     width: COL_UNIT - 8,
     align: "right",
     lineBreak: false,
   });
-  doc.text("Montant (MAD)", COL_X.amount, y + 6.4, {
+  doc.text("Montant (€)", COL_X.amount, y + 6.4, {
     width: RIGHT - COL_X.amount - 8,
     align: "right",
     lineBreak: false,
@@ -602,24 +606,13 @@ function drawPaymentsAndTotals(
   doc.restore();
 }
 
-function drawFooter(doc: PDFKit.PDFDocument, logoImage: Buffer | null) {
+function drawFooter(doc: PDFKit.PDFDocument, logoImage: Buffer | null, company: InvoicePdfCompany) {
   doc.save().lineWidth(1).strokeColor(GOLD);
   doc.moveTo(MARGIN, 481).lineTo(136, 481).stroke();
   doc.moveTo(284, 481).lineTo(RIGHT, 481).stroke();
   doc.restore();
 
-  if (logoImage) {
-    const width = 102;
-    const height = width / LOGO_RATIO;
-    doc.image(logoImage, (PAGE_W - width) / 2, 454, { width, height });
-  } else {
-    doc.font("Helvetica-Bold").fontSize(14).fillColor(INK);
-    doc.text("GEST", 168, 462, { lineBreak: false });
-    doc.fillColor(GOLD).text("CAR", 195, 462, { lineBreak: false });
-  }
-  doc.font("Helvetica").fontSize(8.4).fillColor(INK);
-  doc.text("Location de voitures", 0, 523, { width: PAGE_W, align: "center", lineBreak: false });
-
+  // Black swoosh background FIRST
   doc.save();
   doc.moveTo(0, PAGE_H)
     .lineTo(0, 536)
@@ -634,6 +627,32 @@ function drawFooter(doc: PDFKit.PDFDocument, logoImage: Buffer | null) {
     .bezierCurveTo(290, 539, 350, 525, PAGE_W, 531)
     .stroke();
   doc.restore();
+
+  // Logo panel on top of black
+  if (logoImage) {
+    const width = 102;
+    const height = width / LOGO_RATIO;
+    doc.save().roundedRect((PAGE_W - 112) / 2, 451, 112, 40, 8).fill(INK).restore();
+    doc.image(logoImage, (PAGE_W - width) / 2, 454, { width, height });
+  } else {
+    doc.font("Helvetica-Bold").fontSize(12).fillColor(INK);
+    doc.text("Nombre", 168, 464, { lineBreak: false });
+    doc.fillColor(GOLD).text("Cars", 211, 464, { lineBreak: false });
+  }
+
+  // White text ON TOP of black swoosh
+  doc.font("Helvetica").fontSize(8.4).fillColor("#FFFFFF");
+  doc.text("Location de voitures", 0, 523, { width: PAGE_W, align: "center", lineBreak: false });
+
+  // Footer details: place, phone, email
+  const details: string[] = [];
+  details.push("Agadir voiture");
+  if (company.phone) details.push(phoneLabel(company.phone));
+  if (company.email) details.push(company.email);
+  if (details.length) {
+    doc.font("Helvetica").fontSize(7.5).fillColor("#FFFFFF");
+    doc.text(details.join("  ·  "), 0, 548, { width: PAGE_W, align: "center", lineBreak: false });
+  }
 }
 
 function drawContinuationHeader(doc: PDFKit.PDFDocument, input: InvoicePdfInput) {
@@ -672,9 +691,9 @@ export function renderInvoicePdf(input: InvoicePdfInput): Promise<Buffer> {
       bufferPages: true,
       info: {
         Title: `Facture ${input.number}`,
-        Author: input.company.name || "GEST CAR",
+        Author: input.company.name || "Nombre Cars",
         Subject: `Facture ${input.number} — ${input.booking.publicRef}`,
-        Creator: "GEST CAR",
+        Creator: "Nombre Cars",
       },
     });
 
@@ -727,7 +746,7 @@ export function renderInvoicePdf(input: InvoicePdfInput): Promise<Buffer> {
       }
       drawPaymentsAndTotals(doc, input, payY);
 
-      drawFooter(doc, logoImage);
+      drawFooter(doc, logoImage, input.company);
       if (input.status === "VOID") drawVoidWatermark(doc);
 
       doc.end();

@@ -19,6 +19,8 @@ export default function robots(): MetadataRoute.Robots {
         "/admin",
         "/api/",
         ...locales.map((lang) => `/${lang}/booking/confirmation`),
+        ...locales.map((lang) => `/${lang}/sign`),
+        "/sign",
       ],
     },
     sitemap: `${baseUrl}/sitemap.xml`,

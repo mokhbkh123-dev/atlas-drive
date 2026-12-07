@@ -18,30 +18,31 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import { getDict, tEnum, type Locale } from "@/i18n";
-import { formatCurrency, formatDate, formatTime } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/utils";
+import { AdminPrice } from "@/components/admin/Currency";
 import type { AgendaBooking } from "./types";
 
 const STATUS_TONE: Record<string, string> = {
   PENDING:
-    "border border-admin-warning/30 bg-admin-warning/15 text-admin-warning",
+    "border border-admin-warning/30 bg-admin-warning/15 text-admin-warning-ink",
   CONFIRMED:
-    "border border-admin-success/30 bg-admin-success/12 text-admin-success",
+    "border border-admin-success/30 bg-admin-success/12 text-admin-success-ink",
   READY_FOR_PICKUP:
-    "border border-admin-success/30 bg-admin-success/12 text-admin-success",
-  IN_PROGRESS: "border border-[#3b82f6]/30 bg-[#3b82f6]/12 text-[#2563eb] dark:text-[#93c5fd]",
+    "border border-admin-success/30 bg-admin-success/12 text-admin-success-ink",
+  IN_PROGRESS: "border border-admin-info/30 bg-admin-info/12 text-admin-info-ink",
   COMPLETED:
     "border border-admin-line bg-admin-surface-elevated text-admin-muted",
   CANCELLED:
-    "border border-admin-danger/30 bg-admin-danger/12 text-admin-danger",
+    "border border-admin-danger/30 bg-admin-danger/12 text-admin-danger-ink",
   REJECTED:
-    "border border-admin-danger/30 bg-admin-danger/12 text-admin-danger",
+    "border border-admin-danger/30 bg-admin-danger/12 text-admin-danger-ink",
 };
 
 const PAYMENT_TONE: Record<string, string> = {
-  paid: "border border-admin-success/30 bg-admin-success/12 text-admin-success",
-  partial: "border border-admin-warning/30 bg-admin-warning/15 text-admin-warning",
+  paid: "border border-admin-success/30 bg-admin-success/12 text-admin-success-ink",
+  partial: "border border-admin-warning/30 bg-admin-warning/15 text-admin-warning-ink",
   unpaid: "border border-admin-line bg-admin-surface-elevated text-admin-muted",
-  refunded: "border border-[#3b82f6]/30 bg-[#3b82f6]/12 text-[#2563eb] dark:text-[#93c5fd]",
+  refunded: "border border-admin-info/30 bg-admin-info/12 text-admin-info-ink",
 };
 
 export default function AgendaDetailPanel({
@@ -80,7 +81,7 @@ export default function AgendaDetailPanel({
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-admin-gold/25 bg-admin-gold-soft px-3 py-2">
           <span
-            className="font-mono text-[11.5px] font-bold tracking-tight text-admin-gold-dark dark:text-admin-gold"
+            className="font-mono text-[11.5px] font-bold tracking-tight text-admin-gold-ink"
             dir="ltr"
           >
             {booking.ref}
@@ -126,7 +127,7 @@ export default function AgendaDetailPanel({
             )}
           </Row>
           <Row icon={Banknote} label={t.amount} strong>
-            {formatCurrency(booking.total, lang)}
+            <AdminPrice amount={booking.total} lang={lang} />
           </Row>
           <Row icon={Banknote} label={t.payment}>
             <span
@@ -141,7 +142,7 @@ export default function AgendaDetailPanel({
             {booking.contract ? (
               <Link
                 href={`/${lang}/admin/contracts/${booking.contract.id}`}
-                className="inline-flex items-center gap-1 font-semibold text-[#2563eb] hover:underline dark:text-[#93c5fd]"
+                className="inline-flex items-center gap-1 font-semibold text-admin-info-ink hover:underline"
                 dir="ltr"
               >
                 {booking.contract.number}
@@ -165,7 +166,7 @@ export default function AgendaDetailPanel({
         <div className="grid grid-cols-2 gap-2">
           <Link
             href={`/${lang}/admin/bookings/${booking.id}`}
-            className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-admin-line bg-admin-surface px-2 py-1.5 text-[10.5px] font-semibold leading-[13px] text-admin-ink transition-colors hover:border-admin-gold/50 hover:text-admin-gold"
+            className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-admin-border-strong bg-admin-surface px-2 py-1.5 text-[10.5px] font-semibold leading-[13px] text-admin-ink transition-colors hover:border-admin-gold-dark hover:text-admin-gold-ink"
           >
             <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden />
             <span className="text-center">{t.editBooking}</span>
@@ -173,7 +174,7 @@ export default function AgendaDetailPanel({
           {booking.contract ? (
             <Link
               href={`/${lang}/admin/contracts/${booking.contract.id}`}
-              className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-admin-gold/50 bg-admin-gold-soft px-2 py-1.5 text-[10.5px] font-semibold leading-[13px] text-admin-gold-dark transition-colors hover:border-admin-gold dark:text-admin-gold"
+              className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-admin-gold-dark bg-admin-gold-soft px-2 py-1.5 text-[10.5px] font-semibold leading-[13px] text-admin-gold-ink transition-colors hover:border-admin-gold-dark"
             >
               <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden />
               <span className="text-center">{t.viewContract}</span>
@@ -181,7 +182,7 @@ export default function AgendaDetailPanel({
           ) : canGenerate ? (
             <Link
               href={`/${lang}/admin/contracts/new`}
-              className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-admin-gold/50 bg-admin-gold-soft px-2 py-1.5 text-[10.5px] font-semibold leading-[13px] text-admin-gold-dark transition-colors hover:border-admin-gold dark:text-admin-gold"
+              className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-admin-gold-dark bg-admin-gold-soft px-2 py-1.5 text-[10.5px] font-semibold leading-[13px] text-admin-gold-ink transition-colors hover:border-admin-gold-dark"
             >
               <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
               <span className="text-center">{t.generateContract}</span>
@@ -239,7 +240,7 @@ function Row({
   return (
     <div className="flex items-start gap-2 py-[7px] text-[11.5px] leading-4">
       <dt className="flex w-[86px] shrink-0 items-center gap-1.5 text-admin-muted-2">
-        <Icon className="h-3.5 w-3.5 shrink-0 text-admin-gold/80" aria-hidden />
+        <Icon className="h-3.5 w-3.5 shrink-0 text-admin-gold-ink/80" aria-hidden />
         <span className="truncate">{label}</span>
       </dt>
       <dd

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   CalendarDays,
   ChevronDown,
@@ -11,10 +11,10 @@ import {
 } from "lucide-react";
 
 import { getDict, type Locale } from "@/i18n";
-import { groupLocationOptions } from "@/lib/locations";
+import { CITY_AIRPORTS, cityKey } from "@/lib/locations";
 import { TIME_OPTIONS } from "@/lib/utils";
 
-export type SearchOption = { value: string; label: string };
+type SearchOption = { value: string; label: string };
 
 /**
  * Rental search. It filters the fleet listing and carries the whole journey —
@@ -23,7 +23,6 @@ export type SearchOption = { value: string; label: string };
  */
 export default function SearchBar({
   lang,
-  cities,
   initialCategory = "",
   initialCity = "",
   initialReturnCity = "",
@@ -34,7 +33,6 @@ export default function SearchBar({
   variant = "default",
 }: {
   lang: Locale;
-  cities: SearchOption[];
   initialCategory?: string;
   initialCity?: string;
   initialReturnCity?: string;
@@ -47,10 +45,17 @@ export default function SearchBar({
   const dict = getDict(lang);
   const router = useRouter();
 
-  const { airports, cities: towns } = groupLocationOptions(cities, dict.search.airports);
+  const airports = CITY_AIRPORTS.map((airport) => ({
+    value: airport.city,
+    label: dict.search.airports[airport.key],
+  }));
+  const airportCity = (value: string) =>
+    airports.find(
+      (option) => option.value === cityKey(value) || option.label === value.trim()
+    )?.value ?? "";
 
-  const [pickupCity, setPickupCity] = useState(initialCity);
-  const [returnCity, setReturnCity] = useState(initialReturnCity);
+  const [pickupCity, setPickupCity] = useState(() => airportCity(initialCity));
+  const [returnCity, setReturnCity] = useState(() => airportCity(initialReturnCity));
   const [pickupDate, setPickupDate] = useState(initialPickupDate);
   const [pickupTime, setPickupTime] = useState(initialPickupTime || "10:00");
   const [returnDate, setReturnDate] = useState(initialReturnDate);
@@ -59,7 +64,7 @@ export default function SearchBar({
   const [error, setError] = useState("");
 
   const labelOf = (value: string) =>
-    [...airports, ...towns].find((option) => option.value === value)?.label ?? "";
+    airports.find((option) => option.value === value)?.label ?? "";
   const isAirport = (value: string) => airports.some((option) => option.value === value);
 
   const submit = (event: React.FormEvent) => {
@@ -76,8 +81,6 @@ export default function SearchBar({
 
     if (pickupCity) {
       params.set("city", pickupCity);
-      // Airports keep their precise name for the request form; city names are
-      // re-localized on the booking page.
       if (isAirport(pickupCity)) params.set("pickupLocation", labelOf(pickupCity));
     }
     if (returnCity) {
@@ -99,33 +102,54 @@ export default function SearchBar({
   };
 
   if (variant === "hero") {
+    // Refs pour forcer le focus sur les inputs/selects lors du clic sur le label/chevron
+    const pickupCityRef = useRef<HTMLSelectElement>(null);
+    const pickupDateRef = useRef<HTMLInputElement>(null);
+    const pickupTimeRef = useRef<HTMLSelectElement>(null);
+    const returnCityRef = useRef<HTMLSelectElement>(null);
+    const returnDateRef = useRef<HTMLInputElement>(null);
+    const returnTimeRef = useRef<HTMLSelectElement>(null);
+
+    const focusPickupCity = () => pickupCityRef.current?.focus();
+    const focusPickupDate = () => pickupDateRef.current?.focus();
+    const focusPickupTime = () => pickupTimeRef.current?.focus();
+    const focusReturnCity = () => returnCityRef.current?.focus();
+    const focusReturnDate = () => returnDateRef.current?.focus();
+    const focusReturnTime = () => returnTimeRef.current?.focus();
+
     return (
       <form onSubmit={submit} className="booking-bar gestcar-home-booking-bar" noValidate>
-        <label className="booking-field booking-field--pickup">
+        <label
+          className="booking-field booking-field--pickup cursor-pointer"
+          onClick={focusPickupCity}
+        >
           <span className="booking-field-icon">
             <MapPin aria-hidden />
           </span>
           <span className="booking-field-text">
             <span className="booking-field-label">{dict.search.pickupLocation}</span>
             <select
+              ref={pickupCityRef}
               value={pickupCity}
               onChange={(event) => setPickupCity(event.target.value)}
+              onClick={(event) => event.stopPropagation()}
               aria-label={dict.search.pickupLocation}
               className="booking-select"
             >
               <option value="">{dict.search.selectLocation}</option>
               <LocationOptions
                 airports={airports}
-                towns={towns}
                 airportsLabel={dict.search.airportsGroup}
-                townsLabel={dict.search.citiesGroup}
               />
             </select>
           </span>
-          <ChevronDown className="booking-chevron" aria-hidden />
+          <ChevronDown className="booking-chevron cursor-pointer" aria-hidden />
         </label>
 
-        <label className="booking-field booking-field--pdate">
+        <label
+          className="booking-field booking-field--pdate cursor-pointer"
+          onClick={focusPickupDate}
+        >
           <span className="booking-field-icon">
             <CalendarDays aria-hidden />
           </span>
@@ -133,18 +157,22 @@ export default function SearchBar({
             <span className="booking-field-label">{dict.search.pickupDate}</span>
             <span className="booking-date-row">
               <input
+                ref={pickupDateRef}
                 type="date"
                 name="pickupDate"
                 value={pickupDate}
                 onChange={(event) => setPickupDate(event.target.value)}
+                onClick={(event) => event.stopPropagation()}
                 aria-label={dict.search.pickupDate}
                 className="booking-date"
               />
-              <span className="booking-time">
+              <span className="booking-time cursor-pointer" onClick={focusPickupTime}>
                 <Clock className="booking-clock" aria-hidden />
                 <select
+                  ref={pickupTimeRef}
                   value={pickupTime}
                   onChange={(event) => setPickupTime(event.target.value)}
+                  onClick={(event) => event.stopPropagation()}
                   aria-label={dict.search.pickupTime}
                   className="booking-time-select"
                 >
@@ -154,34 +182,40 @@ export default function SearchBar({
               </span>
             </span>
           </span>
-          <ChevronDown className="booking-chevron" aria-hidden />
+          <ChevronDown className="booking-chevron cursor-pointer" aria-hidden />
         </label>
 
-        <label className="booking-field booking-field--return">
+        <label
+          className="booking-field booking-field--return cursor-pointer"
+          onClick={focusReturnCity}
+        >
           <span className="booking-field-icon">
             <MapPin aria-hidden />
           </span>
           <span className="booking-field-text">
             <span className="booking-field-label">{dict.search.dropoffLocation}</span>
             <select
+              ref={returnCityRef}
               value={returnCity}
               onChange={(event) => setReturnCity(event.target.value)}
+              onClick={(event) => event.stopPropagation()}
               aria-label={dict.search.dropoffLocation}
               className="booking-select"
             >
               <option value="">{dict.search.selectLocation}</option>
               <LocationOptions
                 airports={airports}
-                towns={towns}
                 airportsLabel={dict.search.airportsGroup}
-                townsLabel={dict.search.citiesGroup}
               />
             </select>
           </span>
-          <ChevronDown className="booking-chevron" aria-hidden />
+          <ChevronDown className="booking-chevron cursor-pointer" aria-hidden />
         </label>
 
-        <label className="booking-field booking-field--rdate">
+        <label
+          className="booking-field booking-field--rdate cursor-pointer"
+          onClick={focusReturnDate}
+        >
           <span className="booking-field-icon">
             <CalendarDays aria-hidden />
           </span>
@@ -189,21 +223,25 @@ export default function SearchBar({
             <span className="booking-field-label">{dict.search.returnDate}</span>
             <span className="booking-date-row">
               <input
+                ref={returnDateRef}
                 type="date"
                 name="returnDate"
                 value={returnDate}
                 min={pickupDate || undefined}
                 onChange={(event) => setReturnDate(event.target.value)}
+                onClick={(event) => event.stopPropagation()}
                 aria-label={dict.search.returnDate}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? "search-date-error" : undefined}
                 className="booking-date"
               />
-              <span className="booking-time">
+              <span className="booking-time cursor-pointer" onClick={focusReturnTime}>
                 <Clock className="booking-clock" aria-hidden />
                 <select
+                  ref={returnTimeRef}
                   value={returnTime}
                   onChange={(event) => setReturnTime(event.target.value)}
+                  onClick={(event) => event.stopPropagation()}
                   aria-label={dict.search.returnTime}
                   className="booking-time-select"
                 >
@@ -213,7 +251,7 @@ export default function SearchBar({
               </span>
             </span>
           </span>
-          <ChevronDown className="booking-chevron" aria-hidden />
+          <ChevronDown className="booking-chevron cursor-pointer" aria-hidden />
         </label>
 
         <button type="submit" className="booking-submit">
@@ -247,9 +285,7 @@ export default function SearchBar({
             label={dict.search.pickupLocation}
             placeholder={dict.search.selectLocation}
             airports={airports}
-            towns={towns}
             airportsLabel={dict.search.airportsGroup}
-            townsLabel={dict.search.citiesGroup}
           />
         </Field>
 
@@ -280,9 +316,7 @@ export default function SearchBar({
             label={dict.search.dropoffLocation}
             placeholder={dict.search.selectLocation}
             airports={airports}
-            towns={towns}
             airportsLabel={dict.search.airportsGroup}
-            townsLabel={dict.search.citiesGroup}
           />
         </Field>
 
@@ -317,36 +351,19 @@ export default function SearchBar({
 
 function LocationOptions({
   airports,
-  towns,
   airportsLabel,
-  townsLabel,
 }: {
   airports: SearchOption[];
-  towns: SearchOption[];
   airportsLabel: string;
-  townsLabel: string;
 }) {
   return (
-    <>
-      {airports.length > 0 && (
-        <optgroup label={airportsLabel}>
-          {airports.map((option) => (
-            <option key={`airport-${option.value}`} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </optgroup>
-      )}
-      {towns.length > 0 && (
-        <optgroup label={townsLabel}>
-          {towns.map((option) => (
-            <option key={`town-${option.value}`} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </optgroup>
-      )}
-    </>
+    <optgroup label={airportsLabel}>
+      {airports.map((option) => (
+        <option key={`airport-${option.value}`} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </optgroup>
   );
 }
 
@@ -398,18 +415,14 @@ function Select({
   label,
   placeholder,
   airports,
-  towns,
   airportsLabel,
-  townsLabel,
 }: {
   value: string;
   onChange: (value: string) => void;
   label: string;
   placeholder: string;
   airports: SearchOption[];
-  towns: SearchOption[];
   airportsLabel: string;
-  townsLabel: string;
 }) {
   return (
     <span className="relative flex min-w-0 flex-1 items-center">
@@ -420,12 +433,7 @@ function Select({
         className="w-full min-w-0 appearance-none truncate bg-transparent pe-3 text-[11px] font-semibold text-ink focus:outline-none sm:pe-5 sm:text-[13px] lg:text-[13px] xl:text-[17px]"
       >
         <option value="">{placeholder}</option>
-        <LocationOptions
-          airports={airports}
-          towns={towns}
-          airportsLabel={airportsLabel}
-          townsLabel={townsLabel}
-        />
+        <LocationOptions airports={airports} airportsLabel={airportsLabel} />
       </select>
       <ChevronDown
         className="pointer-events-none absolute end-0 h-3 w-3 text-muted sm:h-3.5 sm:w-3.5"

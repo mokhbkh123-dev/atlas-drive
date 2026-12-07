@@ -15,6 +15,7 @@ const fr = {
     lastLogin: "Dernière connexion",
   },
   empty: "Aucun utilisateur trouvé.",
+  historicalEmail: "Identifiant historique",
   status: {
     active: "Actif",
     inactive: "Inactif",
@@ -66,6 +67,7 @@ export const staff: Record<Locale, typeof fr> = {
       lastLogin: "Last sign-in",
     },
     empty: "No user found.",
+    historicalEmail: "Historical login",
     status: {
       active: "Active",
       inactive: "Inactive",
@@ -109,6 +111,7 @@ export const staff: Record<Locale, typeof fr> = {
       lastLogin: "آخر دخول",
     },
     empty: "لا يوجد مستخدم.",
+    historicalEmail: "معرّف دخول تاريخي",
     status: {
       active: "نشط",
       inactive: "غير نشط",

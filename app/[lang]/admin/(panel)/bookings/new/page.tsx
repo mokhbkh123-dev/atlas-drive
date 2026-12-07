@@ -64,7 +64,7 @@ export default async function NewBookingPage({
 
   return (
     <div className="max-w-5xl mx-auto">
-      <BookingForm lang={lang} cars={carsForForm as any} initial={initial} />
+      <BookingForm lang={lang} cars={carsForForm} initial={initial} />
     </div>
   );
 }

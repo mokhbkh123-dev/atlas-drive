@@ -9,8 +9,8 @@ import SignaturePanel from "@/components/sign/SignaturePanel";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Signature du contrat — GEST CAR",
-  description: "Signature électronique sécurisée d'un contrat de location GEST CAR.",
+  title: "Signature du contrat — Nombre Cars",
+  description: "Signature électronique sécurisée d'un contrat de location Nombre Cars.",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };
@@ -21,10 +21,10 @@ function Shell({ children }: { children: React.ReactNode }) {
       <div className="mx-auto w-full max-w-md">
         <div className="mb-6 flex justify-center">
           <Image
-            src="/brand/gestcar-logo.png"
-            alt="GEST CAR"
-            width={1758}
-            height={895}
+            src="/brand/nombre-cars-logo.png"
+            alt="Nombre Cars"
+            width={2172}
+            height={724}
             className="h-12 w-auto"
             priority
           />
@@ -33,8 +33,8 @@ function Shell({ children }: { children: React.ReactNode }) {
           {children}
         </div>
         <p className="mt-5 text-center text-[10.5px] leading-4 text-[#6f8197]">
-          GEST CAR — location de voitures. Page de signature sécurisée, accessible uniquement par le
-          lien transmis au client.
+          Nombre Cars — location de voitures à Agadir. Page de signature sécurisée, accessible
+          uniquement par le lien transmis au client.
         </p>
       </div>
     </main>

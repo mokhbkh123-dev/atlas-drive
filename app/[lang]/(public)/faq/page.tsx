@@ -1,13 +1,35 @@
+import type { Metadata } from "next";
 import { ChevronDown } from "lucide-react";
 
+import DestinationJsonLd from "@/components/DestinationJsonLd";
+import { pageMetadata } from "@/lib/page-metadata";
+import { pageMeta } from "@/i18n/sections/meta";
 import { resolveLocale, getDict } from "@/i18n";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const lang = await resolveLocale(params);
+  const meta = pageMeta[lang].faq;
+  return pageMetadata({ lang, path: "/faq", ...meta });
+}
 
 export default async function FAQPage({ params }: { params: Promise<{ lang: string }> }) {
   const lang = await resolveLocale(params);
   const dict = getDict(lang);
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    url: `${baseUrl}/${lang}/faq`,
+    mainEntity: dict.faq.questions.map((faq) => ({
+      "@type": "Question",
+      name: faq.q,
+      acceptedAnswer: { "@type": "Answer", text: faq.a },
+    })),
+  };
 
   return (
     <div className="bg-cream">
+      <DestinationJsonLd data={faqJsonLd} />
       <section className="relative overflow-hidden border-b border-line bg-cream-2 py-14 sm:py-18">
         <div aria-hidden className="paper-grid absolute inset-0 opacity-70" />
         <div className="container-site relative text-center">

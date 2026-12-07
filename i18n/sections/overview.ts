@@ -2,7 +2,7 @@ import type { Locale } from "../config";
 
 const fr = {
   greeting: {
-    title: "Bienvenue sur GEST CAR",
+    title: "Bienvenue sur Nombre Cars",
     subtitle: "Gestion complète de votre agence de location de voitures",
     cta: "Nouvelle réservation",
     viewBookings: "Voir les réservations",
@@ -24,7 +24,7 @@ const fr = {
   charts: {
     revenue: "Évolution des revenus",
     revenueHint: "Encaissements et réservations par mois",
-    revenueBar: "Encaissé (MAD)",
+    revenueBar: "Encaissé",
     bookingsLine: "Réservations",
     noRevenue: "Aucun paiement encaissé sur la période",
     noRevenueYet: "Aucun encaissement sur la période.",
@@ -88,7 +88,7 @@ export const overview: Record<Locale, typeof fr> = {
   fr,
   en: {
     greeting: {
-      title: "Welcome to GEST CAR",
+      title: "Welcome to Nombre Cars",
       subtitle: "Complete management of your car rental agency",
       cta: "New reservation",
       viewBookings: "View reservations",
@@ -110,7 +110,7 @@ export const overview: Record<Locale, typeof fr> = {
     charts: {
       revenue: "Revenue evolution",
       revenueHint: "Collections and reservations per month",
-      revenueBar: "Collected (MAD)",
+      revenueBar: "Collected",
       bookingsLine: "Reservations",
       noRevenue: "No payment collected in this period",
       noRevenueYet: "No collections in this period.",
@@ -171,7 +171,7 @@ export const overview: Record<Locale, typeof fr> = {
   },
   ar: {
     greeting: {
-      title: "مرحبًا بكم في GEST CAR",
+      title: "مرحبًا بكم في Nombre Cars",
       subtitle: "إدارة متكاملة لوكالة كراء السيارات",
       cta: "حجز جديد",
       viewBookings: "عرض الحجوزات",
@@ -193,7 +193,7 @@ export const overview: Record<Locale, typeof fr> = {
     charts: {
       revenue: "تطور الإيرادات",
       revenueHint: "التحصيلات والحجوزات شهريًا",
-      revenueBar: "المحصل (درهم)",
+      revenueBar: "المحصل",
       bookingsLine: "الحجوزات",
       noRevenue: "لا مدفوعات محصلة خلال الفترة",
       noRevenueYet: "لا تحصيلات خلال هذه الفترة.",

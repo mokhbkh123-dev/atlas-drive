@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 
 import { getDict, tApiError, tEnum, type Locale } from "@/i18n";
-import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { formatDateTime } from "@/lib/utils";
+import { AdminPrice } from "@/components/admin/Currency";
 import { Button, buttonClass } from "@/components/admin/ui";
 import type { AgendaBooking } from "./types";
 
@@ -96,13 +97,13 @@ export default function ReservationPanel({
               {t.title}
             </p>
             <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-admin-muted-2">
-              <span className="font-mono text-admin-gold" dir="ltr">
+              <span className="font-mono text-admin-gold-ink" dir="ltr">
                 {booking.ref}
               </span>
-              <span className="rounded-full bg-white/5 px-1.5 py-0.5">
+              <span className="rounded-full bg-admin-bg px-1.5 py-0.5">
                 {tEnum(dict, "bookingStatus", booking.status)}
               </span>
-              <span className="rounded-full bg-white/5 px-1.5 py-0.5">
+              <span className="rounded-full bg-admin-bg px-1.5 py-0.5">
                 {tEnum(dict, "bookingSource", booking.source)}
               </span>
             </p>
@@ -112,7 +113,7 @@ export default function ReservationPanel({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="rounded-md p-1.5 text-admin-muted hover:bg-white/5 hover:text-admin-ink"
+            className="rounded-md p-1.5 text-admin-muted hover:bg-admin-bg hover:text-admin-ink"
           >
             <X className="h-4 w-4" aria-hidden />
           </button>
@@ -122,7 +123,7 @@ export default function ReservationPanel({
           {status ? (
             <p
               role="alert"
-              className="mb-4 rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-3 py-2 text-xs text-admin-danger"
+              className="mb-4 rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-3 py-2 text-xs text-admin-danger-ink"
             >
               {status}
             </p>
@@ -165,26 +166,26 @@ export default function ReservationPanel({
           <Section icon={Wallet} title={t.sections.finance}>
             <Row
               label={t.fields.dailyPrice}
-              value={formatCurrency(booking.dailyPrice, lang)}
+              value={<AdminPrice amount={booking.dailyPrice} lang={lang} />}
             />
             <Row
               label={t.fields.rentalTotal}
-              value={formatCurrency(booking.total, lang)}
+              value={<AdminPrice amount={booking.total} lang={lang} />}
               strong
             />
-            <Row label={t.fields.deposit} value={formatCurrency(booking.deposit, lang)} />
-            <Row label={t.fields.paid} value={formatCurrency(booking.paid, lang)} />
+            <Row label={t.fields.deposit} value={<AdminPrice amount={booking.deposit} lang={lang} />} />
+            <Row label={t.fields.paid} value={<AdminPrice amount={booking.paid} lang={lang} />} />
             <Row
               label={t.fields.remaining}
-              value={formatCurrency(remaining, lang)}
+              value={<AdminPrice amount={remaining} lang={lang} />}
               tone={remaining <= 0.001 ? "success" : closed ? undefined : "warning"}
             />
             <Row label={t.fields.paymentStatus} value={paymentLabel} />
             {booking.discount > 0 ? (
-              <Row label={t.fields.discount} value={formatCurrency(-booking.discount, lang)} />
+              <Row label={t.fields.discount} value={<AdminPrice amount={-booking.discount} lang={lang} />} />
             ) : null}
             {booking.extrasTotal > 0 ? (
-              <Row label={t.fields.extras} value={formatCurrency(booking.extrasTotal, lang)} />
+              <Row label={t.fields.extras} value={<AdminPrice amount={booking.extrasTotal} lang={lang} />} />
             ) : null}
           </Section>
 
@@ -192,10 +193,10 @@ export default function ReservationPanel({
             {booking.invoice ? (
               <Link
                 href={`/${lang}/admin/invoices/${booking.invoice.id}`}
-                className="flex items-center justify-between gap-3 rounded-lg border border-admin-line px-3 py-2 text-xs text-admin-ink hover:border-admin-gold/60 hover:text-admin-gold"
+                className="flex items-center justify-between gap-3 rounded-lg border border-admin-border-strong px-3 py-2 text-xs text-admin-ink hover:border-admin-gold-dark hover:text-admin-gold-ink"
               >
                 <span className="flex items-center gap-2">
-                  <ReceiptText className="h-3.5 w-3.5 text-admin-gold" aria-hidden />
+                  <ReceiptText className="h-3.5 w-3.5 text-admin-gold-ink" aria-hidden />
                   {t.invoice.replace("{number}", booking.invoice.number)}
                 </span>
                 <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden />
@@ -272,7 +273,7 @@ function Section({
 }) {
   return (
     <section className="mb-5 last:mb-0">
-      <h3 className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-admin-gold">
+      <h3 className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-admin-gold-ink">
         <Icon className="h-3.5 w-3.5" aria-hidden />
         {title}
       </h3>
@@ -290,7 +291,7 @@ function Row({
   dir,
 }: {
   label: string;
-  value: string | null | undefined;
+  value: ReactNode;
   fallback?: string | null;
   strong?: boolean;
   tone?: "success" | "warning";
@@ -312,9 +313,9 @@ function Row({
         dir={dir}
         className={`text-end break-words ${
           tone === "success"
-            ? "text-admin-success"
+            ? "text-admin-success-ink"
             : tone === "warning"
-              ? "text-admin-gold"
+              ? "text-admin-gold-ink"
               : strong
                 ? "font-semibold text-admin-ink"
                 : "text-admin-ink"

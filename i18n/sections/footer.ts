@@ -19,7 +19,7 @@ const fr = {
   faq: "FAQ",
   terms: "Conditions générales",
   privacy: "Politique de confidentialité",
-  address: "Casablanca, Maroc",
+  address: "Agadir, Maroc",
   rights: "Tous droits réservés.",
 };
 
@@ -48,7 +48,7 @@ export const footer: Record<Locale, typeof fr> = {
     faq: "FAQ",
     terms: "Terms and conditions",
     privacy: "Privacy policy",
-    address: "Casablanca, Morocco",
+    address: "Agadir, Morocco",
     rights: "All rights reserved.",
   },
   ar: {
@@ -70,7 +70,7 @@ export const footer: Record<Locale, typeof fr> = {
     faq: "الأسئلة الشائعة",
     terms: "الشروط والأحكام",
     privacy: "سياسة الخصوصية",
-    address: "الدار البيضاء، المغرب",
+    address: "أكادير، المغرب",
     rights: "جميع الحقوق محفوظة.",
   },
 };

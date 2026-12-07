@@ -1,4 +1,18 @@
+import type { Metadata } from "next";
+
+import { pageMetadata } from "@/lib/page-metadata";
+import { pageMeta } from "@/i18n/sections/meta";
 import { getDict, resolveLocale } from "@/i18n";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const lang = await resolveLocale(params);
+  const meta = pageMeta[lang].services;
+  return pageMetadata({ lang, path: "/services", ...meta });
+}
 
 export default async function ServicesPage({
   params,

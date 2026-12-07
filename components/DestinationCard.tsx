@@ -11,6 +11,8 @@ export type DestinationItem = {
   tagline: string;
   desc: string;
   road: string;
+  image?: string | null;
+  imageAlt?: string;
 };
 
 /**
@@ -28,12 +30,12 @@ export default function DestinationCard({
   ctaLabel: string;
   variant?: "grid" | "compact";
 }) {
-  const image = publicAsset(`/destinations/${item.slug}.jpg`);
+  const image = publicAsset(item.image ?? `/destinations/${item.slug}.jpg`);
   const compact = variant === "compact";
 
   return (
     <Link
-      href={`/${lang}/destinations#${item.slug}`}
+      href={`/${lang}/destinations/${item.slug}`}
       className={`group relative isolate block overflow-hidden border border-black/10 bg-forest-deep ${
         compact
           ? "h-[150px] rounded-xl shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] sm:h-[170px]"
@@ -43,7 +45,7 @@ export default function DestinationCard({
       {image ? (
         <Image
           src={image}
-          alt={item.name}
+          alt={item.imageAlt ?? item.name}
           fill
           sizes="(min-width: 1024px) 25vw, 50vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"

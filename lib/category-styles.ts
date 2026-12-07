@@ -10,18 +10,23 @@
  * text) in night mode without this file knowing about either scheme.
  */
 const CATEGORY_BADGE_COLORS: Record<string, string> = {
-  Sport: "var(--badge-sport)",
-  SUV: "var(--badge-suv)",
-  "4x4": "var(--badge-suv)",
+  "Économique": "var(--badge-economy)",
+  Economy: "var(--badge-economy)",
+  Citadine: "var(--badge-economy)",
+  Compacte: "var(--badge-sedan)",
   Berline: "var(--badge-sedan)",
   Sedan: "var(--badge-sedan)",
-  Supercar: "var(--badge-supercar)",
-  Luxury: "var(--badge-luxury)",
-  Premium: "var(--badge-luxury)",
-  Economy: "var(--badge-economy)",
+  "SUV / 4x4": "var(--badge-suv)",
+  SUV: "var(--badge-suv)",
+  "4x4": "var(--badge-suv)",
+  Familiale: "var(--badge-utility)",
   Utilitaire: "var(--badge-utility)",
   Utility: "var(--badge-utility)",
   Van: "var(--badge-utility)",
+  Premium: "var(--badge-luxury)",
+  Luxury: "var(--badge-luxury)",
+  Sport: "var(--badge-luxury)",
+  Supercar: "var(--badge-luxury)",
 };
 
 const DEFAULT_BADGE_COLOR = "var(--badge-default)";

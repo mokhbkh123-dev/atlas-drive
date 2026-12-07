@@ -1,4 +1,5 @@
 import { intlLocaleOf, type Locale } from "@/i18n/config";
+import { convertFromMad, DEFAULT_CURRENCY, type Currency } from "@/lib/currency";
 
 /**
  * `ar-MA` wraps every date/currency segment in U+200F marks, which makes the
@@ -13,14 +14,16 @@ function readable(value: string, locale: Locale): string {
 
 export function formatCurrency(
   amount: number | string | bigint,
-  locale: Locale = "fr"
+  locale: Locale = "fr",
+  currency: Currency = DEFAULT_CURRENCY
 ): string {
   const num = typeof amount === "string" ? parseFloat(amount) : Number(amount);
   return readable(
     new Intl.NumberFormat(intlLocaleOf[locale], {
       style: "currency",
-      currency: "MAD",
-    }).format(num),
+      currency,
+      currencyDisplay: currency === "USD" ? "narrowSymbol" : "symbol",
+    }).format(convertFromMad(num, currency)),
     locale
   );
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import {
@@ -8,14 +9,18 @@ import {
 } from "lucide-react";
 import {
   dateParam,
-  formatCurrency,
   formatDate,
   placeParam,
   timeParam,
   withTime,
   type SearchContext,
 } from "@/lib/utils";
-import { findUnavailableCarIds } from "@/lib/booking-availability";
+import {
+  findCurrentlyUnavailableCarIds,
+  findUnavailableCarIds,
+} from "@/lib/booking-availability";
+import { pageMetadata } from "@/lib/page-metadata";
+import { pageMeta } from "@/i18n/sections/meta";
 import { cityFacets, cityKey } from "@/lib/locations";
 import {
   canonicalEnum,
@@ -26,6 +31,7 @@ import {
   tEnum,
 } from "@/i18n";
 import FleetListingCard from "@/components/FleetListingCard";
+import { PublicPrice } from "@/components/PublicCurrency";
 import FleetFilterBar, { type FilterOption } from "@/components/FleetFilterBar";
 import FleetSortSelect from "@/components/FleetSortSelect";
 import type { CarCardData } from "@/components/CarCard";
@@ -37,6 +43,16 @@ const SEAT_RANGES: Record<string, { gte: number; lte?: number }> = {
   "5-7": { gte: 5, lte: 7 },
   "8+": { gte: 8 },
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const lang = await resolveLocale(params);
+  const meta = pageMeta[lang].cars;
+  return pageMetadata({ lang, path: "/cars", ...meta });
+}
 
 export default async function CarsPage({
   params,
@@ -197,8 +213,8 @@ export default async function CarsPage({
             : { createdAt: "desc" },
   });
 
-  // A chosen period has to hide cars that are already reserved or in the
-  // workshop, otherwise the listing promises a vehicle the agency cannot give.
+  // Unavailable cars stay visible with a red indicator and a disabled booking
+  // action, so visitors can still inspect the fleet and choose another period.
   const pickupAt = withTime(pickupDate, pickupTime);
   const returnAt = withTime(returnDate, returnTime);
   const period =
@@ -207,7 +223,7 @@ export default async function CarsPage({
       : null;
   const unavailable = period
     ? await findUnavailableCarIds(prisma, period)
-    : new Set<string>();
+    : await findCurrentlyUnavailableCarIds(prisma);
 
   // Everything the visitor typed in the search bar follows them to each card,
   // so the request form opens with the same journey they searched.
@@ -221,9 +237,7 @@ export default async function CarsPage({
     returnCity,
     returnLocation,
   };
-  const filtered = period
-    ? matched.filter((car) => !unavailable.has(car.id))
-    : matched;
+  const filtered = matched;
 
   const total = filtered.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -248,8 +262,11 @@ export default async function CarsPage({
       fuelType: car.fuelType,
       seats: car.seats,
       dailyPrice: car.dailyPrice.toString(),
+      dailyPrice1to6: car.dailyPrice1to6 ? car.dailyPrice1to6.toString() : null,
+      dailyPrice7plus: car.dailyPrice7plus ? car.dailyPrice7plus.toString() : null,
       imageUrl: image?.url ?? null,
       imageAlt: image?.alt ?? null,
+      available: !unavailable.has(car.id),
     };
   });
 
@@ -265,7 +282,7 @@ export default async function CarsPage({
     ? Math.max(priceMin + 50, Math.ceil(Math.max(...priceValues) / 50) * 50)
     : 1000;
 
-  const chips: { label: string; href: string }[] = [
+  const chips: { label: React.ReactNode; href: string }[] = [
     ...categories.map((value) => ({
       label: tEnum(dict, "category", value),
       href: buildHref(withoutValue("category", value)),
@@ -285,9 +302,12 @@ export default async function CarsPage({
     ...(maxPrice
       ? [
           {
-            label: dict.cars.priceUpTo.replace(
-              "{price}",
-              formatCurrency(maxPrice, lang)
+            label: (
+              <>
+                {dict.cars.priceUpTo.split("{price}")[0]}
+                <PublicPrice amount={maxPrice} lang={lang} />
+                {dict.cars.priceUpTo.split("{price}")[1]}
+              </>
             ),
             href: buildHref({ maxPrice: null }),
           },
@@ -464,7 +484,7 @@ export default async function CarsPage({
             </span>
             {chips.map((chip) => (
               <Link
-                key={`${chip.label}${chip.href}`}
+                key={chip.href}
                 href={chip.href}
                 className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#536174] transition-colors hover:border-[#FFBF35] hover:text-[#061B34] dark:border-line dark:bg-paper dark:text-muted"
               >

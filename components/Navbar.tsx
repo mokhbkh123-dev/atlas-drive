@@ -6,6 +6,7 @@ import { Fragment, useEffect, useState } from "react";
 import { ArrowUpRight, Mail, Menu, X } from "lucide-react";
 
 import LanguageSwitcher, { CompactLanguageSwitcher } from "@/components/LanguageSwitcher";
+import { PublicCurrencySwitcher } from "@/components/PublicCurrency";
 import ThemeToggle from "@/components/ThemeToggle";
 import { getDict, type Locale } from "@/i18n";
 
@@ -30,7 +31,10 @@ export default function Navbar({ lang }: { lang: Locale }) {
   const navItems = navKeys.map((key) => ({
     href: `/${lang}${navHrefs[key]}`,
     label: dict.navbar[key],
-    active: pathWithoutLocale === (navHrefs[key] || "/"),
+    active:
+      key === "destinations"
+        ? pathWithoutLocale.startsWith("/destinations")
+        : pathWithoutLocale === (navHrefs[key] || "/"),
   }));
 
   useEffect(() => {
@@ -48,7 +52,7 @@ export default function Navbar({ lang }: { lang: Locale }) {
   }, [open]);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 768px)");
+    const desktop = window.matchMedia("(min-width: 1024px)");
     const closeOnDesktop = () => {
       if (desktop.matches) setOpen(false);
     };
@@ -58,21 +62,21 @@ export default function Navbar({ lang }: { lang: Locale }) {
 
   return (
     <>
-      <header className={`site-header sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-[rgba(6,27,51,0.88)] backdrop-blur-[10px] shadow-[0_14px_32px_-30px_rgba(0,0,0,0.9)] lg:border-b-0 lg:bg-[#061B35] ${pathWithoutLocale === "/" ? "gestcar-home-header" : ""}`}>
+      <header className="site-header sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-[rgba(6,27,51,0.88)] backdrop-blur-[10px] shadow-[0_14px_32px_-30px_rgba(0,0,0,0.9)] lg:border-b-0 lg:bg-[#061B35] gestcar-home-header">
       <nav
         aria-label="Main navigation"
         className="relative mx-auto flex h-[60px] w-full max-w-[80rem] items-center justify-between gap-2 px-4 min-[375px]:gap-4 sm:h-[72px] sm:px-6 lg:h-[85px] lg:max-w-none lg:justify-start lg:px-8"
       >
         <Link
           href={`/${lang}`}
-          aria-label="GESTCAR"
+          aria-label="Nombre Cars"
           className="flex shrink-0 items-center"
         >
           <img
-            src="/brand/gestcar-logo.png"
-            alt="GESTCAR"
-            width={1758}
-            height={895}
+            src="/brand/nombre-cars-logo.png"
+            alt="Nombre Cars"
+            width={2172}
+            height={724}
             decoding="async"
             className="h-8 w-auto min-[375px]:h-9 sm:h-[52px] lg:h-[60px] xl:h-[66px] 3xl:h-[70px]"
           />
@@ -116,6 +120,10 @@ export default function Navbar({ lang }: { lang: Locale }) {
             <LanguageSwitcher lang={lang} size="lg" />
           </div>
 
+          <div className="hidden shrink-0 lg:block">
+            <PublicCurrencySwitcher label={dict.common.changeCurrency} />
+          </div>
+
           <div className="header-theme hidden md:block">
             <ThemeToggle lang={lang} large />
           </div>
@@ -137,35 +145,14 @@ export default function Navbar({ lang }: { lang: Locale }) {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? dict.navbar.close : dict.navbar.menu}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white transition-colors hover:border-bronze-light hover:text-bronze-light md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white transition-colors hover:border-bronze-light hover:text-bronze-light lg:hidden"
           >
             {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
           </button>
         </div>
       </nav>
 
-      {/* Navy swell under the logo with the gold hairline continuing straight
-          across the rest of the bar. Width ends before the first menu item. */}
       <div aria-hidden className="hdr-rule hidden" />
-      <svg
-        aria-hidden
-        viewBox="0 0 290 46"
-        preserveAspectRatio="none"
-        className="hdr-curve hidden"
-      >
-        <path
-          d="M0 0 L0 1 C 32 3, 58 26, 105 38 C 135 45, 168 44, 195 36 C 225 27, 255 4, 290 1 L290 0 Z"
-          fill="#061B35"
-        />
-        <path
-          d="M0 1 C 32 3, 58 26, 105 38 C 135 45, 168 44, 195 36 C 225 27, 255 4, 290 1"
-          fill="none"
-          stroke="#E8B54F"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
       </header>
 
       {/* Outside the header so position: fixed is not trapped by the bar. */}
@@ -175,7 +162,7 @@ export default function Navbar({ lang }: { lang: Locale }) {
           role="dialog"
           aria-modal="true"
           aria-label={dict.navbar.menu}
-          className="fixed inset-x-0 bottom-0 top-[60px] z-40 overflow-y-auto bg-forest-deep sm:top-[72px] md:hidden"
+          className="fixed inset-x-0 bottom-0 top-[60px] z-40 overflow-y-auto bg-forest-deep sm:top-[72px] lg:hidden"
         >
           <div className="container-site flex min-h-full flex-col py-6">
             <nav aria-label="Mobile navigation" className="flex flex-col">
@@ -214,6 +201,13 @@ export default function Navbar({ lang }: { lang: Locale }) {
               <ThemeToggle lang={lang} />
             </div>
 
+            <div className="mt-3 flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.04] p-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                {dict.common.changeCurrency}
+              </p>
+              <PublicCurrencySwitcher label={dict.common.changeCurrency} />
+            </div>
+
             <div className="mt-auto space-y-3 pt-8">
               <Link
                 href={`/${lang}/booking`}
@@ -223,13 +217,14 @@ export default function Navbar({ lang }: { lang: Locale }) {
                 {dict.navbar.book}
                 <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
               </Link>
-              <a
-                href="mailto:contact@atlasdrive.ma"
+              <Link
+                href={`/${lang}/contact`}
+                onClick={() => setOpen(false)}
                 className="flex min-h-11 items-center justify-center gap-2 text-sm text-white/55 transition-colors hover:text-bronze-light"
               >
                 <Mail className="h-4 w-4" aria-hidden />
-                contact@atlasdrive.ma
-              </a>
+                {dict.navbar.contact}
+              </Link>
             </div>
           </div>
         </div>

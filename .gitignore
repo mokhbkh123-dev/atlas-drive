@@ -56,3 +56,6 @@ prisma/*.db-journal
 *.zip
 *.db.backup
 *.db.backup.*
+
+.vercel
+.env*

@@ -30,10 +30,12 @@ import type { LucideIcon } from "lucide-react";
 
 import AdminLanguageSwitcher from "./LanguageSwitcher";
 import AdminThemeToggle from "./AdminThemeToggle";
+import { AdminCurrencySwitcher } from "./Currency";
 import NotificationsBell from "./NotificationsBell";
 import GlobalSearch from "./GlobalSearch";
 import Dropdown, { DropdownItem } from "./ui/dropdown";
 import { modulesFor } from "@/lib/access";
+import { displayAccountEmail, displayAccountName } from "@/lib/identity";
 import { getDict, type Locale } from "@/i18n";
 import type { UserRole } from "@prisma/client";
 import { cn } from "./ui/utils";
@@ -57,16 +59,6 @@ type NavKey =
   | "locations"
   | "staff"
   | "settings";
-
-const LEGACY_ACCOUNT_NAMES = new Set(["atlas", "atlas drive", "atlas-drive", "atlasdrive"]);
-
-/** The seeded account was labelled with the old platform name; show a neutral
- * fallback instead of that label, but keep any real user name unchanged. */
-function displayName(name: string | null | undefined): string {
-  const trimmed = (name ?? "").trim();
-  if (!trimmed || LEGACY_ACCOUNT_NAMES.has(trimmed.toLowerCase())) return "Admin";
-  return trimmed;
-}
 
 function initials(name: string): string {
   return (
@@ -98,10 +90,10 @@ const ATLAS_NAV: { key: NavKey; href: string; icon: LucideIcon }[] = [
 function BrandLogo({ className }: { className?: string }) {
   return (
     <img
-      src="/brand/gestcar-logo.png"
-      alt="GEST CAR"
-      width={1758}
-      height={895}
+      src="/brand/nombre-cars-logo.png"
+      alt="Nombre Cars"
+      width={2172}
+      height={724}
       decoding="async"
       className={className}
     />
@@ -125,7 +117,8 @@ export default function AdminShell({
 }) {
   const dict = getDict(lang);
   const t = dict.adminLayout;
-  const accountName = displayName(user.name);
+  const accountName = displayAccountName(user.name);
+  const accountEmail = displayAccountEmail(user.email, t.profile.historicalEmail);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -195,7 +188,7 @@ export default function AdminShell({
                 <Icon
                   className={cn(
                     "h-5 w-5 shrink-0 transition-colors",
-                    active ? "text-[#17191c]" : "text-[#c9a45c] group-hover:text-[#f4c95d]"
+                    active ? "text-admin-on-gold" : "text-admin-gold group-hover:text-admin-gold-light"
                   )}
                   aria-hidden
                 />
@@ -206,7 +199,7 @@ export default function AdminShell({
                       <span
                         className={cn(
                           "ms-auto rounded-full px-2 py-0.5 text-[11px] font-bold",
-                          active ? "bg-black/15 text-[#17191c]" : "bg-[#f4c95d] text-[#17191c]"
+                          active ? "bg-black/15 text-admin-on-gold" : "bg-admin-gold text-admin-on-gold"
                         )}
                       >
                         {badge}
@@ -345,7 +338,7 @@ export default function AdminShell({
               >
                 <Mail className="h-[18px] w-[18px]" aria-hidden />
                 {unreadMessages > 0 ? (
-                  <span className="absolute -top-0.5 -end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#b91c1c] px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -top-0.5 -end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-admin-danger px-1 text-[10px] font-bold text-admin-on-danger">
                     {unreadMessages > 9 ? "9+" : unreadMessages}
                   </span>
                 ) : null}
@@ -354,6 +347,8 @@ export default function AdminShell({
               <div className="hidden sm:block">
                 <AdminLanguageSwitcher lang={lang} />
               </div>
+
+              <AdminCurrencySwitcher label={dict.common.changeCurrency} />
 
               <AdminThemeToggle lang={lang} />
 
@@ -368,7 +363,7 @@ export default function AdminShell({
                     {...attrs}
                     className="ms-1 flex items-center gap-2 rounded-full py-1 ps-1 pe-1.5 transition-colors hover:bg-admin-bg"
                   >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,#f2cf8a,#c58a16)] text-[11px] font-extrabold text-[#17191c] ring-2 ring-white/70 dark:ring-white/10">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,#f2cf8a,#c58a16)] text-[11px] font-extrabold text-admin-on-gold ring-2 ring-admin-line">
                       {initials(accountName)}
                     </span>
                     <span className="hidden flex-col items-start leading-tight xl:flex">
@@ -383,7 +378,7 @@ export default function AdminShell({
                   <>
                     <div className="border-b border-admin-line px-3.5 py-2.5">
                       <p className="truncate text-xs font-semibold text-admin-ink">{accountName}</p>
-                      <p className="truncate text-[11px] text-admin-muted">{user.email}</p>
+                      <p className="truncate text-[11px] text-admin-muted">{accountEmail}</p>
                     </div>
                     <DropdownItem href={`/${lang}/admin/settings`} icon={Settings} onClick={close}>
                       {t.profile.settings}

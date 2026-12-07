@@ -1,9 +1,24 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { formatDateTime } from "@/lib/utils";
+import { PublicPrice } from "@/components/PublicCurrency";
 import { notFound } from "next/navigation";
 import { getDict, resolveLocale, tEnum } from "@/i18n";
 import { buildWhatsAppUrl, getOwnerWhatsAppNumber } from "@/lib/whatsapp";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const lang = await resolveLocale(params);
+  const dict = getDict(lang);
+  return {
+    title: dict.booking.confirmation.successTitle,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function ConfirmationPage({
   params,
@@ -104,7 +119,7 @@ export default async function ConfirmationPage({
             <div className="flex flex-wrap items-center justify-between gap-2 py-4 text-sm">
               <dt className="text-muted">{confirmation.total}</dt>
               <dd className="text-lg font-bold text-bronze-dark">
-                {formatCurrency(Number(booking.totalPrice), lang)}
+                <PublicPrice amount={Number(booking.totalPrice)} lang={lang} />
               </dd>
             </div>
           </dl>

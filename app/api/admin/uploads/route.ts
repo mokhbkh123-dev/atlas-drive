@@ -2,11 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { apiAuth, can } from "@/lib/rbac";
 import { rateLimit } from "@/lib/ratelimit";
-import { isUploadKind, saveUploadedImage, UPLOAD_KINDS, type UploadKind } from "@/lib/uploads";
+import { uploadToBlob, BLOB_FOLDERS, type BlobFolder } from "@/lib/blob";
 import type { ModuleId } from "@/lib/access";
 
-/** Which admin module is allowed to write into each upload folder. */
-const KIND_MODULE: Record<UploadKind, ModuleId> = {
+const KIND_MODULE: Record<string, ModuleId> = {
   car: "fleet",
   site: "settings",
 };
@@ -18,9 +17,8 @@ function badRequest(code: string, message: string) {
 export async function POST(req: NextRequest) {
   const form = await req.formData().catch(() => null);
   const kindParam = form?.get("kind");
-  const kind: UploadKind = isUploadKind(kindParam) ? kindParam : "car";
+  const kind: BlobFolder = (kindParam === "car" || kindParam === "site") ? kindParam : "car";
 
-  // Authorize by destination folder before touching the file body.
   const auth = await apiAuth(KIND_MODULE[kind]);
   if (!auth.ok) return auth.response;
 
@@ -34,31 +32,29 @@ export async function POST(req: NextRequest) {
 
   const file = form?.get("file");
   if (!(file instanceof File)) {
-    return badRequest("NO_FILE", "Aucun fichier recu");
+    return badRequest("NO_FILE", "Aucun fichier reçu");
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const result = await saveUploadedImage(kind, buffer, file.type);
+  const result = await uploadToBlob(kind, buffer, file.type);
   if (!result.ok) {
     return NextResponse.json({ error: result.message, code: result.code }, { status: 400 });
   }
 
   return NextResponse.json(
-    { success: true, url: result.url, bytes: result.bytes },
+    { success: true, url: result.url, bytes: result.size },
     { status: 201 }
   );
 }
 
-/** Lets the form advertise the real cap instead of guessing one. */
 export async function GET() {
   const auth = await apiAuth("fleet");
   if (!auth.ok) return auth.response;
 
   return NextResponse.json({
-    kinds: Object.entries(UPLOAD_KINDS).map(([kind, config]) => ({
-      kind,
-      maxBytes: config.maxBytes,
-      canUpload: can(auth.user.role, KIND_MODULE[kind as UploadKind]),
-    })),
+    kinds: {
+      car: { maxBytes: 5 * 1024 * 1024, canUpload: can(auth.user.role, "fleet") },
+      site: { maxBytes: 2 * 1024 * 1024, canUpload: can(auth.user.role, "settings") },
+    },
   });
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -9,9 +10,21 @@ import {
 } from "lucide-react";
 
 import ContactForm from "@/components/ContactForm";
+import { pageMetadata } from "@/lib/page-metadata";
+import { pageMeta } from "@/i18n/sections/meta";
 import { getDict, resolveLocale } from "@/i18n";
 import { buildWhatsAppUrl, getOwnerWhatsAppNumber } from "@/lib/whatsapp";
 import { readSettings, settingOr } from "@/lib/settings";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const lang = await resolveLocale(params);
+  const meta = pageMeta[lang].contact;
+  return pageMetadata({ lang, path: "/contact", ...meta });
+}
 
 export default async function ContactPage({
   params,
@@ -24,7 +37,7 @@ export default async function ContactPage({
   const whatsappNumber = await getOwnerWhatsAppNumber();
   const settings = await readSettings();
   const address = settingOr(settings, "contact_address", dict.contact.addressValue);
-  const email = settingOr(settings, "contact_email", dict.contact.emailValue);
+  const email = settingOr(settings, "contact_email", "");
   const hours = settingOr(settings, "contact_hours", dict.contact.hoursValue);
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     address
@@ -40,8 +53,8 @@ export default async function ContactPage({
     {
       icon: Mail,
       label: dict.contact.emailLabel,
-      value: email,
-      href: `mailto:${email}`,
+      value: email || dict.contact.emailFallback,
+      href: email ? `mailto:${email}` : null,
     },
     {
       icon: Clock,
@@ -119,7 +132,7 @@ export default async function ContactPage({
                         <a
                           href={buildWhatsAppUrl(
                             whatsappNumber,
-                            `GESTCAR - ${dict.contact.eyebrow}`
+                            `Nombre Cars - ${dict.contact.eyebrow}`
                           )}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -173,7 +186,7 @@ export default async function ContactPage({
                 <ContactForm
                   lang={lang}
                   agencyEmail={email}
-                  subject={`GESTCAR - ${dict.contact.eyebrow}`}
+                  subject={`Nombre Cars - ${dict.contact.eyebrow}`}
                   labels={{
                     intro: dict.booking.subtitle,
                     name: dict.booking.labels.name,

@@ -33,6 +33,7 @@ const fr = {
     title: "Créer un contrat",
     subtitle:
       "Un contrat peut être lié à une réservation (client et véhicule préremplis) ou établi manuellement.",
+    rental: "Location et tarif",
     booking: "Réservation liée",
     noBooking: "Sans réservation",
     customer: "Client",
@@ -159,6 +160,7 @@ const fr = {
     linkExpiresOn: "Lien valable jusqu'au",
     linkExpiredOn: "Lien expiré le",
     downloadSigned: "Télécharger le PDF signé",
+    downloadCertificate: "Télécharger le certificat de signature",
     newVersion: "Nouvelle version",
     signedLocked:
       "Le contrat signé est verrouillé : le PDF conservé n'est plus régénéré. Toute modification substantielle passe par une nouvelle version à faire signer.",
@@ -233,6 +235,7 @@ export const contracts: Record<Locale, typeof fr> = {
       title: "Create a contract",
       subtitle:
         "A contract can be linked to a booking (customer and vehicle prefilled) or created manually.",
+      rental: "Rental & pricing",
       booking: "Linked booking",
       noBooking: "No booking",
       customer: "Customer",
@@ -359,6 +362,7 @@ export const contracts: Record<Locale, typeof fr> = {
       linkExpiresOn: "Link valid until",
       linkExpiredOn: "Link expired on",
       downloadSigned: "Download signed PDF",
+      downloadCertificate: "Download signature certificate",
       newVersion: "New version",
       signedLocked:
         "The signed contract is locked: its stored PDF is never regenerated. Any substantial change goes through a new version that must be signed.",
@@ -429,6 +433,7 @@ export const contracts: Record<Locale, typeof fr> = {
     form: {
       title: "إنشاء عقد",
       subtitle: "يمكن ربط العقد بحجز (تعبئة العميل والمركبة) أو إنشاؤه يدويًا.",
+      rental: "الكراء والسعر",
       booking: "الحجز المرتبط",
       noBooking: "بدون حجز",
       customer: "العميل",
@@ -555,6 +560,7 @@ export const contracts: Record<Locale, typeof fr> = {
       linkExpiresOn: "الرابط صالح حتى",
       linkExpiredOn: "انتهت صلاحية الرابط في",
       downloadSigned: "تحميل PDF الموقّع",
+      downloadCertificate: "تحميل شهادة التوقيع",
       newVersion: "نسخة جديدة",
       signedLocked:
         "العقد الموقّع مقفل: لا يُعاد توليد ملف PDF المحفوظ. أي تعديل جوهري يتم عبر نسخة جديدة يجب توقيعها.",

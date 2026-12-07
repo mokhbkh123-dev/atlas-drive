@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowRight,
+  Baby,
+  Car,
   Check,
   ChevronRight,
   DoorOpen,
@@ -10,11 +13,11 @@ import {
   Gauge,
   ShieldCheck,
   Star,
+  UserPlus,
   Users,
 } from "lucide-react";
 import {
   dateParam,
-  formatCurrency,
   formatDate,
   placeParam,
   timeParam,
@@ -22,7 +25,7 @@ import {
   type SearchContext,
 } from "@/lib/utils";
 import { categoryBadgeColor } from "@/lib/category-styles";
-import { cityFacets, citySelectOptions } from "@/lib/locations";
+import { pageMetadata } from "@/lib/page-metadata";
 import {
   cityParam,
   getDict,
@@ -32,6 +35,7 @@ import {
 } from "@/i18n";
 import CarGallery, { type GalleryImage } from "@/components/CarGallery";
 import CarDetailTabs, { type DetailTab } from "@/components/CarDetailTabs";
+import { PublicPrice } from "@/components/PublicCurrency";
 import SearchBar from "@/components/SearchBar";
 
 function parseFeatures(raw: string | null): string[] {
@@ -46,6 +50,61 @@ function parseFeatures(raw: string | null): string[] {
   } catch {
     return [];
   }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string; slug: string }>;
+}): Promise<Metadata> {
+  const lang = await resolveLocale(params);
+  const { slug } = await params;
+  const dict = getDict(lang);
+  const car = await prisma.car.findFirst({
+    where: { slug, status: "PUBLISHED" },
+    select: {
+      name: true,
+      brand: true,
+      model: true,
+      category: true,
+      seats: true,
+      transmission: true,
+      fuelType: true,
+      images: {
+        select: { url: true, alt: true },
+        orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+        take: 1,
+      },
+    },
+  });
+  if (!car) return {};
+
+  const label = car.name || `${car.brand} ${car.model}`;
+  const category = tEnum(dict, "category", car.category);
+  const transmission = tEnum(dict, "transmission", car.transmission);
+  const fuel = tEnum(dict, "fuel", car.fuelType);
+  const title =
+    lang === "fr"
+      ? `${label} à louer à Agadir | Nombre Cars`
+      : lang === "ar"
+        ? `${label} للكراء في أكادير | Nombre Cars`
+        : `${label} car rental in Agadir | Nombre Cars`;
+  const description =
+    lang === "fr"
+      ? `Louez ${label} à Agadir : ${category}, ${car.seats} places, boîte ${transmission} et carburant ${fuel}. Consultez les caractéristiques et le tarif publié.`
+      : lang === "ar"
+        ? `اكرُوا ${label} في أكادير: ${category}، ${car.seats} مقاعد، ناقل ${transmission} ووقود ${fuel}. راجعوا المواصفات والسعر المنشور.`
+        : `Rent ${label} in Agadir: ${category}, ${car.seats} seats, ${transmission} transmission and ${fuel}. Review its published features and price.`;
+  const image = car.images[0];
+
+  return pageMetadata({
+    lang,
+    path: `/cars/${slug}`,
+    title,
+    description,
+    image: image?.url,
+    imageAlt: image?.alt ?? label,
+  });
 }
 
 export default async function CarDetailPage({
@@ -100,6 +159,9 @@ export default async function CarDetailPage({
 
   const label = car.name || `${car.brand} ${car.model}`;
   const deposit = Number(car.deposit);
+  const dailyPriceMAD = Number(car.dailyPrice);
+  const dailyPrice1to6MAD = car.dailyPrice1to6 ? Number(car.dailyPrice1to6) : dailyPriceMAD;
+  const dailyPrice7plusMAD = car.dailyPrice7plus ? Number(car.dailyPrice7plus) : dailyPriceMAD;
   const images: GalleryImage[] = car.images.map((image) => ({
     src: image.url,
     alt: image.alt || label,
@@ -168,6 +230,12 @@ export default async function CarDetailPage({
           },
         ]
       : []),
+    // Advantages
+    ...(car.hasInsurance ? [{ label: dict.cars.advantageInsurance, value: null as string | null }] : []),
+    ...(car.isExcellentCondition ? [{ label: dict.cars.vehicleCondition, value: null as string | null }] : []),
+    ...(car.hasBabySeat ? [{ label: dict.cars.advantageBabySeat, value: null as string | null }] : []),
+    ...(car.hasSecondDriver ? [{ label: dict.cars.advantageSecondDriver, value: null as string | null }] : []),
+    ...(car.hasRoofBars ? [{ label: dict.cars.advantageRoofBars, value: null as string | null }] : []),
   ];
 
   const tabs: DetailTab[] = [
@@ -289,12 +357,6 @@ export default async function CarDetailPage({
       : []),
   ];
 
-  const agencies = await prisma.location.findMany({
-    where: { isActive: true },
-    select: { id: true, city: true },
-  });
-  const cityOptions = citySelectOptions(cityFacets(agencies), dict.destinations.items);
-
   const specStrip = [
     { icon: Users, text: dict.cars.seatsCount.replace("{seats}", String(car.seats)) },
     { icon: Gauge, text: tEnum(dict, "transmission", car.transmission) },
@@ -357,21 +419,46 @@ export default async function CarDetailPage({
             <div className="rule-gold mt-6" />
 
             <div className="card-site mt-6 p-5 sm:p-6">
-              <p className="flex flex-wrap items-baseline gap-2">
-                <span className="text-3xl font-bold text-ink sm:text-4xl">
-                  {formatCurrency(Number(car.dailyPrice), lang)}
-                </span>
-                <span className="text-sm text-muted">{dict.cars.perDay}</span>
-              </p>
+              {/* Tiered Pricing Display */}
+              <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                {/* 1-6 Days Block */}
+                <div className="fleet-price-block flex-1 min-w-0 rounded-[10px] bg-muted/20 p-3 sm:p-4 text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted">
+                    {dict.cars.pricing1to6}
+                  </p>
+                  <p className="mt-1 flex items-center justify-center gap-1">
+                    <span className="whitespace-nowrap font-display text-[24px] sm:text-[28px] font-extrabold leading-none text-ink">
+                      <PublicPrice amount={dailyPrice1to6MAD} lang={lang} />
+                    </span>
+                    <span className="whitespace-nowrap text-[11px] font-semibold text-muted">
+                      {dict.cars.perDayShort}
+                    </span>
+                  </p>
+                </div>
+                {/* 7+ Days Block */}
+                <div className="fleet-price-block flex-1 min-w-0 rounded-[10px] bg-bronze p-3 sm:p-4 text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink/80">
+                    {dict.cars.pricing7plus}
+                  </p>
+                  <p className="mt-1 flex items-center justify-center gap-1">
+                    <span className="whitespace-nowrap font-display text-[24px] sm:text-[28px] font-extrabold leading-none text-ink">
+                      <PublicPrice amount={dailyPrice7plusMAD} lang={lang} />
+                    </span>
+                    <span className="whitespace-nowrap text-[11px] font-semibold text-ink/80">
+                      {dict.cars.perDayShort}
+                    </span>
+                  </p>
+                </div>
+              </div>
               {/* A zero deposit means the agency has not set one; showing
                   "0,00 MAD" would read as a claim rather than as missing data. */}
               {deposit > 0 && (
-                <p className="mt-2 flex flex-wrap items-baseline gap-2 text-sm">
+                <p className="mt-4 flex flex-wrap items-baseline gap-2 text-sm">
                   <span className="font-semibold text-muted">
                     {dict.cars.featureDeposit}
                   </span>
                   <span className="font-semibold text-ink">
-                    {formatCurrency(deposit, lang)}
+                    <PublicPrice amount={deposit} lang={lang} />
                   </span>
                 </p>
               )}
@@ -414,7 +501,7 @@ export default async function CarDetailPage({
               <p className="mt-5 flex items-start gap-2 border-t border-line pt-4 text-xs leading-5 text-muted">
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest-ink" aria-hidden />
                 <span>
-                  {dict.cars.featureDeposit} — {formatCurrency(deposit, lang)}
+                  {dict.cars.featureDeposit} — <PublicPrice amount={deposit} lang={lang} />
                 </span>
               </p>
             )}
@@ -436,7 +523,6 @@ export default async function CarDetailPage({
           <div className="mt-8">
             <SearchBar
               lang={lang}
-              cities={cityOptions}
               initialCategory={car.category}
               initialCity={searchContext.city ?? ""}
               initialReturnCity={searchContext.returnCity ?? ""}

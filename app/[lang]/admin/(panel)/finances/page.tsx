@@ -4,7 +4,7 @@ import { ArrowDownRight, ArrowUpRight, Scale, Wallet } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireModule } from "@/lib/rbac";
 import { getDict, resolveLocale, tEnum } from "@/i18n";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import {
   Badge,
   Card,
@@ -16,6 +16,7 @@ import {
   TR,
 } from "@/components/admin/ui";
 import ExpenseForm from "@/components/admin/finances/ExpenseForm";
+import { AdminPrice } from "@/components/admin/Currency";
 
 export const dynamic = "force-dynamic";
 
@@ -76,31 +77,32 @@ export default async function AdminFinancesPage({
   const revenueValue = Number(revenue._sum.amount ?? 0);
   const expenseValue = Number(expenseSum._sum.amount ?? 0);
   const net = revenueValue - expenseValue;
+  const money = (value: number) => <AdminPrice amount={value} lang={lang} />;
 
   const kpis = [
     {
       key: "revenue",
       label: t.kpi.revenue,
       hint: t.kpi.revenueHint,
-      value: formatCurrency(revenueValue, lang),
+      value: money(revenueValue),
       icon: ArrowUpRight,
-      tone: "text-admin-success",
+      tone: "text-admin-success-ink",
     },
     {
       key: "expenses",
       label: t.kpi.expenses,
       hint: t.kpi.expensesHint,
-      value: formatCurrency(expenseValue, lang),
+      value: money(expenseValue),
       icon: ArrowDownRight,
-      tone: "text-admin-danger",
+      tone: "text-admin-danger-ink",
     },
     {
       key: "net",
       label: t.kpi.net,
       hint: t.kpi.netHint,
-      value: formatCurrency(net, lang),
+      value: money(net),
       icon: Scale,
-      tone: net >= 0 ? "text-admin-ink" : "text-admin-danger",
+      tone: net >= 0 ? "text-admin-ink" : "text-admin-danger-ink",
     },
   ];
 
@@ -127,7 +129,7 @@ export default async function AdminFinancesPage({
         ))}
         <Link
           href={`/${lang}/admin/payments`}
-          className="ms-auto text-[11px] font-semibold text-admin-gold hover:underline"
+          className="ms-auto text-[11px] font-semibold text-admin-gold-ink hover:underline"
         >
           {dict.payments.title} →
         </Link>
@@ -141,7 +143,7 @@ export default async function AdminFinancesPage({
                 <p className="text-[11px] font-medium text-admin-muted">{kpi.label}</p>
                 <p className={`mt-1 truncate text-lg font-bold ${kpi.tone}`}>{kpi.value}</p>
               </div>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-admin-gold-soft text-admin-gold">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-admin-gold-soft text-admin-gold-ink">
                 <kpi.icon className="h-4 w-4" aria-hidden />
               </span>
             </div>
@@ -161,11 +163,11 @@ export default async function AdminFinancesPage({
         <Card className="overflow-hidden xl:col-span-2">
           <div className="flex items-center justify-between gap-3 border-b border-admin-line px-4 py-3">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-admin-ink">
-              <Wallet className="h-4 w-4 text-admin-gold" aria-hidden />
+              <Wallet className="h-4 w-4 text-admin-gold-ink" aria-hidden />
               {t.table.title}
             </h2>
             <span className="text-[11px] text-admin-muted-2">
-              {formatCurrency(expenseValue, lang)}
+              {money(expenseValue)}
             </span>
           </div>
 
@@ -207,7 +209,7 @@ export default async function AdminFinancesPage({
                       {expense.car ? carLabel(expense.car) : "—"}
                     </TD>
                     <TD className="whitespace-nowrap text-end text-xs font-semibold text-admin-ink">
-                      {formatCurrency(Number(expense.amount), lang)}
+                      {money(Number(expense.amount))}
                     </TD>
                   </TR>
                 ))}

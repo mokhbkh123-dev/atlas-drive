@@ -1,15 +1,15 @@
 /** Shared chart palette (spec §3) and Recharts styling tokens. */
 export const CHART_COLORS = {
-  navy: "#0f0f0f",
-  red: "#c9a961",
-  blue: "#b8943a",
-  teal: "#a88a3a",
-  amber: "#d9b75b",
-  slate: "#6b6f5c",
-  slateLight: "#9b9f8a",
-  line: "#e6e3dc",
-  muted: "#6b6f5c",
-  grid: "#f0ede6",
+  navy: "var(--admin-ink)",
+  red: "var(--admin-danger-ink)",
+  blue: "var(--admin-info)",
+  teal: "var(--admin-chart-teal)",
+  amber: "var(--admin-warning-ink)",
+  slate: "var(--admin-neutral)",
+  slateLight: "var(--admin-muted-2)",
+  line: "var(--admin-line)",
+  muted: "var(--admin-muted)",
+  grid: "var(--admin-line)",
 } as const;
 
 export const AXIS_TICK = { fontSize: 11, fill: CHART_COLORS.muted } as const;
@@ -22,7 +22,7 @@ export const TOOLTIP_PROPS = {
     fontSize: 12,
     padding: "8px 12px",
     color: CHART_COLORS.navy,
-    backgroundColor: "#ffffff",
+    backgroundColor: "var(--admin-surface)",
   },
   labelStyle: {
     color: CHART_COLORS.muted,
@@ -41,7 +41,7 @@ export const STATUS_COLORS: Record<string, string> = {
   PENDING: CHART_COLORS.amber,
   CONFIRMED: CHART_COLORS.blue,
   READY_FOR_PICKUP: CHART_COLORS.teal,
-  IN_PROGRESS: CHART_COLORS.navy,
+  IN_PROGRESS: "var(--admin-success-ink)",
   COMPLETED: CHART_COLORS.slate,
   CANCELLED: CHART_COLORS.slateLight,
   REJECTED: CHART_COLORS.red,

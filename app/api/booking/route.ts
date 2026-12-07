@@ -136,6 +136,7 @@ export async function POST(req: NextRequest) {
     // Check availability and reserve atomically: two concurrent requests for
     // the same vehicle must not both pass the overlap scan.
     const booking = await prisma.$transaction(async (tx) => {
+      await tx.car.update({ where: { id: carId }, data: { updatedAt: new Date() } });
       const conflict = await findPeriodConflict(tx, {
         carId,
         pickupAt: pickup,
@@ -186,6 +187,15 @@ export async function POST(req: NextRequest) {
         {
           code: "CAR_IN_MAINTENANCE",
           error: "Ce véhicule est en maintenance pour ces dates",
+        },
+        { status: 400 }
+      );
+    }
+    if (error instanceof Error && error.message === "CAR_UNAVAILABLE") {
+      return NextResponse.json(
+        {
+          code: "CAR_UNAVAILABLE",
+          error: "Véhicule non disponible",
         },
         { status: 400 }
       );

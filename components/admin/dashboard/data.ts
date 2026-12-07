@@ -3,6 +3,7 @@ import "server-only";
 import type { BookingSource, BookingStatus } from "@prisma/client";
 
 import { intlLocaleOf, type Locale } from "@/i18n";
+import { displayAccountName } from "@/lib/identity";
 import { prisma } from "@/lib/prisma";
 
 import {
@@ -581,7 +582,7 @@ export async function getDashboardData(
       id: entry.id,
       action: entry.action,
       summary: entry.summary ?? entry.action,
-      actor: entry.user?.name ?? (entry.userLabel === "system" ? "" : label),
+      actor: displayAccountName(entry.user?.name ?? (entry.userLabel === "system" ? "" : label)),
       createdAt: entry.createdAt.toISOString(),
     };
   });

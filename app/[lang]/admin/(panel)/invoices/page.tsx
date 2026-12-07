@@ -5,8 +5,9 @@ import type { InvoiceStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireModule } from "@/lib/rbac";
 import { getDict, resolveLocale, tEnum } from "@/i18n";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { Badge, Card, EmptyState, Table, TD, TH, TR, inputClass, type BadgeTone } from "@/components/admin/ui";
+import { AdminPrice } from "@/components/admin/Currency";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,7 @@ export default async function AdminInvoicesPage({
     <div className="space-y-5">
       <div>
         <h1 className="flex items-center gap-2 text-lg font-semibold text-admin-ink">
-          <FileText className="h-5 w-5 text-admin-gold" aria-hidden />
+          <FileText className="h-5 w-5 text-admin-gold-ink" aria-hidden />
           {t.title}
         </h1>
         <p className="mt-1 max-w-3xl text-xs leading-5 text-admin-muted-2">{t.subtitle}</p>
@@ -112,14 +113,14 @@ export default async function AdminInvoicesPage({
         />
         <button
           type="submit"
-          className="rounded-lg bg-admin-gold px-3 py-1.5 text-xs font-semibold text-admin-bg hover:bg-[#f6d57a]"
+          className="rounded-lg bg-admin-gold px-3 py-1.5 text-xs font-semibold text-admin-on-gold hover:bg-admin-gold-light"
         >
           {t.filters.apply}
         </button>
         {isFiltered ? (
           <Link
             href={`/${lang}/admin/invoices`}
-            className="rounded-lg border border-admin-line px-3 py-1.5 text-xs text-admin-muted hover:bg-white/5"
+            className="rounded-lg border border-admin-border-strong px-3 py-1.5 text-xs text-admin-muted hover:bg-admin-bg"
           >
             {t.filters.reset}
           </Link>
@@ -162,7 +163,7 @@ export default async function AdminInvoicesPage({
                     {formatDate(invoice.issuedAt, lang)}
                   </TD>
                   <TD className="text-end text-xs font-medium text-admin-ink">
-                    {formatCurrency(Number(invoice.total), lang)}
+                    <AdminPrice amount={Number(invoice.total)} lang={lang} />
                   </TD>
                   <TD>
                     <Badge tone={statusTone[invoice.status]}>
@@ -172,7 +173,7 @@ export default async function AdminInvoicesPage({
                   <TD className="text-end">
                     <Link
                       href={`/${lang}/admin/invoices/${invoice.id}`}
-                      className="text-xs text-admin-gold hover:underline"
+                      className="text-xs text-admin-gold-ink hover:underline"
                     >
                       {t.table.details}
                     </Link>
@@ -184,12 +185,12 @@ export default async function AdminInvoicesPage({
           <div className="mt-4 grid gap-3 border-t border-admin-line pt-4 text-xs sm:grid-cols-2">
             <div className="flex items-center justify-between">
               <span className="text-admin-muted">{t.document.total}</span>
-              <span className="font-medium text-admin-ink">{formatCurrency(billed, lang)}</span>
+              <span className="font-medium text-admin-ink"><AdminPrice amount={billed} lang={lang} /></span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-admin-muted">{t.document.paid}</span>
               <span className="font-medium text-admin-ink">
-                {formatCurrency(collected, lang)}
+                <AdminPrice amount={collected} lang={lang} />
               </span>
             </div>
           </div>

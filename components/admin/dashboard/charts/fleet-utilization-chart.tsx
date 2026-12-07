@@ -65,7 +65,7 @@ export default function FleetUtilizationChart({
                 cy="64"
                 r={radius}
                 fill="none"
-                stroke="#e8edf7"
+                stroke="var(--admin-line)"
                 strokeWidth="11"
               />
               <circle
@@ -119,7 +119,7 @@ export default function FleetUtilizationChart({
                 className={cn(
                   "inline-flex items-center gap-0.5 font-semibold",
                   direction === "up"
-                    ? "text-emerald-600"
+                    ? "text-admin-success-ink"
                     : direction === "down"
                       ? "text-admin-red"
                       : "text-admin-muted"

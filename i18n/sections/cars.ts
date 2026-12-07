@@ -20,7 +20,7 @@ const fr = {
   applyFilters: "Appliquer",
   resetShort: "Réinitialiser",
   budgetMax: "Budget maximum",
-  availableCount: "{count} véhicules disponibles",
+  availableCount: "{count} véhicules",
   sortRelevance: "Pertinence",
   resetFilters: "Réinitialiser les filtres",
   carType: "Type de véhicule",
@@ -71,6 +71,43 @@ const fr = {
   bookCta: "Réserver",
   bookRideTitle: "Réservez votre trajet",
   bookRideText: "Une réservation rapide et simple en quelques clics.",
+
+  // --- New vehicle card elements (FleetListingCard, CarCard) ---
+  vehicleCondition: "Véhicule en très bon état",
+  pricing1to6: "1 à 6 jours",
+  pricing7plus: "7 jours et +",
+  advantageInsurance: "Assurance tous risques incluse",
+  advantageBabySeat: "Siège bébé gratuit",
+  advantageSecondDriver: "Deuxième conducteur gratuit",
+  advantageRoofBars: "Porte-planches de surf gratuit",
+  perDayShort: "/jour",
+
+  // --- Admin fleet form fields ---
+  fields: {
+    hasInsurance: "Assurance tous risques",
+    isExcellentCondition: "Véhicule en excellent état",
+    hasBabySeat: "Siège bébé",
+    hasSecondDriver: "Deuxième conducteur",
+    hasRoofBars: "Barres de toit",
+  },
+
+  // --- Admin fleet form sections ---
+  sections: {
+    identity: "Identité",
+    identityHint: "Marque, modèle, nom et catégorie du véhicule.",
+    specs: "Caractéristiques",
+    specsHint: "Année, transmission, carburant, places, portes, climatisation, kilométrage.",
+    pricing: "Tarifs",
+    pricingHint: "Prix journalier, hebdomadaire, mensuel, caution et tarifs dégressifs.",
+    features: "Équipements",
+    featuresHint: "Liste des équipements (GPS, Bluetooth, etc.).",
+    description: "Description",
+    advantages: "Avantages",
+    advantagesHint: "Cochez les avantages inclus avec ce véhicule.",
+    location: "Agence",
+    status: "Statut",
+    statusHint: "État de publication et disponibilité opérationnelle.",
+  },
 };
 
 /**
@@ -99,7 +136,7 @@ export const cars: Record<Locale, typeof fr> = {
     applyFilters: "Apply",
     resetShort: "Reset",
     budgetMax: "Maximum budget",
-    availableCount: "{count} vehicles available",
+    availableCount: "{count} vehicles",
     sortRelevance: "Relevance",
     resetFilters: "Reset Filters",
     carType: "Car Type",
@@ -149,6 +186,43 @@ export const cars: Record<Locale, typeof fr> = {
     bookCta: "Book Now",
     bookRideTitle: "Book Your Ride",
     bookRideText: "Quick and easy reservation in just a few steps.",
+
+    // --- New vehicle card elements (FleetListingCard, CarCard) ---
+    vehicleCondition: "Vehicle in excellent condition",
+    pricing1to6: "1 to 6 days",
+    pricing7plus: "7 days and +",
+    advantageInsurance: "Full insurance included",
+    advantageBabySeat: "Free baby seat",
+    advantageSecondDriver: "Free second driver",
+    advantageRoofBars: "Free roof bars",
+    perDayShort: "/day",
+
+    // --- Admin fleet form fields ---
+    fields: {
+      hasInsurance: "Full insurance",
+      isExcellentCondition: "Vehicle in excellent condition",
+      hasBabySeat: "Baby seat",
+      hasSecondDriver: "Second driver",
+      hasRoofBars: "Roof bars",
+    },
+
+    // --- Admin fleet form sections ---
+    sections: {
+      identity: "Identity",
+      identityHint: "Brand, model, name and category of the vehicle.",
+      specs: "Specifications",
+      specsHint: "Year, transmission, fuel, seats, doors, air conditioning, mileage.",
+      pricing: "Pricing",
+      pricingHint: "Daily, weekly, monthly price, deposit and tiered pricing.",
+      features: "Features",
+      featuresHint: "List of features (GPS, Bluetooth, etc.).",
+      description: "Description",
+      advantages: "Advantages",
+      advantagesHint: "Check the advantages included with this vehicle.",
+      location: "Location",
+      status: "Status",
+      statusHint: "Publication state and operational availability.",
+    },
   },
   ar: {
     eyebrow: "مجموعتنا",
@@ -169,7 +243,7 @@ export const cars: Record<Locale, typeof fr> = {
     applyFilters: "تطبيق",
     resetShort: "إعادة تعيين",
     budgetMax: "الحد الأقصى للميزانية",
-    availableCount: "{count} سيارات متاحة",
+    availableCount: "{count} سيارات",
     sortRelevance: "الأنسب",
     resetFilters: "إعادة تعيين التصفية",
     carType: "نوع السيارة",
@@ -219,5 +293,42 @@ export const cars: Record<Locale, typeof fr> = {
     bookCta: "احجز الآن",
     bookRideTitle: "احجز رحلتك",
     bookRideText: "حجز سريع وسهل في خطوات قليلة.",
+
+    // --- New vehicle card elements (FleetListingCard, CarCard) ---
+    vehicleCondition: "السيارة في حالة ممتازة",
+    pricing1to6: "1 إلى 6 أيام",
+    pricing7plus: "7 أيام وأكثر",
+    advantageInsurance: "تأمين شامل مشمول",
+    advantageBabySeat: "مقعد أطفال مجاني",
+    advantageSecondDriver: "سائق ثاني مجاني",
+    advantageRoofBars: "حامل سقف مجاني",
+    perDayShort: "/يوم",
+
+    // --- Admin fleet form fields ---
+    fields: {
+      hasInsurance: "تأمين شامل",
+      isExcellentCondition: "السيارة في حالة ممتازة",
+      hasBabySeat: "مقعد أطفال",
+      hasSecondDriver: "سائق ثاني",
+      hasRoofBars: "حامل سقف",
+    },
+
+    // --- Admin fleet form sections ---
+    sections: {
+      identity: "الهوية",
+      identityHint: "العلامة التجارية، الموديل، الاسم وفئة السيارة.",
+      specs: "المواصفات",
+      specsHint: "السنة، ناقل الحركة، الوقود، المقاعد، الأبواب، التكييف، الكيلومترات.",
+      pricing: "التسعير",
+      pricingHint: "السعر اليومي، الأسبوعي، الشهري، الضمان والتسعير التدريجي.",
+      features: "المعدات",
+      featuresHint: "قائمة المعدات (GPS، بلوتوث، إلخ).",
+      description: "الوصف",
+      advantages: "المزايا",
+      advantagesHint: "حدد المزايا المشمولة مع هذه السيارة.",
+      location: "الوكالة",
+      status: "الحالة",
+      statusHint: "حالة النشر والتوفر التشغيلي.",
+    },
   },
 };

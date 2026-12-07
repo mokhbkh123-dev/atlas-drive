@@ -19,27 +19,28 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import { getDict, tApiError, tEnum, type Locale } from "@/i18n";
-import { formatCurrency, formatDate, formatDateTime, formatTime } from "@/lib/utils";
+import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 import { ConfirmDialog, Dropdown, DropdownDivider, DropdownItem } from "@/components/admin/ui";
 import ReservationPanel from "@/components/admin/agenda/ReservationPanel";
 import type { AgendaBooking } from "@/components/admin/agenda/types";
+import { AdminPrice } from "@/components/admin/Currency";
 import type { PaymentState, ReservationRow } from "./types";
 
 const STATUS_PILL: Record<string, string> = {
-  PENDING: "border-admin-warning/30 bg-admin-warning/10 text-admin-warning",
-  CONFIRMED: "border-admin-success/30 bg-admin-success/10 text-admin-success",
-  READY_FOR_PICKUP: "border-admin-success/30 bg-admin-success/10 text-admin-success",
-  IN_PROGRESS: "border-sky-400/30 bg-sky-400/10 text-sky-600 dark:text-sky-300",
+  PENDING: "border-admin-warning/30 bg-admin-warning/10 text-admin-warning-ink",
+  CONFIRMED: "border-admin-success/30 bg-admin-success/10 text-admin-success-ink",
+  READY_FOR_PICKUP: "border-admin-success/30 bg-admin-success/10 text-admin-success-ink",
+  IN_PROGRESS: "border-admin-info/30 bg-admin-info/10 text-admin-info-ink",
   COMPLETED: "border-admin-line bg-admin-bg text-admin-muted",
-  REJECTED: "border-admin-danger/30 bg-admin-danger/10 text-admin-danger",
-  CANCELLED: "border-admin-danger/30 bg-admin-danger/10 text-admin-danger",
+  REJECTED: "border-admin-danger/30 bg-admin-danger/10 text-admin-danger-ink",
+  CANCELLED: "border-admin-danger/30 bg-admin-danger/10 text-admin-danger-ink",
 };
 
 const PAYMENT_PILL: Record<PaymentState, string> = {
-  paid: "border-admin-success/30 bg-admin-success/10 text-admin-success",
-  partial: "border-admin-warning/30 bg-admin-warning/10 text-admin-warning",
+  paid: "border-admin-success/30 bg-admin-success/10 text-admin-success-ink",
+  partial: "border-admin-warning/30 bg-admin-warning/10 text-admin-warning-ink",
   unpaid: "border-admin-line bg-admin-bg text-admin-muted",
-  refunded: "border-sky-400/30 bg-sky-400/10 text-sky-600 dark:text-sky-300",
+  refunded: "border-admin-info/30 bg-admin-info/10 text-admin-info-ink",
 };
 
 function Pill({ tone, children }: { tone: string; children: React.ReactNode }) {
@@ -211,7 +212,7 @@ export default function ReservationsTable({
       {error ? (
         <p
           role="alert"
-          className="border-b border-admin-danger/30 bg-admin-danger/10 px-4 py-2.5 text-xs text-admin-danger"
+          className="border-b border-admin-danger/30 bg-admin-danger/10 px-4 py-2.5 text-xs text-admin-danger-ink"
         >
           {error}
         </p>
@@ -247,7 +248,7 @@ export default function ReservationsTable({
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={8} className="px-4 py-14 text-center">
-                  <CalendarSearch className="mx-auto h-8 w-8 text-admin-gold/70" aria-hidden />
+                  <CalendarSearch className="mx-auto h-8 w-8 text-admin-gold-ink" aria-hidden />
                   <p className="mt-2 text-sm font-semibold text-admin-ink">{t.table.emptyTitle}</p>
                   <p className="mx-auto mt-1 max-w-sm text-xs text-admin-muted">{t.table.emptyHint}</p>
                 </td>
@@ -262,7 +263,7 @@ export default function ReservationsTable({
                 return (
                   <tr
                     key={row.id}
-                    className="border-b border-admin-line/70 align-middle transition-colors last:border-b-0 hover:bg-admin-gold-soft/40 dark:hover:bg-white/[0.03]"
+                    className="border-b border-admin-line/70 align-middle transition-colors last:border-b-0 hover:bg-admin-gold-soft/40"
                   >
                     <td className="px-3 py-3">
                       <p className="whitespace-nowrap text-[12px] font-bold leading-4 text-admin-ink" dir="ltr">
@@ -274,7 +275,7 @@ export default function ReservationsTable({
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#f2cf8a,#c58a16)] text-[10px] font-extrabold text-[#17191c]">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#f2cf8a,#c58a16)] text-[10px] font-extrabold text-admin-on-gold">
                           {initialsOf(row.customerName)}
                         </span>
                         <div className="min-w-0">
@@ -316,7 +317,7 @@ export default function ReservationsTable({
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex items-start gap-1.5">
-                        <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-admin-gold" aria-hidden />
+                        <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-admin-gold-ink" aria-hidden />
                         <div className="min-w-0">
                           <p className="whitespace-nowrap text-[11.5px] font-medium text-admin-ink" dir="ltr">
                             {formatDate(row.pickupIso, lang)} → {formatDate(row.returnIso, lang)}
@@ -328,7 +329,7 @@ export default function ReservationsTable({
                       </div>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-[12px] font-bold text-admin-ink">
-                      {formatCurrency(row.total, lang)}
+                      <AdminPrice amount={row.total} lang={lang} />
                     </td>
                     <td className="px-3 py-3">
                       <Pill tone={STATUS_PILL[row.status] ?? STATUS_PILL.COMPLETED}>
@@ -345,7 +346,7 @@ export default function ReservationsTable({
                           onClick={() => setSelected(row)}
                           title={t.table.view}
                           aria-label={`${t.table.view} — ${row.ref}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-admin-line text-admin-muted transition-colors hover:border-admin-gold/50 hover:text-admin-gold"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-admin-border-strong text-admin-muted transition-colors hover:border-admin-gold-dark hover:text-admin-gold-ink"
                         >
                           <Eye className="h-4 w-4" aria-hidden />
                         </button>
@@ -353,7 +354,7 @@ export default function ReservationsTable({
                           href={`/${lang}/admin/bookings/${row.id}`}
                           title={t.table.edit}
                           aria-label={`${t.table.edit} — ${row.ref}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-admin-line text-admin-muted transition-colors hover:border-admin-gold/50 hover:text-admin-gold"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-admin-border-strong text-admin-muted transition-colors hover:border-admin-gold-dark hover:text-admin-gold-ink"
                         >
                           <Pencil className="h-3.5 w-3.5" aria-hidden />
                         </Link>
@@ -368,7 +369,7 @@ export default function ReservationsTable({
                                 {...attrs}
                                 title={t.table.more}
                                 aria-label={`${t.table.more} — ${row.ref}`}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-admin-line text-admin-muted transition-colors hover:border-admin-gold/50 hover:text-admin-gold"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-admin-border-strong text-admin-muted transition-colors hover:border-admin-gold-dark hover:text-admin-gold-ink"
                               >
                                 <MoreVertical className="h-4 w-4" aria-hidden />
                               </button>
@@ -381,7 +382,7 @@ export default function ReservationsTable({
                                     {index > 0 ? <DropdownDivider /> : null}
                                     <DropdownItem
                                       icon={action.icon}
-                                      className={action.destructive ? "text-admin-danger" : undefined}
+                                      className={action.destructive ? "text-admin-danger-ink" : undefined}
                                       onClick={() => {
                                         close();
                                         setPending({ row, action });

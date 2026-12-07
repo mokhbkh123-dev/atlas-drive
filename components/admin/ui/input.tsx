@@ -3,7 +3,7 @@
 import { cn } from "./utils";
 
 export const inputClass =
-  "w-full rounded-lg border border-admin-line bg-admin-surface px-3 py-2 text-sm text-admin-ink placeholder:text-admin-muted/60 focus:border-admin-gold focus:outline-none focus:ring-2 focus:ring-admin-gold/20 disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-lg border border-admin-border-strong bg-admin-surface px-3 py-2 text-sm text-admin-ink placeholder:text-admin-muted-2 focus:border-admin-gold-dark focus:outline-none focus:ring-2 focus:ring-admin-gold-dark disabled:cursor-not-allowed disabled:opacity-50";
 
 export function Label({
   className,
@@ -67,7 +67,7 @@ export function Field({
         <p className="mt-1 text-xs text-admin-muted">{hint}</p>
       ) : null}
       {error ? (
-        <p role="alert" className="mt-1 text-xs font-medium text-admin-danger">
+        <p role="alert" className="mt-1 text-xs font-medium text-admin-danger-ink">
           {error}
         </p>
       ) : null}

@@ -2,6 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import PDFDocument from "pdfkit";
 
+import { CONTRACT_TERMS, type ContractTermsArticle } from "@/lib/contract-terms";
+import { madToEur } from "@/lib/currency";
+
 /**
  * A4 portrait rental agreement, redrawn as a real printable document.
  *
@@ -34,8 +37,30 @@ const LINE = "#DCD6C8";
 const MUTED = "#5F594C";
 const DAMAGE = "#A3231C";
 
-const LOGO_PATH = path.join(process.cwd(), "public", "brand", "gestcar-logo.png");
-const LOGO_RATIO = 1758 / 895;
+const LOGO_PATH = path.join(process.cwd(), "public", "brand", "nombre-cars-logo.png");
+const PRINT_LOGO_PATH = path.join(process.cwd(), "public", "brand", "nombre-cars-logo-print.png");
+const ARABIC_FONT_PATH = path.join(process.cwd(), "public", "brand", "fonts", "NotoNaskhArabic-Regular.ttf");
+const ARABIC_BOLD_FONT_PATH = path.join(process.cwd(), "public", "brand", "fonts", "NotoNaskhArabic-Bold.ttf");
+const LOGO_RATIO = 2172 / 724;
+
+const TERMS_MARGIN = 28;
+const TERMS_GAP = 20;
+const TERMS_COL_W = (PAGE_W - TERMS_MARGIN * 2 - TERMS_GAP) / 2;
+const TERMS_RIGHT_X = TERMS_MARGIN + TERMS_COL_W + TERMS_GAP;
+const TERMS_TOP = 96;
+const TERMS_BOTTOM = PAGE_H - 24;
+const TERMS_FR_SIZE = 7.5;
+const TERMS_FR_LEADING = 8.9;
+const TERMS_FR_TITLE_SIZE = 8.1;
+const TERMS_FR_TITLE_LEADING = 9.5;
+const TERMS_AR_SIZE = 8.4;
+const TERMS_AR_LEADING = 10;
+const TERMS_AR_TITLE_SIZE = 9.1;
+const TERMS_AR_TITLE_LEADING = 10.8;
+const TERMS_TITLE_GAP = 1.7;
+const TERMS_HEADING_GAP = 0.8;
+const TERMS_ITEM_GAP = 1.45;
+const TERMS_ARTICLE_GAP = 3;
 
 export type ContractPdfCustomer = {
   firstName?: string | null;
@@ -110,11 +135,12 @@ export type ContractPdfInput = {
 };
 
 function money(value: number): string {
-  const rounded = Math.round((value + Number.EPSILON) * 100) / 100;
+  const eur = madToEur(value);
+  const rounded = Math.round((eur + Number.EPSILON) * 100) / 100;
   const fixed = Math.abs(rounded).toFixed(2);
   const [whole, cents] = fixed.split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
-  return `${rounded < 0 ? "-" : ""}${grouped},${cents} MAD`;
+  return `${rounded < 0 ? "-" : ""}${grouped},${cents} €`;
 }
 
 function date(value: Date): string {
@@ -167,6 +193,14 @@ function fit(
 function logo(): Buffer | null {
   try {
     return fs.readFileSync(LOGO_PATH);
+  } catch {
+    return null;
+  }
+}
+
+function printLogo(): Buffer | null {
+  try {
+    return fs.readFileSync(PRINT_LOGO_PATH);
   } catch {
     return null;
   }
@@ -378,9 +412,9 @@ function drawHeader(doc: PDFKit.PDFDocument, input: ContractPdfInput, logoImage:
       height,
     });
   } else {
-    doc.font("Helvetica-Bold").fontSize(22).fillColor(INK);
-    doc.text("GEST", 36, 34, { lineBreak: false });
-    doc.fillColor(GOLD).text("CAR", 92, 34, { lineBreak: false });
+    doc.font("Helvetica-Bold").fontSize(16).fillColor("#FFFFFF");
+    doc.text("Nombre", 36, 38, { lineBreak: false });
+    doc.fillColor(GOLD).text("Cars", 91, 38, { lineBreak: false });
   }
   doc.font("Helvetica-Bold").fontSize(7.6).fillColor("#F1E3BD");
   doc.text("Location de voitures", 30, 92, { lineBreak: false });
@@ -967,7 +1001,7 @@ function drawWatermark(doc: PDFKit.PDFDocument) {
   doc.opacity(1);
 }
 
-// --- optional terms verso ---------------------------------------------------
+// --- bilingual terms verso --------------------------------------------------
 
 function wrapLines(
   doc: PDFKit.PDFDocument,
@@ -998,77 +1032,207 @@ function wrapLines(
   return output;
 }
 
-function drawTermsPages(
+type TermsLine = {
+  text: string;
+  font: string;
+  size: number;
+  leading: number;
+  gapAfter: number;
+  inset: boolean;
+  bullet: boolean;
+};
+
+function arabicVisualText(text: string): string {
+  const tokens: string[] = [];
+  for (const part of text.match(/\s+|\S+/g) || []) {
+    if (/^\s+$/.test(part)) {
+      tokens.push(part);
+      continue;
+    }
+    const number = /^(\d+(?:[.,]\d+)*)([.:])?$/.exec(part);
+    if (number) {
+      tokens.push(number[1]);
+      if (number[2]) tokens.push(number[2]);
+    } else {
+      tokens.push(part);
+    }
+  }
+  return tokens.reverse().join("");
+}
+
+function actualTextContent(text: string): string {
+  const hex = Buffer.from(`\ufeff${text}`, "utf16le").swap16().toString("hex").toUpperCase();
+  return `/Span << /ActualText <${hex}> >> BDC`;
+}
+
+function drawArabicLine(
+  doc: PDFKit.PDFDocument,
+  text: string,
+  x: number,
+  y: number,
+  width: number,
+  font: string,
+  size: number
+) {
+  doc.save();
+  doc.font(font).fontSize(size).fillColor("#000000");
+  doc.addContent(actualTextContent(text));
+  doc.text(arabicVisualText(text), x, y, { width, align: "right", lineBreak: false });
+  doc.addContent("EMC");
+  doc.restore();
+}
+
+function layoutTermsColumn(
+  doc: PDFKit.PDFDocument,
+  article: ContractTermsArticle,
+  side: "fr" | "ar"
+): TermsLine[] {
+  const arabic = side === "ar";
+  const content = article[side];
+  const bodyFont = arabic ? "ContractArabic" : "Helvetica";
+  const boldFont = arabic ? "ContractArabicBold" : "Helvetica-Bold";
+  const bodySize = arabic ? TERMS_AR_SIZE : TERMS_FR_SIZE;
+  const bodyLeading = arabic ? TERMS_AR_LEADING : TERMS_FR_LEADING;
+  const titleSize = arabic ? TERMS_AR_TITLE_SIZE : TERMS_FR_TITLE_SIZE;
+  const titleLeading = arabic ? TERMS_AR_TITLE_LEADING : TERMS_FR_TITLE_LEADING;
+  const lines: TermsLine[] = [];
+
+  const push = (
+    text: string,
+    font: string,
+    size: number,
+    leading: number,
+    gapAfter: number,
+    inset: boolean,
+    bullet = false
+  ) => {
+    const wrapped = wrapLines(doc, text, TERMS_COL_W - (inset ? 7 : 0), font, size);
+    wrapped.forEach((line, index) => {
+      lines.push({
+        text: line,
+        font,
+        size,
+        leading,
+        gapAfter: index === wrapped.length - 1 ? gapAfter : 0,
+        inset,
+        bullet: bullet && index === 0,
+      });
+    });
+  };
+
+  push(content.title, boldFont, titleSize, titleLeading, TERMS_TITLE_GAP, false);
+  for (const section of content.sections) {
+    if (section.heading) {
+      push(section.heading, boldFont, bodySize, bodyLeading, TERMS_HEADING_GAP, true);
+    }
+    for (const item of section.items) {
+      push(item, bodyFont, bodySize, bodyLeading, TERMS_ITEM_GAP, true, true);
+    }
+  }
+  return lines;
+}
+
+function drawTermsColumn(
+  doc: PDFKit.PDFDocument,
+  lines: TermsLine[],
+  side: "fr" | "ar",
+  startY: number
+): number {
+  const arabic = side === "ar";
+  const x = arabic ? TERMS_RIGHT_X : TERMS_MARGIN;
+  let y = startY;
+  for (const line of lines) {
+    if (line.bullet) {
+      doc.font("Helvetica").fontSize(line.size).fillColor("#000000");
+      doc.text("•", arabic ? x + TERMS_COL_W - 4.5 : x, y + 0.2, { lineBreak: false });
+    }
+    const lineX = arabic ? x : x + (line.inset ? 7 : 0);
+    const lineWidth = TERMS_COL_W - (line.inset ? 7 : 0);
+    if (arabic) {
+      drawArabicLine(doc, line.text, lineX, y, lineWidth, line.font, line.size);
+    } else {
+      doc.font(line.font).fontSize(line.size).fillColor("#000000");
+      doc.text(line.text, lineX, y, { lineBreak: false });
+    }
+    y += line.leading + line.gapAfter;
+  }
+  return y;
+}
+
+function drawTermsPage(
   doc: PDFKit.PDFDocument,
   input: ContractPdfInput,
-  logoImage: Buffer | null,
-  trailingPages: number
-): number {
-  const terms = (input.terms || "").trim();
-  if (!terms) return 0;
+  logoImage: Buffer | null
+) {
+  doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
+  doc.save().rect(0, 0, PAGE_W, PAGE_H).fill("#FFFFFF").restore();
 
-  const lines = wrapLines(doc, terms, RIGHT - MARGIN, "Helvetica", 8.6);
-  const perPage = 60;
-  const totalPages = Math.ceil(lines.length / perPage);
-  for (let start = 0; start < lines.length; start += perPage) {
-    const pageNumber = Math.floor(start / perPage) + 2;
-    doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
-    doc.save().rect(0, 0, PAGE_W, 44).fill(INK);
-    doc.restore();
-    if (logoImage) {
-      const width = 62;
-      const height = width / LOGO_RATIO;
-      doc.image(logoImage, MARGIN - 5 + (74 - width) / 2, 4 + (36 - height) / 2, {
-        width,
-        height,
-      });
-    }
-    doc.font("Helvetica-Bold").fontSize(8.6).fillColor("#FFFFFF");
-    doc.text(`CONDITIONS GÉNÉRALES — ${input.number}`, 0, 16, {
-      width: PAGE_W - MARGIN,
-      align: "right",
-      lineBreak: false,
-    });
-    doc.save().lineWidth(1).strokeColor(GOLD);
-    doc.moveTo(0, 44).lineTo(PAGE_W, 44).stroke();
-    doc.restore();
-
-    doc.font("Helvetica-Bold").fontSize(13).fillColor(INK);
-    doc.text("CONDITIONS GÉNÉRALES DE LOCATION", MARGIN, 62, { lineBreak: false });
-
-    let y = 86;
-    for (const line of lines.slice(start, start + perPage)) {
-      if (line) {
-        doc.font("Helvetica").fontSize(8.6).fillColor(INK);
-        doc.text(line, MARGIN, y, { lineBreak: false });
-      }
-      y += 11.6;
-    }
-    doc.font("Helvetica").fontSize(7).fillColor(MUTED);
-    doc.text(`Page ${pageNumber} / ${totalPages + 1 + trailingPages}`, 0, PAGE_H - 30, {
-      width: PAGE_W - MARGIN,
-      align: "right",
-      lineBreak: false,
-    });
+  if (logoImage) {
+    const width = 102;
+    const height = width / LOGO_RATIO;
+    doc.image(logoImage, TERMS_MARGIN, 16, { width, height });
   }
-  return totalPages;
+  doc.font("Helvetica-Bold").fontSize(8.2).fillColor("#000000");
+  doc.text(`CONTRAT N° ${input.number}`, TERMS_MARGIN, 27, {
+    width: PAGE_W - TERMS_MARGIN * 2,
+    align: "right",
+    lineBreak: false,
+  });
+  doc.save().lineWidth(0.55).strokeColor("#000000");
+  doc.moveTo(TERMS_MARGIN, 58).lineTo(PAGE_W - TERMS_MARGIN, 58).stroke();
+  doc.restore();
+
+  doc.font("Helvetica-Bold").fontSize(10.2).fillColor("#000000");
+  doc.text("CONDITIONS GÉNÉRALES DE LOCATION", TERMS_MARGIN, 70, { lineBreak: false });
+  drawArabicLine(
+    doc,
+    "الشروط العامة لكراء السيارات",
+    TERMS_RIGHT_X,
+    68.5,
+    TERMS_COL_W,
+    "ContractArabicBold",
+    11
+  );
+
+  doc.save().lineWidth(0.45).strokeColor("#000000");
+  doc.moveTo(PAGE_W / 2, TERMS_TOP - 5).lineTo(PAGE_W / 2, TERMS_BOTTOM).stroke();
+  doc.restore();
+
+  let y = TERMS_TOP;
+  CONTRACT_TERMS.forEach((article, index) => {
+    const french = layoutTermsColumn(doc, article, "fr");
+    const arabic = layoutTermsColumn(doc, article, "ar");
+    const frenchEnd = drawTermsColumn(doc, french, "fr", y);
+    const arabicEnd = drawTermsColumn(doc, arabic, "ar", y);
+    y = Math.max(frenchEnd, arabicEnd);
+    if (index < CONTRACT_TERMS.length - 1) {
+      doc.save().lineWidth(0.3).strokeColor("#000000");
+      doc.moveTo(TERMS_MARGIN, y + 1).lineTo(PAGE_W - TERMS_MARGIN, y + 1).stroke();
+      doc.restore();
+      y += TERMS_ARTICLE_GAP;
+    }
+  });
+
+  if (y > TERMS_BOTTOM + 0.01) {
+    throw new Error("Les conditions générales dépassent une page A4.");
+  }
 }
 
 /**
- * Last page of a signed contract. The agreement pages are untouched; this page
- * only records who signed, when, how, and the hashes that make later edits
- * detectable. It never repeats the drawn signature.
+ * Separate admin annex recording who signed, when, how, and the hashes that
+ * make later edits detectable. It never repeats the drawn signature.
  */
 function drawSignatureCertificate(
   doc: PDFKit.PDFDocument,
   input: ContractPdfInput,
   logoImage: Buffer | null,
-  pageNumber: number
+  pageNumber: number,
+  addPage = true
 ) {
   const signature = input.signature;
   if (!signature) return;
 
-  doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
+  if (addPage) doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
   doc.save().rect(0, 0, PAGE_W, 44).fill(INK);
   doc.restore();
   if (logoImage) {
@@ -1177,7 +1341,7 @@ function drawSignatureCertificate(
   doc.text(
     "Toute modification du fichier après signature change son empreinte SHA-256. L'empreinte du " +
       "PDF signé est conservée dans le journal du contrat et affichée dans l'espace " +
-      "d'administration GEST CAR.",
+      "d'administration Nombre Cars.",
     MARGIN,
     y,
     { width: RIGHT - MARGIN }
@@ -1192,6 +1356,38 @@ function drawSignatureCertificate(
   });
 }
 
+export function renderSignatureCertificatePdf(input: ContractPdfInput): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    if (!input.signature) {
+      reject(new Error("Signature certificate requires a signature."));
+      return;
+    }
+    const doc = new PDFDocument({
+      size: [PAGE_W, PAGE_H],
+      margin: 0,
+      autoFirstPage: true,
+      bufferPages: true,
+      info: {
+        Title: `Certificat de signature ${input.number}`,
+        Author: "Nombre Cars",
+        Subject: `Certificat du contrat ${input.number}`,
+        Creator: "Nombre Cars",
+        CreationDate: input.renderedAt ?? new Date(),
+      },
+    });
+    const chunks: Buffer[] = [];
+    doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+    doc.on("end", () => resolve(Buffer.concat(chunks)));
+    doc.on("error", reject);
+    try {
+      drawSignatureCertificate(doc, input, logo(), 1, false);
+      doc.end();
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
 // ---------------------------------------------------------------------------
 
 export function renderContractPdf(input: ContractPdfInput): Promise<Buffer> {
@@ -1203,9 +1399,9 @@ export function renderContractPdf(input: ContractPdfInput): Promise<Buffer> {
       bufferPages: true,
       info: {
         Title: `Contrat de location ${input.number}`,
-        Author: "GEST CAR",
+        Author: "Nombre Cars",
         Subject: `Contrat ${input.number} — ${input.car.brand ?? ""} ${input.car.model ?? ""}`,
-        Creator: "GEST CAR",
+        Creator: "Nombre Cars",
         CreationDate: input.renderedAt ?? new Date(),
       },
     });
@@ -1217,6 +1413,8 @@ export function renderContractPdf(input: ContractPdfInput): Promise<Buffer> {
 
     try {
       const logoImage = logo();
+      doc.registerFont("ContractArabic", ARABIC_FONT_PATH);
+      doc.registerFont("ContractArabicBold", ARABIC_BOLD_FONT_PATH);
       drawHeader(doc, input, logoImage);
 
       doc.save().lineWidth(0.9).strokeColor(GOLD);
@@ -1230,11 +1428,7 @@ export function renderContractPdf(input: ContractPdfInput): Promise<Buffer> {
 
       if (input.status === "CANCELLED") drawWatermark(doc);
 
-      const withCertificate = Boolean(input.signature);
-      const termsPages = drawTermsPages(doc, input, logoImage, withCertificate ? 1 : 0);
-      if (input.signature) {
-        drawSignatureCertificate(doc, input, logoImage, termsPages + 2);
-      }
+      drawTermsPage(doc, input, printLogo());
 
       doc.end();
     } catch (error) {

@@ -42,11 +42,13 @@ export type RentalDuration = {
 };
 
 export type RentalQuote = RentalDuration & {
-  /** Catalogue daily rate of the vehicle, in MAD. */
+  /** Catalogue daily rate of the vehicle, in MAD (for 1-6 days). */
   dailyPrice: number;
+  /** Catalogue daily rate for 7+ days, in MAD. */
+  dailyPrice7plus: number;
   /** Caution collected separately at pickup, in MAD. Not part of `total`. */
   deposit: number;
-  /** days × dailyPrice, in MAD. */
+  /** Calculated total based on tiered pricing, in MAD. */
   total: number;
 };
 
@@ -105,23 +107,45 @@ export function calculateRentalDuration(pickupAt: string | Date, returnAt: strin
 }
 
 /**
- * Price a request from the vehicle's own catalogue rate.
+ * Price a request from the vehicle's own catalogue rate using tiered pricing.
  *
  * The deposit is returned separately: it is a caution held at pickup, never a
  * component of the rental price.
+ *
+ * Pricing rules:
+ * - 1-6 days: uses dailyPrice (or dailyPrice1to6 if set)
+ * - 7+ days: uses dailyPrice7plus if set, otherwise falls back to dailyPrice
  */
 export function quoteRental(
-  car: Pick<Car, "dailyPrice" | "deposit">,
+  car: Pick<Car, "dailyPrice" | "dailyPrice1to6" | "dailyPrice7plus" | "deposit">,
   pickupAt: string | Date,
   returnAt: string | Date
 ): RentalQuote {
   const duration = calculateRentalDuration(pickupAt, returnAt);
-  const dailyPrice = toMoney(car.dailyPrice);
+  
+  // Tiered pricing: use dailyPrice1to6 for 1-6 days, dailyPrice7plus for 7+ days
+  // Fallback to dailyPrice if tiered prices are not set
+  const dailyPrice1to6 = toMoney(car.dailyPrice1to6);
+  const dailyPrice7plus = toMoney(car.dailyPrice7plus);
+  const fallbackDailyPrice = toMoney(car.dailyPrice);
+  
+  const price1to6 = dailyPrice1to6 > 0 ? dailyPrice1to6 : fallbackDailyPrice;
+  const price7plus = dailyPrice7plus > 0 ? dailyPrice7plus : fallbackDailyPrice;
+
+  // Calculate total based on duration
+  let total = 0;
+  if (duration.days <= 6) {
+    total = price1to6 * duration.days;
+  } else {
+    // First 6 days at 1-6 rate, remaining at 7+ rate
+    total = price1to6 * 6 + price7plus * (duration.days - 6);
+  }
 
   return {
     ...duration,
-    dailyPrice,
+    dailyPrice: price1to6,
+    dailyPrice7plus: price7plus,
     deposit: toMoney(car.deposit),
-    total: roundMoney(dailyPrice * duration.days),
+    total: roundMoney(total),
   };
 }

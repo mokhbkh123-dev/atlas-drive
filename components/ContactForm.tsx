@@ -156,13 +156,20 @@ export default function ContactForm({
       <p className="flex items-start gap-2 text-xs leading-5 text-muted">
         <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-bronze-dark" aria-hidden />
         <span>
-          {copy.note}{" "}
-          <a
-            href={`mailto:${agencyEmail}`}
-            className="font-semibold text-bronze-dark underline underline-offset-4 transition-colors hover:text-ink"
-          >
-            {agencyEmail}
-          </a>
+          {copy.note}
+          {agencyEmail ? (
+            <>
+              {" "}
+              {copy.directEmail}
+              {" "}
+              <a
+                href={`mailto:${agencyEmail}`}
+                className="font-semibold text-bronze-dark underline underline-offset-4 transition-colors hover:text-ink"
+              >
+                {agencyEmail}
+              </a>
+            </>
+          ) : null}
         </span>
       </p>
     </form>

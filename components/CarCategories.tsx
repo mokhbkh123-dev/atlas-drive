@@ -5,13 +5,14 @@ import { prisma } from "@/lib/prisma";
 import { getDict, canonicalEnum, type Locale } from "@/i18n";
 
 type CategoryKey =
-  | "sport"
+  | "economy"
+  | "city"
+  | "compact"
   | "sedan"
   | "suv"
-  | "supercar"
-  | "automatic"
+  | "family"
   | "utility"
-  | "budget";
+  | "premium";
 
 type CarRow = Awaited<ReturnType<typeof loadCars>>[number];
 
@@ -42,53 +43,50 @@ export default async function CarCategories({ lang }: { lang: Locale }) {
   const cars = await loadCars();
   if (cars.length === 0) return null;
 
-  // "Budget" is relative to this fleet: the cheaper half of the published cars.
-  // The card is skipped when that cut would just repeat the whole fleet.
-  const sortedPrices = cars
-    .map((car) => Number(car.dailyPrice))
-    .sort((a, b) => a - b);
-  const budgetCeiling =
-    sortedPrices[Math.max(0, Math.floor(sortedPrices.length / 2) - 1)] ?? 0;
-
   const definitions: {
     key: CategoryKey;
-    href: string;
+    category: string;
     match: (car: CarRow) => boolean;
   }[] = [
     {
+      key: "economy",
+      category: "Économique",
+      match: (car) => canonicalEnum("category", car.category) === "Économique",
+    },
+    {
+      key: "city",
+      category: "Citadine",
+      match: (car) => canonicalEnum("category", car.category) === "Citadine",
+    },
+    {
+      key: "compact",
+      category: "Compacte",
+      match: (car) => canonicalEnum("category", car.category) === "Compacte",
+    },
+    {
       key: "sedan",
-      href: `/${lang}/cars?category=Berline`,
+      category: "Berline",
       match: (car) => canonicalEnum("category", car.category) === "Berline",
     },
     {
       key: "suv",
-      href: `/${lang}/cars?category=SUV`,
-      match: (car) => canonicalEnum("category", car.category) === "SUV",
+      category: "SUV / 4x4",
+      match: (car) => canonicalEnum("category", car.category) === "SUV / 4x4",
     },
     {
-      key: "sport",
-      href: `/${lang}/cars?category=Sport`,
-      match: (car) => canonicalEnum("category", car.category) === "Sport",
-    },
-    {
-      key: "supercar",
-      href: `/${lang}/cars?category=Supercar`,
-      match: (car) => canonicalEnum("category", car.category) === "Supercar",
+      key: "family",
+      category: "Familiale",
+      match: (car) => canonicalEnum("category", car.category) === "Familiale",
     },
     {
       key: "utility",
-      href: `/${lang}/cars?category=Utility`,
-      match: (car) => canonicalEnum("category", car.category) === "Utility",
+      category: "Utilitaire",
+      match: (car) => canonicalEnum("category", car.category) === "Utilitaire",
     },
     {
-      key: "automatic",
-      href: `/${lang}/cars?transmission=Automatique`,
-      match: (car) => canonicalEnum("transmission", car.transmission) === "Automatique",
-    },
-    {
-      key: "budget",
-      href: `/${lang}/cars?maxPrice=${budgetCeiling}`,
-      match: (car) => Number(car.dailyPrice) <= budgetCeiling,
+      key: "premium",
+      category: "Premium",
+      match: (car) => canonicalEnum("category", car.category) === "Premium",
     },
   ];
 
@@ -105,8 +103,6 @@ export default async function CarCategories({ lang }: { lang: Locale }) {
   for (const definition of definitions) {
     const matching = cars.filter(definition.match);
     if (matching.length === 0) continue;
-    // A "budget" card listing every car says nothing; skip it.
-    if (definition.key === "budget" && matching.length === cars.length) continue;
 
     const pick =
       matching.find((car) => {
@@ -119,7 +115,7 @@ export default async function CarCategories({ lang }: { lang: Locale }) {
 
     cards.push({
       key: definition.key,
-      href: definition.href,
+      href: `/${lang}/cars?category=${encodeURIComponent(definition.category)}`,
       image,
       name: t.categories[definition.key].name,
       description: t.categories[definition.key].desc,

@@ -5,14 +5,14 @@ type Size = "sm" | "md";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-gradient-to-r from-admin-gold to-[#b8943a] text-black hover:from-admin-gold-soft hover:to-admin-gold shadow-[0_10px_40px_-18px_rgba(201,169,97,0.9)] focus-visible:ring-admin-gold/40",
+    "bg-gradient-to-r from-admin-gold-light to-admin-gold text-admin-on-gold hover:from-admin-gold hover:to-admin-gold-light shadow-[0_10px_40px_-18px_rgba(201,169,97,0.9)] focus-visible:ring-admin-gold-dark",
   secondary:
-    "bg-admin-surface text-admin-ink border border-admin-line hover:bg-admin-surface-elevated focus-visible:ring-admin-gold/30",
+    "bg-admin-surface text-admin-ink border border-admin-border-strong hover:bg-admin-surface-elevated focus-visible:ring-admin-gold-dark",
   ghost:
-    "text-admin-muted hover:bg-admin-bg hover:text-admin-ink focus-visible:ring-admin-gold/30",
-  navy: "bg-gradient-to-r from-[#0f0f0f] to-[#151515] text-admin-gold ring-1 ring-admin-gold/30 hover:from-[#151515] hover:to-[#1a1a1a] focus-visible:ring-admin-gold/40",
+    "text-admin-muted hover:bg-admin-bg hover:text-admin-ink focus-visible:ring-admin-gold-dark",
+  navy: "bg-gradient-to-r from-admin-navy to-admin-navy-2 text-admin-gold ring-1 ring-admin-gold/30 hover:from-admin-navy-2 hover:to-admin-navy focus-visible:ring-admin-gold-dark",
   danger:
-    "bg-[#b91c1c] text-white hover:bg-[#991b1b] focus-visible:ring-[#b91c1c]/40",
+    "bg-admin-danger text-admin-on-danger hover:brightness-95 focus-visible:ring-admin-danger",
 };
 
 const SIZES: Record<Size, string> = {

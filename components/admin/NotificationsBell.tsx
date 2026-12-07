@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, CheckCheck } from "lucide-react";
@@ -48,8 +48,12 @@ export default function NotificationsBell({
   const [unread, setUnread] = useState(initialUnread);
   const [items, setItems] = useState<Notif[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const [previousInitialUnread, setPreviousInitialUnread] = useState(initialUnread);
 
-  useEffect(() => setUnread(initialUnread), [initialUnread]);
+  if (previousInitialUnread !== initialUnread) {
+    setPreviousInitialUnread(initialUnread);
+    setUnread(initialUnread);
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -96,7 +100,7 @@ export default function NotificationsBell({
         >
           <Bell className="h-4.5 w-4.5" aria-hidden />
           {unread > 0 ? (
-            <span className="absolute -top-0.5 -end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#b91c1c] px-1 text-[10px] font-bold text-white">
+            <span className="absolute -top-0.5 -end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-admin-danger px-1 text-[10px] font-bold text-admin-on-danger">
               {unread > 9 ? "9+" : unread}
             </span>
           ) : null}
@@ -113,7 +117,7 @@ export default function NotificationsBell({
               <button
                 type="button"
                 onClick={markAllRead}
-                className="inline-flex items-center gap-1 text-xs font-medium text-admin-red hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-admin-danger-ink hover:underline"
               >
                 <CheckCheck className="h-3.5 w-3.5" aria-hidden />
                 {dict.adminLayout.notifications.markAllRead}
@@ -133,7 +137,7 @@ export default function NotificationsBell({
               items.map((n) => {
                 const body = (
                   <span className="block">
-                    <span className="block text-sm font-medium text-admin-ink">
+                    <span className={`block text-sm font-medium ${n.readAt ? "text-admin-muted" : "text-admin-ink"}`}>
                       {labelFor(dict, n)}
                     </span>
                     <span className="mt-0.5 block text-xs text-admin-muted">
@@ -142,7 +146,7 @@ export default function NotificationsBell({
                   </span>
                 );
                 const cls = `block border-b border-admin-line/60 px-4 py-3 transition-colors hover:bg-admin-bg ${
-                  n.readAt ? "opacity-60" : "border-s-2 border-s-admin-red"
+                  n.readAt ? "border-s-2 border-s-transparent" : "border-s-2 border-s-admin-danger"
                 }`;
                 return n.link ? (
                   <Link

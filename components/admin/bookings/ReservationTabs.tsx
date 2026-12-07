@@ -40,7 +40,7 @@ export default function ReservationTabs({
             className={cn(
               "inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-[12.5px] font-semibold transition-colors sm:px-4",
               isActive
-                ? "bg-[linear-gradient(90deg,#f7d97d,#e6b94e,#d4a11f)] text-[#17191c] shadow-[0_8px_18px_-10px_rgba(212,161,31,0.9)]"
+                ? "bg-[linear-gradient(90deg,#f7d97d,#e6b94e,#d4a11f)] text-admin-on-gold shadow-[0_8px_18px_-10px_rgba(212,161,31,0.9)]"
                 : "text-admin-muted hover:bg-admin-bg hover:text-admin-ink"
             )}
           >

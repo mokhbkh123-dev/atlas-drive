@@ -64,8 +64,8 @@ export default function MaintenanceForm({ lang, cars }: { lang: Locale; cars: Ca
       toast(t.toast.created);
       router.push(`/${lang}/admin/maintenance`);
       router.refresh();
-    } catch (err: any) {
-      toast(err.message || t.toast.error);
+    } catch (err) {
+      toast(err instanceof Error && err.message ? err.message : t.toast.error);
     } finally {
       setLoading(false);
     }

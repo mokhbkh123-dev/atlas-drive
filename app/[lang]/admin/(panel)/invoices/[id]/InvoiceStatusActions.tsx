@@ -54,7 +54,7 @@ export default function InvoiceStatusActions({
       {error ? (
         <p
           role="alert"
-          className="rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-4 py-3 text-sm text-admin-danger"
+          className="rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-4 py-3 text-sm text-admin-danger-ink"
         >
           {error}
         </p>
@@ -62,7 +62,7 @@ export default function InvoiceStatusActions({
       {saved && !error ? (
         <p
           role="status"
-          className="rounded-lg border border-admin-success/30 bg-admin-success/10 px-4 py-3 text-sm text-admin-success"
+          className="rounded-lg border border-admin-success/30 bg-admin-success/10 px-4 py-3 text-sm text-admin-success-ink"
         >
           {t.saved}
         </p>

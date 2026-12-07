@@ -77,7 +77,7 @@ export default function InvoiceAction({
         {error ? (
           <p
             role="alert"
-            className="rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-4 py-3 text-sm text-admin-danger"
+            className="rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-4 py-3 text-sm text-admin-danger-ink"
           >
             {error}
           </p>
@@ -87,7 +87,7 @@ export default function InvoiceAction({
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={`/${lang}/admin/invoices/${issued.id}`}
-              className="inline-flex items-center gap-2 text-sm text-admin-gold hover:underline"
+              className="inline-flex items-center gap-2 text-sm text-admin-gold-ink hover:underline"
             >
               <FileText className="h-4 w-4" aria-hidden />
               {t.openInvoice}

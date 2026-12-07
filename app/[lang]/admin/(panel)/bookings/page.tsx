@@ -453,7 +453,7 @@ export default async function AdminBookingsPage({
 
     // The side panel opens on the reservation whose pickup is closest to now:
     // the one an administrator is most likely to act on. Ties keep query order.
-    const nowMs = Date.now();
+    const nowMs = now.getTime();
     const focusBooking = visibleBookings
       .slice()
       .sort(
@@ -515,7 +515,7 @@ export default async function AdminBookingsPage({
           bookings={agenda.bookings}
           maintenance={agenda.maintenance}
           defaultSelectedId={agenda.focusId}
-          nowIso={new Date().toISOString()}
+          nowIso={now.toISOString()}
           canContracts={canContracts}
         />
       ) : (

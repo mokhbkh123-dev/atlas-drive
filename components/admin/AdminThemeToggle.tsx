@@ -33,7 +33,7 @@ export default function AdminThemeToggle({ lang }: { lang: Locale }) {
     <div
       role="group"
       aria-label={dict.label}
-      className="inline-flex h-9 shrink-0 items-center rounded-full border border-admin-line bg-admin-bg p-0.5"
+      className="inline-flex h-9 shrink-0 items-center rounded-full border border-admin-border-strong bg-admin-bg p-0.5"
     >
       <button
         type="button"
@@ -41,7 +41,7 @@ export default function AdminThemeToggle({ lang }: { lang: Locale }) {
         aria-pressed={!isDark}
         className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
           !isDark
-            ? "bg-[linear-gradient(90deg,#f6d97a,#e0ae42)] text-[#17191c] shadow-sm"
+            ? "bg-gradient-to-r from-admin-gold-light to-admin-gold text-admin-on-gold shadow-sm"
             : "text-admin-muted hover:text-admin-ink"
         }`}
       >

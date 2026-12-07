@@ -1,9 +1,22 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, Quote } from "lucide-react";
 
 import AdvantagesSection from "@/components/AdvantagesSection";
 import { prisma } from "@/lib/prisma";
+import { pageMetadata } from "@/lib/page-metadata";
+import { pageMeta } from "@/i18n/sections/meta";
 import { getDict, resolveLocale } from "@/i18n";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const lang = await resolveLocale(params);
+  const meta = pageMeta[lang].about;
+  return pageMetadata({ lang, path: "/about", ...meta });
+}
 
 export default async function AboutPage({
   params,
@@ -58,7 +71,7 @@ export default async function AboutPage({
           <div className="mt-7 max-w-3xl">
             <p className="eyebrow">{dict.about.eyebrow}</p>
             <h1 className="heading-display mt-4 text-balance text-4xl sm:text-5xl lg:text-[3.5rem]">
-              GEST<span className="text-bronze">CAR</span>
+              Nombre<span className="text-bronze">Cars</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-8 text-muted">
               {dict.about.tagline}
@@ -73,12 +86,16 @@ export default async function AboutPage({
           <div className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-14">
             <div>
               <div className="rule-gold w-24" />
-              <p className="mt-6 text-sm leading-7 text-muted sm:text-base sm:leading-8">
-                {dict.about.intro1}
-              </p>
-              <p className="mt-4 text-sm leading-7 text-muted sm:text-base sm:leading-8">
-                {dict.about.intro2}
-              </p>
+              <div className="space-y-4">
+                {dict.about.story.map((paragraph) => (
+                  <p
+                    key={paragraph}
+                    className="text-sm leading-7 text-muted sm:text-base sm:leading-8"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
 
               <dl className="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {stats.map((stat) => (
@@ -115,7 +132,7 @@ export default async function AboutPage({
                 {photo ? (
                   <img
                     src={photo.url}
-                    alt={photo.alt || featuredCar?.name || "GESTCAR"}
+                    alt={photo.alt || featuredCar?.name || "Nombre Cars"}
                     loading="lazy"
                     decoding="async"
                     className="vehicle-photo vehicle-photo-frame aspect-[4/3] w-full object-cover"
@@ -133,7 +150,7 @@ export default async function AboutPage({
                     {dict.home.heroText}
                   </blockquote>
                   <figcaption className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-bronze-light">
-                    GESTCAR
+                    Nombre Cars — Agadir
                   </figcaption>
                 </div>
               </figure>

@@ -6,7 +6,7 @@ import { CreditCard, Loader2 } from "lucide-react";
 
 import { Button, Card, Field, Input, Select, useToast } from "@/components/admin/ui";
 import { getDict, type Locale } from "@/i18n";
-import { formatCurrency } from "@/lib/utils";
+import { AdminPrice } from "@/components/admin/Currency";
 
 type Option = { id: string; label: string; balance: number };
 
@@ -85,13 +85,13 @@ export default function PaymentForm({
   return (
     <Card className="p-4">
       <h2 className="flex items-center gap-2 text-sm font-semibold text-admin-ink">
-        <CreditCard className="h-4 w-4 text-admin-gold" aria-hidden />
+        <CreditCard className="h-4 w-4 text-admin-gold-ink" aria-hidden />
         {t.title}
       </h2>
       <p className="mt-1 text-[11px] leading-4 text-admin-muted-2">{t.subtitle}</p>
 
       {options.length === 0 ? (
-        <p className="mt-4 rounded-lg bg-admin-surface-2 px-3 py-4 text-center text-xs text-admin-muted-2">
+        <p className="mt-4 rounded-lg bg-admin-surface-elevated px-3 py-4 text-center text-xs text-admin-muted-2">
           {t.noBookings}
         </p>
       ) : (
@@ -116,7 +116,7 @@ export default function PaymentForm({
             <p className="rounded-lg bg-admin-gold-soft px-3 py-2 text-[11px] text-admin-ink">
               {t.balance} :{" "}
               <span className="font-bold" dir="ltr">
-                {formatCurrency(selected.balance, lang)}
+                <AdminPrice amount={selected.balance} lang={lang} />
               </span>
             </p>
           ) : null}

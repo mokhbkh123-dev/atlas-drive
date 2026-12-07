@@ -115,13 +115,13 @@ export default function PaymentForm({
         {error ? (
           <p
             role="alert"
-            className="rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-4 py-3 text-sm text-admin-danger"
+            className="rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-4 py-3 text-sm text-admin-danger-ink"
           >
             {error}
           </p>
         ) : null}
         {saved && !error ? (
-          <p role="status" className="rounded-lg border border-admin-success/30 bg-admin-success/10 px-4 py-3 text-sm text-admin-success">
+          <p role="status" className="rounded-lg border border-admin-success/30 bg-admin-success/10 px-4 py-3 text-sm text-admin-success-ink">
             {t.saved}
           </p>
         ) : null}

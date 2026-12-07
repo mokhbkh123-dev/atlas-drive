@@ -59,7 +59,7 @@ export default function Dropdown({
           role="menu"
           aria-label={label}
           className={cn(
-            "absolute top-[calc(100%+0.5rem)] z-50 min-w-56 overflow-hidden rounded-xl border border-admin-line bg-admin-surface py-1 shadow-xl",
+            "absolute top-[calc(100%+0.5rem)] z-50 min-w-56 overflow-hidden rounded-xl border border-admin-border-strong bg-admin-surface py-1 shadow-xl",
             align === "end" ? "end-0" : "start-0",
             panelClassName
           )}
@@ -90,7 +90,7 @@ export function DropdownItem({
   );
   const content = Icon ? (
     <>
-      <Icon className="h-4 w-4 shrink-0 text-admin-muted" aria-hidden />
+      <Icon className="h-4 w-4 shrink-0" aria-hidden />
       <span className="truncate">{children}</span>
     </>
   ) : (

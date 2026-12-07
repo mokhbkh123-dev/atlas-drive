@@ -4,7 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireModule } from "@/lib/rbac";
 import { getDict, resolveLocale, tEnum } from "@/i18n";
-import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { formatDateTime } from "@/lib/utils";
 import {
   Badge,
   Card,
@@ -17,6 +17,7 @@ import {
   inputClass,
 } from "@/components/admin/ui";
 import PaymentForm from "@/components/admin/payments/PaymentForm";
+import { AdminPrice } from "@/components/admin/Currency";
 
 export const dynamic = "force-dynamic";
 
@@ -94,9 +95,11 @@ export default async function AdminPaymentsPage({
     })
     .filter((booking) => booking.balance > 0.005);
 
+  const money = (value: number) => <AdminPrice amount={value} lang={lang} />;
+
   const kpis = [
-    { label: t.totals.collected, value: formatCurrency(Number(total._sum.amount ?? 0), lang) },
-    { label: t.totals.today, value: formatCurrency(Number(today._sum.amount ?? 0), lang) },
+    { label: t.totals.collected, value: money(Number(total._sum.amount ?? 0)) },
+    { label: t.totals.today, value: money(Number(today._sum.amount ?? 0)) },
     {
       label: t.totals.pending,
       value: String(options.length),
@@ -111,8 +114,8 @@ export default async function AdminPaymentsPage({
         description={t.subtitle}
         actions={
           <span className="inline-flex items-center gap-2 rounded-lg border border-admin-line bg-admin-surface px-3 py-2 text-xs text-admin-muted">
-            <Wallet className="h-4 w-4 text-admin-gold" aria-hidden />
-            {formatCurrency(Number(total._sum.amount ?? 0), lang)}
+            <Wallet className="h-4 w-4 text-admin-gold-ink" aria-hidden />
+            {money(Number(total._sum.amount ?? 0))}
           </span>
         }
       />
@@ -135,7 +138,7 @@ export default async function AdminPaymentsPage({
         <Card className="overflow-hidden xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-admin-line px-4 py-3">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-admin-ink">
-              <CreditCard className="h-4 w-4 text-admin-gold" aria-hidden />
+              <CreditCard className="h-4 w-4 text-admin-gold-ink" aria-hidden />
               {t.title}
             </h2>
             <form method="get" className="flex items-center gap-2">
@@ -195,7 +198,7 @@ export default async function AdminPaymentsPage({
                       <Badge tone="neutral">{tEnum(dict, "paymentMethod", payment.method)}</Badge>
                     </TD>
                     <TD className="whitespace-nowrap text-end text-xs font-semibold text-admin-ink">
-                      {formatCurrency(Number(payment.amount), lang)}
+                      {money(Number(payment.amount))}
                     </TD>
                   </TR>
                 ))}

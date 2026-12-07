@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, Loader2 } from "lucide-react";
 
@@ -41,17 +41,16 @@ export default function DashboardRangeSwitcher({
   const [customOpen, setCustomOpen] = useState(activeRange === "custom");
   const [customFrom, setCustomFrom] = useState(from);
   const [customTo, setCustomTo] = useState(to);
+  const [previousRange, setPreviousRange] = useState({ from, to });
 
-  useEffect(() => {
-    setCustomFrom(from);
-    setCustomTo(to);
-  }, [from, to]);
-
-  useEffect(() => {
+  if (previousRange.from !== from || previousRange.to !== to) {
+    setPreviousRange({ from, to });
     const next = matchPreset(from, to);
     setActiveRange(next);
     setCustomOpen(next === "custom");
-  }, [from, to]);
+    setCustomFrom(from);
+    setCustomTo(to);
+  }
 
   const valid =
     Boolean(customFrom) && Boolean(customTo) && customFrom <= customTo;

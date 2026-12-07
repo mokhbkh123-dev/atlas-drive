@@ -171,6 +171,7 @@ export default async function AdminDashboard({
   );
   for (const car of publishedCars) {
     if (car.operationalStatus === "MAINTENANCE") maintenanceIds.add(car.id);
+    if (car.operationalStatus === "RENTED") rentedIds.add(car.id);
   }
   const unavailableIds = new Set(
     publishedCars

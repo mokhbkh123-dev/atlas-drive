@@ -3,16 +3,25 @@
  * Shared by the fleet API routes so clients can never bypass the rules.
  */
 
-export const CAR_CATEGORIES = ["Sport", "SUV", "Berline", "Supercar"] as const;
+export const CAR_CATEGORIES = [
+  "Économique",
+  "Citadine",
+  "Compacte",
+  "Berline",
+  "SUV / 4x4",
+  "Familiale",
+  "Utilitaire",
+  "Premium",
+] as const;
 export const CAR_TRANSMISSIONS = ["Automatique", "Manuelle"] as const;
 export const CAR_FUELS = ["Essence", "Diesel", "Hybride", "Électrique"] as const;
 export const CAR_STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
-/**
- * Manual fleet availability. `RENTED` is deliberately absent: it is derived
- * from live bookings, so letting an agent set it by hand would create a
- * second, contradictory source of truth.
- */
-export const CAR_OPERATIONAL_STATUSES = ["AVAILABLE", "MAINTENANCE", "UNAVAILABLE"] as const;
+export const CAR_OPERATIONAL_STATUSES = [
+  "AVAILABLE",
+  "RENTED",
+  "MAINTENANCE",
+  "UNAVAILABLE",
+] as const;
 
 export type CarCategory = (typeof CAR_CATEGORIES)[number];
 export type CarTransmission = (typeof CAR_TRANSMISSIONS)[number];
@@ -37,6 +46,8 @@ export type CarPayload = {
   seats: number;
   doors: number;
   dailyPrice: number;
+  dailyPrice1to6: number | null;
+  dailyPrice7plus: number | null;
   weeklyPrice: number | null;
   monthlyPrice: number | null;
   deposit: number;
@@ -55,6 +66,12 @@ export type CarPayload = {
   status: CarStatusValue;
   operationalStatus: CarOperationalStatus;
   images: CarImagePayload[];
+  // Advantages
+  hasInsurance: boolean;
+  isExcellentCondition: boolean;
+  hasBabySeat: boolean;
+  hasSecondDriver: boolean;
+  hasRoofBars: boolean;
 };
 
 export type CarParseResult =
@@ -161,6 +178,13 @@ export function parseCarPayload(input: unknown): CarParseResult {
 
   const monthlyPrice = optionalPrice("monthlyPrice", "Le prix mensuel");
   if (monthlyPrice !== null && typeof monthlyPrice === "object") return monthlyPrice;
+
+  // Tiered pricing (EUR reference, stored as MAD)
+  const dailyPrice1to6 = optionalPrice("dailyPrice1to6", "Le prix 1-6 jours");
+  if (dailyPrice1to6 !== null && typeof dailyPrice1to6 === "object") return dailyPrice1to6;
+
+  const dailyPrice7plus = optionalPrice("dailyPrice7plus", "Le prix 7+ jours");
+  if (dailyPrice7plus !== null && typeof dailyPrice7plus === "object") return dailyPrice7plus;
 
   let deposit = 0;
   if (input.deposit !== undefined && input.deposit !== null && input.deposit !== "") {
@@ -317,6 +341,13 @@ export function parseCarPayload(input: unknown): CarParseResult {
     return fail("Statut opérationnel invalide");
   }
 
+  // Advantages
+  const hasInsurance = input.hasInsurance === true;
+  const isExcellentCondition = input.isExcellentCondition === true;
+  const hasBabySeat = input.hasBabySeat === true;
+  const hasSecondDriver = input.hasSecondDriver === true;
+  const hasRoofBars = input.hasRoofBars === true;
+
   const locationId = text("locationId");
 
   return {
@@ -332,6 +363,8 @@ export function parseCarPayload(input: unknown): CarParseResult {
       seats,
       doors,
       dailyPrice,
+      dailyPrice1to6,
+      dailyPrice7plus,
       weeklyPrice,
       monthlyPrice,
       deposit,
@@ -350,6 +383,11 @@ export function parseCarPayload(input: unknown): CarParseResult {
       status: statusRaw,
       operationalStatus: operationalStatusRaw,
       images,
+      hasInsurance,
+      isExcellentCondition,
+      hasBabySeat,
+      hasSecondDriver,
+      hasRoofBars,
     },
   };
 }

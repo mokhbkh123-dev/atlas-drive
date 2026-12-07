@@ -33,9 +33,11 @@ import {
   YAxis,
 } from "recharts";
 
+import { usePublicCurrency } from "@/components/PublicCurrency";
 import { cn } from "@/components/admin/ui";
 import { can, type ModuleId } from "@/lib/access";
 import { getDict, intlLocaleOf, tEnum, type Locale } from "@/i18n";
+import { convertFromMad } from "@/lib/currency";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 type FleetStatus = "AVAILABLE" | "RENTED" | "MAINTENANCE" | "UNAVAILABLE";
@@ -90,42 +92,41 @@ type Props = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDING: "#e0a62d",
-  CONFIRMED: "#3b82f6",
-  READY_FOR_PICKUP: "#14b8a6",
-  IN_PROGRESS: "#16a34a",
-  COMPLETED: "#64748b",
-  CANCELLED: "#dc2626",
-  REJECTED: "#991b1b",
+  PENDING: "var(--admin-warning-ink)",
+  CONFIRMED: "var(--admin-info)",
+  READY_FOR_PICKUP: "var(--admin-chart-teal)",
+  IN_PROGRESS: "var(--admin-success)",
+  COMPLETED: "var(--admin-neutral)",
+  CANCELLED: "var(--admin-danger)",
+  REJECTED: "var(--admin-danger-ink)",
 };
 
 const STATUS_BADGES: Record<string, string> = {
-  PENDING:
-    "bg-[#e0a62d]/15 text-[#9a6a09] dark:text-[#f2c757]",
-  CONFIRMED: "bg-[#3b82f6]/12 text-[#1d4ed8] dark:text-[#93c5fd]",
-  READY_FOR_PICKUP: "bg-[#14b8a6]/12 text-[#0f766e] dark:text-[#5eead4]",
-  IN_PROGRESS: "bg-[#16a34a]/12 text-[#15803d] dark:text-[#86efac]",
-  COMPLETED: "bg-[#64748b]/12 text-[#475569] dark:text-[#cbd5e1]",
-  CANCELLED: "bg-[#dc2626]/12 text-[#b91c1c] dark:text-[#fca5a5]",
-  REJECTED: "bg-[#dc2626]/12 text-[#b91c1c] dark:text-[#fca5a5]",
+  PENDING: "bg-admin-warning/15 text-admin-warning-ink",
+  CONFIRMED: "bg-admin-info/12 text-admin-info-ink",
+  READY_FOR_PICKUP: "bg-admin-chart-teal/12 text-admin-chart-teal-ink",
+  IN_PROGRESS: "bg-admin-success/12 text-admin-success-ink",
+  COMPLETED: "bg-admin-neutral/12 text-admin-neutral",
+  CANCELLED: "bg-admin-danger/12 text-admin-danger-ink",
+  REJECTED: "bg-admin-danger/12 text-admin-danger-ink",
 };
 
 const FLEET_TONE: Record<FleetStatus, { dot: string; chip: string }> = {
   AVAILABLE: {
-    dot: "#16a34a",
-    chip: "text-[#15803d] dark:text-[#86efac]",
+    dot: "var(--admin-success)",
+    chip: "text-admin-success-ink",
   },
   RENTED: {
-    dot: "#c58a16",
-    chip: "text-[#9a6a09] dark:text-[#f2c757]",
+    dot: "var(--admin-gold-dark)",
+    chip: "text-admin-gold-ink",
   },
   MAINTENANCE: {
-    dot: "#3b82f6",
-    chip: "text-[#1d4ed8] dark:text-[#93c5fd]",
+    dot: "var(--admin-info)",
+    chip: "text-admin-info-ink",
   },
   UNAVAILABLE: {
-    dot: "#dc2626",
-    chip: "text-[#b91c1c] dark:text-[#fca5a5]",
+    dot: "var(--admin-danger)",
+    chip: "text-admin-danger-ink",
   },
 };
 
@@ -178,7 +179,7 @@ function CardHeader({
   return (
     <div className="flex items-center justify-between gap-2 border-b border-admin-line px-3 py-1.5">
       <div className="flex min-w-0 items-center gap-2">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-admin-gold-soft text-admin-gold">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-admin-gold-soft text-admin-gold-ink">
           <Icon className="h-3.5 w-3.5" aria-hidden />
         </span>
         <div className="min-w-0">
@@ -200,7 +201,7 @@ function Trend({ value, labels }: { value: number | null; labels: { flat: string
     <p
       className={cn(
         "inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold",
-        positive ? "text-admin-success" : "text-admin-danger"
+        positive ? "text-admin-success-ink" : "text-admin-danger-ink"
       )}
     >
       {positive ? (
@@ -228,6 +229,7 @@ export default function OverviewDashboard({
 }: Props) {
   const dict = getDict(lang);
   const t = dict.overview;
+  const { currency } = usePublicCurrency();
   const router = useRouter();
   const intl = intlLocaleOf[lang];
 
@@ -280,7 +282,7 @@ export default function OverviewDashboard({
     {
       key: "revenue",
       label: t.kpi.revenue,
-      value: formatCurrency(kpis.revenue.total, lang),
+      value: formatCurrency(kpis.revenue.total, lang, currency),
       hint: t.kpi.revenueHint,
       icon: Wallet,
       trend: kpis.revenue.delta,
@@ -405,7 +407,7 @@ export default function OverviewDashboard({
           )}
         />
         <div className="relative flex h-full max-w-[64%] flex-col justify-center px-5 sm:px-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-admin-gold">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-admin-gold-ink">
             {today}
           </p>
           <h1 className="mt-0.5 truncate text-[20px] font-bold leading-7 text-admin-ink dash:text-[clamp(20px,1.4vw,24px)]">
@@ -448,7 +450,7 @@ export default function OverviewDashboard({
                   {card.value}
                 </p>
               </div>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-admin-gold-soft text-admin-gold ring-1 ring-admin-gold/20">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-admin-gold-soft text-admin-gold-ink ring-1 ring-admin-gold/20">
                 <card.icon className="h-4 w-4" aria-hidden />
               </span>
             </div>
@@ -486,7 +488,7 @@ export default function OverviewDashboard({
                       : `/${lang}/admin?range=${next}`
                   );
                 }}
-                className="h-7 rounded-md border border-admin-line bg-admin-surface-2 px-2 text-[10.5px] font-medium text-admin-ink outline-none focus:border-admin-gold"
+                className="h-7 rounded-md border border-admin-border-strong bg-admin-surface-2 px-2 text-[10.5px] font-medium text-admin-ink outline-none focus:border-admin-gold-dark focus:ring-2 focus:ring-admin-gold-dark"
               >
                 {rangeChoices.map((choice) => (
                   <option key={choice} value={choice}>
@@ -508,7 +510,7 @@ export default function OverviewDashboard({
                 <div className="flex shrink-0 items-center gap-2.5 text-[9.5px] text-admin-muted">
                   <span className="inline-flex items-center gap-1">
                     <span className="h-1.5 w-1.5 rounded-sm bg-admin-gold" aria-hidden />
-                    {t.charts.revenueBar}
+                    {t.charts.revenueBar} ({currency})
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <span className="h-0.5 w-2.5 rounded bg-admin-ink" aria-hidden />
@@ -537,7 +539,7 @@ export default function OverviewDashboard({
                       tickLine={false}
                       axisLine={false}
                       width={40}
-                      tickFormatter={(value) => compact(Number(value))}
+                      tickFormatter={(value) => compact(convertFromMad(Number(value), currency))}
                     />
                     <YAxis
                       yAxisId="bookings"
@@ -562,13 +564,13 @@ export default function OverviewDashboard({
                       formatter={(value, name) =>
                         name === t.charts.bookingsLine
                           ? [String(value), name]
-                          : [formatCurrency(Number(value), lang), name]
+                          : [formatCurrency(Number(value), lang, currency), name]
                       }
                     />
                     <Bar
                       yAxisId="revenue"
                       dataKey="revenue"
-                      name={t.charts.revenueBar}
+                      name={`${t.charts.revenueBar} (${currency})`}
                       fill="var(--admin-gold)"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={36}
@@ -619,7 +621,7 @@ export default function OverviewDashboard({
                     cy="21"
                     r="15.91549430918954"
                     fill="transparent"
-                    stroke={STATUS_COLORS[arc.status] ?? "#94a3b8"}
+                    stroke={STATUS_COLORS[arc.status] ?? "var(--admin-muted-2)"}
                     strokeWidth="5.2"
                     strokeDasharray={`${arc.pct} ${100 - arc.pct}`}
                     strokeDashoffset={`${arc.offset}`}
@@ -655,7 +657,7 @@ export default function OverviewDashboard({
                     <span className="flex min-w-0 items-center gap-1.5">
                       <span
                         className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ backgroundColor: STATUS_COLORS[arc.status] ?? "#94a3b8" }}
+                        style={{ backgroundColor: STATUS_COLORS[arc.status] ?? "var(--admin-muted-2)" }}
                         aria-hidden
                       />
                       <span className="truncate text-admin-muted">
@@ -726,7 +728,7 @@ export default function OverviewDashboard({
             action={
               <Link
                 href={`/${lang}/admin/cars`}
-                className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-admin-gold hover:underline"
+                className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-admin-gold-ink hover:underline"
               >
                 {t.fleet.viewAll}
                 <ArrowRight className="h-3 w-3 rtl:-scale-x-100" aria-hidden />
@@ -802,7 +804,7 @@ export default function OverviewDashboard({
               <Link
                 href={`/${lang}/admin/contracts`}
                 aria-label={t.contracts.viewAll}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-admin-line text-admin-muted transition-colors hover:border-admin-gold/45 hover:text-admin-gold"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-admin-border-strong text-admin-muted transition-colors hover:border-admin-gold-dark hover:text-admin-gold-ink"
               >
                 <ArrowRight className="h-3 w-3 rtl:-scale-x-100" aria-hidden />
               </Link>
@@ -811,8 +813,8 @@ export default function OverviewDashboard({
           <div className="grid flex-1 grid-cols-4 gap-2 px-3 py-2">
             {(
               [
-                { key: "active", value: contracts.active, tone: "text-admin-success" },
-                { key: "draft", value: contracts.draft, tone: "text-admin-warning" },
+                { key: "active", value: contracts.active, tone: "text-admin-success-ink" },
+                { key: "draft", value: contracts.draft, tone: "text-admin-warning-ink" },
                 { key: "completed", value: contracts.completed, tone: "text-admin-ink" },
                 { key: "archived", value: contracts.archived, tone: "text-admin-muted" },
               ] as const
@@ -831,7 +833,7 @@ export default function OverviewDashboard({
             ))}
           </div>
           <div className="mx-3 mb-2.5 flex items-start gap-1.5 rounded-md bg-admin-gold-soft px-2 py-1.5 text-[9.5px] leading-3 text-admin-ink">
-            <Clock className="mt-0.5 h-3 w-3 shrink-0 text-admin-gold" aria-hidden />
+            <Clock className="mt-0.5 h-3 w-3 shrink-0 text-admin-gold-ink" aria-hidden />
             {contracts.expiring > 0
               ? t.contracts.expiring.replace("{count}", String(contracts.expiring))
               : t.contracts.none}
@@ -849,7 +851,7 @@ export default function OverviewDashboard({
             action={
               <Link
                 href={`/${lang}/admin/bookings`}
-                className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-admin-gold hover:underline"
+                className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-admin-gold-ink hover:underline"
               >
                 {t.recent.viewAll}
                 <ArrowRight className="h-3 w-3 rtl:-scale-x-100" aria-hidden />
@@ -913,13 +915,13 @@ export default function OverviewDashboard({
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-3 py-[3px] text-end text-[10.5px] font-semibold text-admin-ink">
-                        {formatCurrency(booking.amount, lang)}
+                        {formatCurrency(booking.amount, lang, currency)}
                       </td>
                       <td className="px-2 py-[3px] text-end">
                         <Link
                           href={`/${lang}/admin/bookings/${booking.id}`}
                           aria-label={t.recent.view}
-                          className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-admin-line text-admin-muted transition-colors hover:border-admin-gold/45 hover:text-admin-gold"
+                          className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-admin-border-strong text-admin-muted transition-colors hover:border-admin-gold-dark hover:text-admin-gold-ink"
                         >
                           <ArrowRight className="h-3 w-3 rtl:-scale-x-100" aria-hidden />
                         </Link>
@@ -941,7 +943,7 @@ export default function OverviewDashboard({
                 href={action.href}
                 className="group flex flex-col items-center justify-center gap-1 rounded-lg border border-admin-line bg-admin-surface-2 px-1 py-1.5 text-center transition-colors hover:border-admin-gold/45 hover:bg-admin-gold-soft"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-admin-surface text-admin-gold ring-1 ring-admin-gold/20 transition-transform group-hover:scale-105">
+                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-admin-surface text-admin-gold-ink ring-1 ring-admin-gold/20 transition-transform group-hover:scale-105">
                   <action.icon className="h-3.5 w-3.5" aria-hidden />
                 </span>
                 <span className="text-[10px] font-medium leading-3 text-admin-ink">

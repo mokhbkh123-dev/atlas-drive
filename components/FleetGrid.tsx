@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, ListFilter, SlidersHorizontal } from "lucide-react";
 
-import CarCard, { type CarCardData } from "@/components/CarCard";
+import FleetListingCard from "@/components/FleetListingCard";
 import { getDict, type Locale } from "@/i18n";
 import { type SearchContext } from "@/lib/utils";
+import { type CarCardData } from "@/components/CarCard";
 
 type SortKey = "newest" | "priceAsc" | "priceDesc" | "name";
 
@@ -87,9 +88,15 @@ export default function FleetGrid({
       {sorted.length === 0 ? (
         <p className="card-site p-10 text-center text-sm text-muted">{dict.cars.empty}</p>
       ) : (
-        <div className="grid grid-cols-2 gap-2 md:gap-[18px] lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
           {sorted.map((car, index) => (
-            <CarCard key={car.id} car={car} lang={lang} eager={index < 3} searchContext={searchContext} />
+            <FleetListingCard
+              key={car.id}
+              car={car}
+              lang={lang}
+              eager={index < 3}
+              searchContext={searchContext}
+            />
           ))}
         </div>
       )}

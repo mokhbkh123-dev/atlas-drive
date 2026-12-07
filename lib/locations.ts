@@ -39,7 +39,7 @@ function cleanText(value: unknown): string {
     : "";
 }
 
-/** Cities are free text, so `Casablanca`, `casablanca` and `CASABLANA` are one place. */
+/** Cities are free text, so `Agadir`, `agadir` and `AGADIR` are one place. */
 export function cityKey(value: string): string {
   return value
     .trim()

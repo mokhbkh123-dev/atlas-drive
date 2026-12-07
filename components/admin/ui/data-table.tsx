@@ -122,7 +122,7 @@ export default function DataTable<T>({
                 }}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="h-9 w-full rounded-lg border border-admin-line bg-admin-surface ps-9 pe-3 text-sm text-admin-ink placeholder:text-admin-muted/60 focus:border-admin-navy-3 focus:outline-none focus:ring-2 focus:ring-admin-navy/10"
+                className="h-9 w-full rounded-lg border border-admin-border-strong bg-admin-surface ps-9 pe-3 text-sm text-admin-ink placeholder:text-admin-muted-2 focus:border-admin-gold-dark focus:outline-none focus:ring-2 focus:ring-admin-gold-dark"
               />
             </div>
           ) : null}
@@ -210,7 +210,7 @@ export default function DataTable<T>({
                 setPage(0);
               }}
               aria-label="Rows per page"
-              className="h-8 rounded-lg border border-admin-line bg-admin-surface px-2 text-xs text-admin-ink focus:outline-none"
+              className="h-8 rounded-lg border border-admin-border-strong bg-admin-surface px-2 text-xs text-admin-ink focus:border-admin-gold-dark focus:outline-none focus:ring-2 focus:ring-admin-gold-dark"
             >
               {pageSizeOptions.map((size) => (
                 <option key={size} value={size}>
@@ -222,7 +222,7 @@ export default function DataTable<T>({
               type="button"
               disabled={safePage === 0}
               onClick={() => setPage(safePage - 1)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-admin-line text-admin-muted transition-colors hover:bg-admin-bg disabled:opacity-40"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-admin-border-strong text-admin-muted transition-colors hover:bg-admin-bg disabled:opacity-40"
               aria-label="Previous page"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden />
@@ -231,7 +231,7 @@ export default function DataTable<T>({
               type="button"
               disabled={safePage >= pageCount - 1}
               onClick={() => setPage(safePage + 1)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-admin-line text-admin-muted transition-colors hover:bg-admin-bg disabled:opacity-40"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-admin-border-strong text-admin-muted transition-colors hover:bg-admin-bg disabled:opacity-40"
               aria-label="Next page"
             >
               <ChevronRight className="h-4 w-4" aria-hidden />

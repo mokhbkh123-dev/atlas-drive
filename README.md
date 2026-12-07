@@ -1,7 +1,7 @@
-# GESTCAR — plateforme de location de véhicules
+# Nombre Cars — plateforme de location de véhicules
 
-Site public (FR / EN / AR, RTL inclus), panneau d'administration et API, en
-Next.js 16 (App Router) avec Prisma 7 sur SQLite.
+Site public de Nombre Cars, agence basée à Agadir (FR / EN / AR, RTL inclus),
+panneau d'administration et API, en Next.js 16 (App Router) avec Prisma 7 sur SQLite.
 
 ## Ce qui est dans le dépôt
 
@@ -60,7 +60,7 @@ et `prisma/migrations/` ne contient encore aucun fichier.
 ## Sauvegarde et restauration
 
 ```bash
-npm run backup                                        # -> backups/gestcar-<horodatage>.db
+npm run backup                                        # -> backups/nombre-cars-<horodatage>.db
 node scripts/backup.js --verify backups/<fichier>.db  # contrôle sans rien modifier
 node scripts/backup.js --out D:\sauvegardes           # autre destination
 ```

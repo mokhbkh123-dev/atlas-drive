@@ -2,12 +2,12 @@ import type { Locale } from "../config";
 
 const fr = {
   meta: {
-    title: "Connexion - GESTCAR Admin",
+    title: "Connexion - Nombre Cars Admin",
   },
   title: "Espace d'administration",
   subtitle: "Connectez-vous pour continuer",
   email: "Adresse e-mail",
-  emailPlaceholder: "admin@atlasdrive.ma",
+  emailPlaceholder: "admin@example.com",
   password: "Mot de passe",
   showPassword: "Afficher le mot de passe",
   hidePassword: "Masquer le mot de passe",
@@ -36,12 +36,12 @@ export const auth: Record<Locale, typeof fr> = {
   fr,
   en: {
     meta: {
-      title: "Sign in - GESTCAR Admin",
+      title: "Sign in - Nombre Cars Admin",
     },
     title: "Administration",
     subtitle: "Sign in to continue",
     email: "Email address",
-    emailPlaceholder: "admin@atlasdrive.ma",
+    emailPlaceholder: "admin@example.com",
     password: "Password",
     showPassword: "Show password",
     hidePassword: "Hide password",
@@ -63,12 +63,12 @@ export const auth: Record<Locale, typeof fr> = {
   },
   ar: {
     meta: {
-      title: "تسجيل الدخول - لوحة تحكم GESTCAR",
+      title: "تسجيل الدخول - لوحة تحكم Nombre Cars",
     },
     title: "لوحة الإدارة",
     subtitle: "سجّل الدخول للمتابعة",
     email: "البريد الإلكتروني",
-    emailPlaceholder: "admin@atlasdrive.ma",
+    emailPlaceholder: "admin@example.com",
     password: "كلمة المرور",
     showPassword: "إظهار كلمة المرور",
     hidePassword: "إخفاء كلمة المرور",

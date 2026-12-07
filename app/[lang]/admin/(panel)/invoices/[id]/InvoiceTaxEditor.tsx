@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button, Input, Label } from "@/components/admin/ui";
-import { formatCurrency } from "@/lib/utils";
+import { AdminPrice } from "@/components/admin/Currency";
 import { roundMoney } from "@/lib/booking-pricing";
 import { getDict, tApiError, type Locale } from "@/i18n";
 
@@ -92,7 +92,7 @@ export default function InvoiceTaxEditor({
       {error ? (
         <p
           role="alert"
-          className="mt-3 rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-3 py-2 text-xs text-admin-danger"
+          className="mt-3 rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-3 py-2 text-xs text-admin-danger-ink"
         >
           {error}
         </p>
@@ -100,7 +100,7 @@ export default function InvoiceTaxEditor({
       {saved && !error ? (
         <p
           role="status"
-          className="mt-3 rounded-lg border border-admin-success/30 bg-admin-success/10 px-3 py-2 text-xs text-admin-success"
+          className="mt-3 rounded-lg border border-admin-success/30 bg-admin-success/10 px-3 py-2 text-xs text-admin-success-ink"
         >
           {t.saved}
         </p>
@@ -109,17 +109,17 @@ export default function InvoiceTaxEditor({
       <dl className="mt-3 space-y-1 border-t border-admin-line pt-3 text-xs">
         <div className="flex items-center justify-between gap-3">
           <dt className="text-admin-muted">{t.net}</dt>
-          <dd className="text-admin-ink">{formatCurrency(net, lang)}</dd>
+          <dd className="text-admin-ink"><AdminPrice amount={net} lang={lang} /></dd>
         </div>
         <div className="flex items-center justify-between gap-3">
           <dt className="text-admin-muted">
             {t.tax} {valid ? `(${parsed} %)` : ""}
           </dt>
-          <dd className="text-admin-ink">{formatCurrency(taxAmount, lang)}</dd>
+          <dd className="text-admin-ink"><AdminPrice amount={taxAmount} lang={lang} /></dd>
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-admin-line pt-1.5 font-medium">
           <dt className="text-admin-ink">{t.total}</dt>
-          <dd className="text-admin-ink">{formatCurrency(total, lang)}</dd>
+          <dd className="text-admin-ink"><AdminPrice amount={total} lang={lang} /></dd>
         </div>
       </dl>
     </div>

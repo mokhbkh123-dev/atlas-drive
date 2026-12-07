@@ -222,7 +222,7 @@ export async function buildContractPdfInput(
         "whatsapp_number",
         process.env.WHATSAPP_NUMBER || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || ""
       ),
-      email: settingOr(settings, "contact_email", contactDefaults.emailValue),
+      email: settingOr(settings, "contact_email", ""),
       website: settingOr(settings, "contact_website", ""),
     },
     terms: settings.contract_terms ?? null,

@@ -11,6 +11,7 @@ import {
 } from "recharts";
 
 import { getDict, type Locale } from "@/i18n";
+import { convertFromMad, DEFAULT_CURRENCY } from "@/lib/currency";
 import { formatCurrency } from "@/lib/utils";
 
 import { formatCompact } from "../format";
@@ -57,7 +58,9 @@ export default function TopVehiclesChart({
                 tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(value) => formatCompact(Number(value), lang)}
+                tickFormatter={(value) =>
+                  formatCompact(convertFromMad(Number(value), DEFAULT_CURRENCY), lang)
+                }
               />
               <YAxis
                 type="category"
@@ -69,7 +72,7 @@ export default function TopVehiclesChart({
               />
               <Tooltip
                 {...TOOLTIP_PROPS}
-                cursor={{ fill: "rgba(11, 22, 48, 0.04)" }}
+                cursor={{ fill: "var(--admin-gold-soft)" }}
                 formatter={(value) => formatCurrency(Number(value), lang)}
               />
               <Bar

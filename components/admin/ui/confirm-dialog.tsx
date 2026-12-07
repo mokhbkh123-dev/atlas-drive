@@ -64,8 +64,8 @@ export default function ConfirmDialog({
             className={cn(
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
               destructive
-                ? "bg-red-50 text-[#b91c1c]"
-                : "bg-[#e8edf7] text-admin-navy"
+                ? "bg-admin-danger/10 text-admin-danger-ink"
+                : "bg-admin-gold-soft text-admin-gold-ink"
             )}
           >
             <AlertTriangle className="h-5 w-5" aria-hidden />

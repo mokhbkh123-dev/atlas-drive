@@ -60,26 +60,26 @@ export default async function AdminSettingsPage({
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-[#f4f5f7]">{t.title}</h1>
+        <h1 className="text-lg font-semibold text-admin-ink">{t.title}</h1>
       </div>
 
       <SettingsForm lang={lang} fields={fields} />
 
-      <div className="rounded-xl border border-[#202c3a] bg-[#0d141e] p-5">
-        <h2 className="mb-3 text-sm font-semibold text-[#f4f5f7]">{t.readOnlyTitle}</h2>
+      <div className="rounded-xl border border-admin-line bg-admin-surface p-5">
+        <h2 className="mb-3 text-sm font-semibold text-admin-ink">{t.readOnlyTitle}</h2>
         <div className="space-y-2 text-sm">
-          <div className="flex items-center justify-between border-b border-[#202c3a] pb-2">
-            <span className="text-[#8190a1]">{t.siteUrl}</span>
-            <span className="text-[#f4f5f7]" dir="ltr">
+          <div className="flex items-center justify-between border-b border-admin-line pb-2">
+            <span className="text-admin-muted-2">{t.siteUrl}</span>
+            <span className="text-admin-ink" dir="ltr">
               {siteUrl || t.envNotSet}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[#8190a1]">{t.currency}</span>
-            <span className="text-[#f4f5f7]">{t.currencyValue}</span>
+            <span className="text-admin-muted-2">{t.currency}</span>
+            <span className="text-admin-ink">{t.currencyValue}</span>
           </div>
         </div>
-        <p className="mt-3 text-xs text-[#8190a1]">{t.readOnlyHint}</p>
+        <p className="mt-3 text-xs text-admin-muted-2">{t.readOnlyHint}</p>
       </div>
     </div>
   );

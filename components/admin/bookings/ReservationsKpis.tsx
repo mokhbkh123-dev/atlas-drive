@@ -15,20 +15,20 @@ import type { KpiKey, ReservationStats } from "./types";
 
 const TONES: Record<KpiKey, { icon: string; line: string }> = {
   total: {
-    icon: "bg-admin-gold-soft text-admin-gold ring-1 ring-admin-gold/20",
-    line: "text-admin-gold",
+    icon: "bg-admin-gold-soft text-admin-gold-ink ring-1 ring-admin-gold/20",
+    line: "text-admin-gold-ink",
   },
   confirmed: {
-    icon: "bg-admin-success/10 text-admin-success",
-    line: "text-admin-success",
+    icon: "bg-admin-success/10 text-admin-success-ink",
+    line: "text-admin-success-ink",
   },
   pending: {
-    icon: "bg-admin-warning/10 text-admin-warning",
-    line: "text-admin-warning",
+    icon: "bg-admin-warning/10 text-admin-warning-ink",
+    line: "text-admin-warning-ink",
   },
   cancelled: {
-    icon: "bg-admin-danger/10 text-admin-danger",
-    line: "text-admin-danger",
+    icon: "bg-admin-danger/10 text-admin-danger-ink",
+    line: "text-admin-danger-ink",
   },
 };
 
@@ -91,9 +91,9 @@ function TrendBadge({ stats, lang }: { stats: ReservationStats; lang: Locale }) 
   const percent = formatPercent(Math.abs(stats.trend.percent) / 100, lang);
   const tone =
     stats.trend.direction === "up"
-      ? "text-admin-success"
+      ? "text-admin-success-ink"
       : stats.trend.direction === "down"
-        ? "text-admin-danger"
+        ? "text-admin-danger-ink"
         : "text-admin-muted";
   return (
     <span className={`inline-flex min-w-0 items-center gap-1 text-[10.5px] font-semibold ${tone}`}>

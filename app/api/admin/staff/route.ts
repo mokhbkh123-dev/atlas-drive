@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ success: true, user: { id: user.id, name: user.name, email: user.email, role: user.role } });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Create staff error:", error);
     return fail("SERVER_ERROR", 500);
   }

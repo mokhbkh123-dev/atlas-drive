@@ -46,7 +46,7 @@ export default async function LoginPage({
     next && next.startsWith("/") && !next.startsWith("//") ? next : undefined;
 
   return (
-    <div className="font-inter relative flex min-h-screen items-center justify-center overflow-hidden bg-black p-4">
+    <div className="admin-app font-inter relative flex min-h-screen items-center justify-center overflow-hidden bg-black p-4">
       {/* Luxury car backdrop */}
       <div
         aria-hidden
@@ -75,7 +75,7 @@ export default async function LoginPage({
       <div className="relative w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-admin-gold to-[#b8943a] shadow-lg shadow-admin-gold/30">
-            <Car className="h-7 w-7 text-black" aria-hidden />
+            <Car className="h-7 w-7 text-admin-on-gold" aria-hidden />
           </span>
           <h1 className="mt-4 text-2xl font-bold tracking-[0.25em] uppercase text-white">
             {dict.adminLayout.brand}

@@ -11,6 +11,7 @@ import {
 } from "recharts";
 
 import { getDict, type Locale } from "@/i18n";
+import { convertFromMad, DEFAULT_CURRENCY } from "@/lib/currency";
 import { formatCurrency } from "@/lib/utils";
 
 import { formatCompact } from "../format";
@@ -70,7 +71,9 @@ export default function RevenueTrendChart({
                 tickLine={false}
                 axisLine={false}
                 width={56}
-                tickFormatter={(value) => formatCompact(Number(value), lang)}
+                tickFormatter={(value) =>
+                  formatCompact(convertFromMad(Number(value), DEFAULT_CURRENCY), lang)
+                }
               />
               <Tooltip
                 {...TOOLTIP_PROPS}
@@ -89,7 +92,7 @@ export default function RevenueTrendChart({
                 activeDot={{
                   r: 4,
                   fill: CHART_COLORS.navy,
-                  stroke: "#ffffff",
+                  stroke: "var(--admin-surface)",
                   strokeWidth: 2,
                 }}
               />

@@ -10,7 +10,8 @@ import {
   UsersRound,
 } from "lucide-react";
 
-import { formatCurrency, withSearchContext, type SearchContext } from "@/lib/utils";
+import { withSearchContext, type SearchContext } from "@/lib/utils";
+import { PublicPrice } from "@/components/PublicCurrency";
 import { categoryBadgeColor } from "@/lib/category-styles";
 import { getDict, tEnum, type Locale } from "@/i18n";
 
@@ -25,8 +26,11 @@ export type CarCardData = {
   fuelType: string;
   seats: number;
   dailyPrice: string | number;
+  dailyPrice1to6?: string | number | null;
+  dailyPrice7plus?: string | number | null;
   imageUrl: string | null;
   imageAlt: string | null;
+  available: boolean;
 };
 
 /** Fleet card used on the home page and the cars listing (cream theme). */
@@ -44,6 +48,11 @@ export default function CarCard({
   const dict = getDict(lang);
   const label = car.name || `${car.brand} ${car.model}`;
   const detailHref = withSearchContext(`/${lang}/cars/${car.slug}`, searchContext ?? {});
+
+  // Calculate tiered prices: dailyPrice is stored in MAD
+  const dailyPriceMAD = Number(car.dailyPrice);
+  const dailyPrice1to6MAD = car.dailyPrice1to6 != null ? Number(car.dailyPrice1to6) : dailyPriceMAD;
+  const dailyPrice7plusMAD = car.dailyPrice7plus != null ? Number(car.dailyPrice7plus) : dailyPriceMAD;
 
   const specs = [
     {
@@ -83,7 +92,7 @@ export default function CarCard({
           className="absolute inset-x-0 bottom-0 hidden h-16 bg-gradient-to-t from-forest-deep/40 to-transparent sm:block"
           aria-hidden
         />
-        <span className="absolute start-1.5 top-1.5 inline-flex max-w-[calc(100%-0.75rem)] items-center gap-1 rounded-full border border-white/10 bg-[#1d3347]/95 px-1.5 py-[3px] text-[8px] font-bold uppercase tracking-[0.06em] text-white backdrop-blur-md sm:start-2.5 sm:top-2.5 sm:gap-1.5 sm:border-white/25 sm:bg-forest-deep/60 sm:px-2.5 sm:py-1 sm:text-[9.5px] sm:tracking-[0.1em]">
+        <span className="absolute start-1.5 top-1.5 inline-flex max-w-[calc(100%-5.25rem)] items-center gap-1 rounded-full border border-white/10 bg-[#1d3347]/95 px-1.5 py-[3px] text-[8px] font-bold uppercase tracking-[0.06em] text-white backdrop-blur-md sm:start-2.5 sm:top-2.5 sm:max-w-[calc(100%-7rem)] sm:gap-1.5 sm:border-white/25 sm:bg-forest-deep/60 sm:px-2.5 sm:py-1 sm:text-[9.5px] sm:tracking-[0.1em]">
           <span
             className="hidden h-1 w-1 shrink-0 rounded-full sm:block sm:h-1.5 sm:w-1.5"
             style={{ backgroundColor: categoryBadgeColor(car.category) }}
@@ -91,6 +100,21 @@ export default function CarCard({
           />
           <span className="h-1 w-1 shrink-0 rounded-full bg-[#c99531] sm:hidden" aria-hidden />
           <span className="truncate">{tEnum(dict, "category", car.category)}</span>
+        </span>
+        <span
+          className={`absolute end-1.5 top-1.5 inline-flex items-center gap-1 rounded-full border px-1.5 py-[3px] text-[8px] font-bold backdrop-blur-md sm:end-2.5 sm:top-2.5 sm:px-2.5 sm:py-1 sm:text-[9.5px] ${
+            car.available
+              ? "border-emerald-200/70 bg-white/90 text-emerald-700 dark:border-emerald-400/30 dark:bg-paper/90 dark:text-emerald-300"
+              : "border-red-200/70 bg-white/90 text-red-700 dark:border-red-400/30 dark:bg-paper/90 dark:text-red-300"
+          }`}
+        >
+          <span
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+              car.available ? "bg-emerald-500" : "bg-red-500"
+            }`}
+            aria-hidden
+          />
+          {tEnum(dict, "operationalStatus", car.available ? "AVAILABLE" : "UNAVAILABLE")}
         </span>
       </Link>
 
@@ -126,25 +150,54 @@ export default function CarCard({
         </ul>
 
         <div className="mt-auto pt-1.5 sm:pt-4">
+          {/* Tiered Pricing Display */}
           <div className="flex min-w-0 items-center border-t border-line pt-1.5 sm:pt-3">
-            <p className="flex min-w-0 flex-row items-baseline gap-1 sm:gap-1.5">
-              <span className="whitespace-nowrap font-display text-[clamp(12.5px,3.9vw,15px)] font-bold leading-none text-ink max-sm:text-[var(--fleet-ink)] sm:text-[21px]">
-                {formatCurrency(Number(car.dailyPrice), lang)}
-              </span>
-              <span className="whitespace-nowrap text-[8px] font-medium uppercase tracking-[0.04em] text-muted sm:text-[10.5px] sm:tracking-[0.06em]">
-                {dict.cars.perDay}
-              </span>
-            </p>
+            <div className="flex-1 min-w-0 rounded-[10px] bg-muted/20 p-1.5 sm:p-2 text-center">
+              <p className="text-[8px] font-bold uppercase tracking-[0.08em] text-muted">
+                {dict.cars.pricing1to6}
+              </p>
+              <p className="mt-0.5 flex items-center justify-center gap-0.5">
+                <span className="whitespace-nowrap font-display text-[14px] font-extrabold leading-none text-ink">
+                  <PublicPrice amount={dailyPrice1to6MAD} lang={lang} />
+                </span>
+                <span className="whitespace-nowrap text-[9px] font-semibold text-muted">
+                  {dict.cars.perDayShort}
+                </span>
+              </p>
+            </div>
+            <div className="flex-1 min-w-0 rounded-[10px] bg-bronze p-1.5 sm:p-2 text-center">
+              <p className="text-[8px] font-bold uppercase tracking-[0.08em] text-ink/80">
+                {dict.cars.pricing7plus}
+              </p>
+              <p className="mt-0.5 flex items-center justify-center gap-0.5">
+                <span className="whitespace-nowrap font-display text-[14px] font-extrabold leading-none text-ink">
+                  <PublicPrice amount={dailyPrice7plusMAD} lang={lang} />
+                </span>
+                <span className="whitespace-nowrap text-[9px] font-semibold text-ink/80">
+                  {dict.cars.perDayShort}
+                </span>
+              </p>
+            </div>
           </div>
 
           <div className="mt-1.5 flex flex-col gap-1.5 sm:mt-3 sm:grid sm:grid-cols-2 sm:gap-2">
-            <Link
-              href={withSearchContext(`/${lang}/booking?carId=${car.id}`, searchContext ?? {})}
-              className="btn-dark inline-flex items-center justify-center gap-1.5 !min-h-8 !whitespace-nowrap !px-1 !text-[10px] max-sm:!min-h-[34px] max-sm:!rounded-[10px] max-sm:!border-[#082849] max-sm:!bg-[#082849] max-sm:!text-[11px] sm:!min-h-9 md:!min-h-11 sm:!px-2.5 sm:!text-[11.5px] md:!text-sm"
-            >
-              <CalendarDays className="h-3 w-3 shrink-0 sm:hidden" aria-hidden />
-              {dict.booking.ctaBookNow || dict.cars.bookCta}
-            </Link>
+            {car.available ? (
+              <Link
+                href={withSearchContext(`/${lang}/booking?carId=${car.id}`, searchContext ?? {})}
+                className="btn-dark vehicle-book-button inline-flex items-center justify-center gap-1.5 !min-h-8 !whitespace-nowrap !px-1 !text-[10px] max-sm:!min-h-[34px] max-sm:!rounded-[10px] max-sm:!text-[11px] sm:!min-h-9 md:!min-h-11 sm:!px-2.5 sm:!text-[11.5px] md:!text-sm"
+              >
+                <CalendarDays className="h-3 w-3 shrink-0 sm:hidden" aria-hidden />
+                {dict.booking.ctaBookNow || dict.cars.bookCta}
+              </Link>
+            ) : (
+              <span
+                aria-disabled="true"
+                className="btn-dark vehicle-book-button inline-flex cursor-not-allowed items-center justify-center gap-1.5 !min-h-8 !whitespace-nowrap !px-1 !text-[10px] opacity-50 max-sm:!min-h-[34px] max-sm:!rounded-[10px] max-sm:!text-[11px] sm:!min-h-9 md:!min-h-11 sm:!px-2.5 sm:!text-[11.5px] md:!text-sm"
+              >
+                <CalendarDays className="h-3 w-3 shrink-0 sm:hidden" aria-hidden />
+                {dict.booking.ctaBookNow || dict.cars.bookCta}
+              </span>
+            )}
             <Link
               href={detailHref}
               className="btn-outline-dark inline-flex items-center justify-center gap-1.5 !min-h-8 !whitespace-nowrap !px-1 !text-[10px] max-sm:!min-h-[34px] max-sm:!rounded-[10px] max-sm:!border-[#c99531]/60 max-sm:!bg-white max-sm:!text-[11px] max-sm:!text-[#061b35] sm:!min-h-9 md:!min-h-11 sm:!px-2.5 sm:!text-[11.5px] md:!text-sm"

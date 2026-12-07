@@ -32,7 +32,7 @@ const EMPTY_DRAFT: Draft = {
 };
 
 const inputClass =
-  "w-full rounded border border-[#202c3a] bg-[#0a1017] px-3 py-2 text-sm text-[#f4f5f7] outline-none focus:border-[#e5b94f]";
+  "w-full rounded border border-admin-border-strong bg-admin-bg px-3 py-2 text-sm text-admin-ink outline-none focus:border-admin-gold-dark focus:ring-2 focus:ring-admin-gold-dark";
 
 export default function LocationsBoard({
   lang,
@@ -137,14 +137,14 @@ export default function LocationsBoard({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-[#8190a1]">
+        <p className="text-xs text-admin-muted-2">
           {t.columns.agency} · {rows.length}
         </p>
         {editing === null && (
           <button
             type="button"
             onClick={openNew}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#e5b94f] px-3 py-2 text-sm font-medium text-black hover:bg-[#f6d57a]"
+            className="inline-flex items-center gap-2 rounded-lg bg-admin-gold px-3 py-2 text-sm font-medium text-admin-on-gold hover:bg-admin-gold-light"
           >
             <Plus className="h-4 w-4" aria-hidden />
             {t.add}
@@ -153,21 +153,21 @@ export default function LocationsBoard({
       </div>
 
       {notice && (
-        <p className="rounded border border-[#27d99a]/40 bg-[#27d99a]/10 px-3 py-2 text-xs text-[#27d99a]">
+        <p className="rounded border border-admin-success/40 bg-admin-success/10 px-3 py-2 text-xs text-admin-success-ink">
           {notice}
         </p>
       )}
       {error && (
-        <p className="rounded border border-[#fa655e]/40 bg-[#fa655e]/10 px-3 py-2 text-xs text-[#fa655e]">
+        <p className="rounded border border-admin-danger/40 bg-admin-danger/10 px-3 py-2 text-xs text-admin-danger-ink">
           {error}
         </p>
       )}
 
       {editing !== null && (
-        <div className="rounded-xl border border-[#202c3a] bg-[#0d141e] p-5">
+        <div className="rounded-xl border border-admin-line bg-admin-surface p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="loc-name" className="mb-1.5 block text-xs text-[#b5c0cd]">
+              <label htmlFor="loc-name" className="mb-1.5 block text-xs text-admin-muted">
                 {t.fields.name}
               </label>
               <input
@@ -177,10 +177,10 @@ export default function LocationsBoard({
                 maxLength={80}
                 onChange={(event) => setField("name", event.target.value)}
               />
-              <p className="mt-1 text-[11px] text-[#8190a1]">{t.hints.name}</p>
+              <p className="mt-1 text-[11px] text-admin-muted-2">{t.hints.name}</p>
             </div>
             <div>
-              <label htmlFor="loc-city" className="mb-1.5 block text-xs text-[#b5c0cd]">
+              <label htmlFor="loc-city" className="mb-1.5 block text-xs text-admin-muted">
                 {t.fields.city}
               </label>
               <input
@@ -190,10 +190,10 @@ export default function LocationsBoard({
                 maxLength={60}
                 onChange={(event) => setField("city", event.target.value)}
               />
-              <p className="mt-1 text-[11px] text-[#8190a1]">{t.hints.city}</p>
+              <p className="mt-1 text-[11px] text-admin-muted-2">{t.hints.city}</p>
             </div>
             <div>
-              <label htmlFor="loc-address" className="mb-1.5 block text-xs text-[#b5c0cd]">
+              <label htmlFor="loc-address" className="mb-1.5 block text-xs text-admin-muted">
                 {t.fields.address}
               </label>
               <input
@@ -206,7 +206,7 @@ export default function LocationsBoard({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="loc-phone" className="mb-1.5 block text-xs text-[#b5c0cd]">
+                <label htmlFor="loc-phone" className="mb-1.5 block text-xs text-admin-muted">
                   {t.fields.phone}
                 </label>
                 <input
@@ -218,7 +218,7 @@ export default function LocationsBoard({
                 />
               </div>
               <div>
-                <label htmlFor="loc-email" className="mb-1.5 block text-xs text-[#b5c0cd]">
+                <label htmlFor="loc-email" className="mb-1.5 block text-xs text-admin-muted">
                   {t.fields.email}
                 </label>
                 <input
@@ -234,7 +234,7 @@ export default function LocationsBoard({
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-5">
-            <label className="flex items-start gap-2 text-xs text-[#b5c0cd]">
+            <label className="flex items-start gap-2 text-xs text-admin-muted">
               <input
                 type="checkbox"
                 className="mt-0.5"
@@ -243,10 +243,10 @@ export default function LocationsBoard({
               />
               <span>
                 {t.fields.active}
-                <span className="block text-[11px] text-[#8190a1]">{t.hints.active}</span>
+                <span className="block text-[11px] text-admin-muted-2">{t.hints.active}</span>
               </span>
             </label>
-            <label className="flex items-start gap-2 text-xs text-[#b5c0cd]">
+            <label className="flex items-start gap-2 text-xs text-admin-muted">
               <input
                 type="checkbox"
                 className="mt-0.5"
@@ -255,7 +255,7 @@ export default function LocationsBoard({
               />
               <span>
                 {t.fields.primary}
-                <span className="block text-[11px] text-[#8190a1]">{t.hints.primary}</span>
+                <span className="block text-[11px] text-admin-muted-2">{t.hints.primary}</span>
               </span>
             </label>
           </div>
@@ -265,7 +265,7 @@ export default function LocationsBoard({
               type="button"
               onClick={submit}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#e5b94f] px-4 py-2 text-sm font-medium text-black hover:bg-[#f6d57a] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-admin-gold px-4 py-2 text-sm font-medium text-admin-on-gold hover:bg-admin-gold-light disabled:opacity-50"
             >
               <Check className="h-4 w-4" aria-hidden />
               {editing === "new" ? t.actions.create : t.actions.save}
@@ -277,7 +277,7 @@ export default function LocationsBoard({
                 setDraft(EMPTY_DRAFT);
                 setError("");
               }}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#202c3a] px-4 py-2 text-sm text-[#b5c0cd] hover:bg-[#111b27]"
+              className="inline-flex items-center gap-2 rounded-lg border border-admin-line px-4 py-2 text-sm text-admin-muted hover:bg-admin-bg"
             >
               <X className="h-4 w-4" aria-hidden />
               {t.actions.cancel}
@@ -287,43 +287,43 @@ export default function LocationsBoard({
       )}
 
       {rows.length === 0 && editing === null ? (
-        <p className="rounded-xl border border-dashed border-[#202c3a] px-6 py-12 text-center text-sm text-[#8190a1]">
+        <p className="rounded-xl border border-dashed border-admin-line px-6 py-12 text-center text-sm text-admin-muted-2">
           {t.empty}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[#202c3a] bg-[#0d141e]">
+        <div className="overflow-hidden rounded-xl border border-admin-line bg-admin-surface">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-[#111b27]">
+              <thead className="bg-admin-surface-elevated">
                 <tr>
                   {[t.columns.agency, t.columns.city, t.columns.contact, t.columns.cars, t.columns.status, t.columns.actions].map(
                     (label) => (
-                      <th key={label} className="px-4 py-3 text-start font-medium text-[#b5c0cd]">
+                      <th key={label} className="px-4 py-3 text-start font-medium text-admin-muted">
                         {label}
                       </th>
                     )
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#202c3a]">
+              <tbody className="divide-y divide-admin-line">
                 {rows.map((row) => (
-                  <tr key={row.id} className="hover:bg-[#111b27]/60">
+                  <tr key={row.id} className="hover:bg-admin-bg">
                     <td className="px-4 py-3">
-                      <span className="flex items-center gap-2 text-[#f4f5f7]">
+                      <span className="flex items-center gap-2 text-admin-ink">
                         {row.name}
                         {row.isPrimary && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#e5b94f]/10 px-2 py-0.5 text-[11px] text-[#e5b94f]">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-admin-gold-soft px-2 py-0.5 text-[11px] text-admin-gold-ink">
                             <Star className="h-3 w-3" aria-hidden />
                             {t.fields.primary}
                           </span>
                         )}
                       </span>
                       {row.address ? (
-                        <span className="mt-0.5 block text-xs text-[#8190a1]">{row.address}</span>
+                        <span className="mt-0.5 block text-xs text-admin-muted-2">{row.address}</span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3 text-[#b5c0cd]">{row.city || "—"}</td>
-                    <td className="px-4 py-3 text-[#b5c0cd]">
+                    <td className="px-4 py-3 text-admin-muted">{row.city || "—"}</td>
+                    <td className="px-4 py-3 text-admin-muted">
                       {row.phone || row.email ? (
                         <span className="block">
                           {row.phone}
@@ -334,7 +334,7 @@ export default function LocationsBoard({
                         "—"
                       )}
                     </td>
-                    <td className="px-4 py-3 text-[#b5c0cd]">
+                    <td className="px-4 py-3 text-admin-muted">
                       {row.carCount === 0
                         ? "—"
                         : (row.carCount === 1 ? t.hints.carsAttached : t.hints.carsAttachedPlural).replace(
@@ -345,7 +345,7 @@ export default function LocationsBoard({
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex rounded-full px-2 py-0.5 text-xs ${
-                          row.isActive ? "bg-[#27d99a]/10 text-[#27d99a]" : "bg-white/5 text-[#8190a1]"
+                          row.isActive ? "bg-admin-success/10 text-admin-success-ink" : "bg-admin-bg text-admin-muted-2"
                         }`}
                       >
                         {row.isActive ? t.status.visible : t.status.hidden}
@@ -357,7 +357,7 @@ export default function LocationsBoard({
                           type="button"
                           onClick={() => openEdit(row)}
                           aria-label={`${t.actions.edit} ${row.name}`}
-                          className="rounded border border-[#202c3a] p-1.5 text-[#b5c0cd] hover:border-[#e5b94f] hover:text-[#e5b94f]"
+                          className="rounded border border-admin-line p-1.5 text-admin-muted hover:border-admin-gold-dark hover:text-admin-gold-ink"
                         >
                           <Pencil className="h-4 w-4" aria-hidden />
                         </button>
@@ -365,7 +365,7 @@ export default function LocationsBoard({
                           type="button"
                           onClick={() => setConfirming(row)}
                           aria-label={`${t.actions.remove} ${row.name}`}
-                          className="rounded border border-[#202c3a] p-1.5 text-[#b5c0cd] hover:border-[#fa655e] hover:text-[#fa655e]"
+                          className="rounded border border-admin-line p-1.5 text-admin-muted hover:border-admin-danger hover:text-admin-danger-ink"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden />
                         </button>

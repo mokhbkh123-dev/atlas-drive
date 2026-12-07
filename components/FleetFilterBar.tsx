@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Filter } from "lucide-react";
 
+import { usePublicCurrency } from "@/components/PublicCurrency";
 import { formatCurrency } from "@/lib/utils";
 import { getDict, type Locale } from "@/i18n";
 
@@ -43,6 +44,7 @@ export default function FleetFilterBar({
   preserve,
 }: FleetFilterBarProps) {
   const dict = getDict(lang);
+  const { currency } = usePublicCurrency();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Selected>(selected);
@@ -170,7 +172,7 @@ export default function FleetFilterBar({
                   {dict.cars.budgetMax}
                 </span>
                 <span className="text-[12.5px] font-bold text-[#061B34] dark:text-ink">
-                  {dict.cars.priceUpTo.replace("{price}", formatCurrency(budget, lang))}
+                  {dict.cars.priceUpTo.replace("{price}", formatCurrency(budget, lang, currency))}
                 </span>
               </div>
               <input

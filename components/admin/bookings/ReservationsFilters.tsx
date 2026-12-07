@@ -20,7 +20,7 @@ const STATUSES = [
 ] as const;
 
 const FIELD =
-  "flex min-w-0 flex-col gap-0.5 rounded-lg border border-admin-line bg-admin-surface-2 px-3 py-2 transition-colors focus-within:border-admin-gold/70 focus-within:ring-2 focus-within:ring-admin-gold/15";
+  "flex min-w-0 flex-col gap-0.5 rounded-lg border border-admin-border-strong bg-admin-surface-elevated px-3 py-2 transition-colors focus-within:border-admin-gold-dark focus-within:ring-2 focus-within:ring-admin-gold-dark";
 
 const CONTROL =
   "w-full appearance-none bg-transparent text-[12.5px] font-medium text-admin-ink outline-none placeholder:font-normal placeholder:text-admin-muted-2";
@@ -129,7 +129,7 @@ export default function ReservationsFilters({
                 type="date"
                 name="from"
                 defaultValue={values.from}
-                className="h-9 rounded-lg border border-admin-line bg-admin-surface-2 px-2 text-[12.5px] text-admin-ink outline-none focus:border-admin-gold/70 focus:ring-2 focus:ring-admin-gold/15"
+                className="h-9 rounded-lg border border-admin-border-strong bg-admin-surface-elevated px-2 text-[12.5px] text-admin-ink outline-none focus:border-admin-gold-dark focus:ring-2 focus:ring-admin-gold-dark"
               />
             </label>
             <label className="mt-2 flex flex-col gap-1 text-[11px] font-medium text-admin-muted">
@@ -139,7 +139,7 @@ export default function ReservationsFilters({
                 type="date"
                 name="to"
                 defaultValue={values.to}
-                className="h-9 rounded-lg border border-admin-line bg-admin-surface-2 px-2 text-[12.5px] text-admin-ink outline-none focus:border-admin-gold/70 focus:ring-2 focus:ring-admin-gold/15"
+                className="h-9 rounded-lg border border-admin-border-strong bg-admin-surface-elevated px-2 text-[12.5px] text-admin-ink outline-none focus:border-admin-gold-dark focus:ring-2 focus:ring-admin-gold-dark"
               />
             </label>
             <p className="mt-2 text-[10.5px] leading-4 text-admin-muted-2">{t.periodHint}</p>

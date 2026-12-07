@@ -36,11 +36,17 @@ export function useToast(): ToastContextValue {
 
 const TONES: Record<ToastTone, { wrap: string; icon: React.ElementType }> = {
   success: {
-    wrap: "border-emerald-200 bg-admin-surface text-emerald-800",
+    wrap: "border-admin-success-ink/30 bg-admin-success/10 text-admin-success-ink",
     icon: CheckCircle2,
   },
-  error: { wrap: "border-red-200 bg-admin-surface text-red-800", icon: XCircle },
-  info: { wrap: "border-admin-line bg-admin-surface text-admin-ink", icon: CheckCircle2 },
+  error: {
+    wrap: "border-admin-danger-ink/30 bg-admin-danger/10 text-admin-danger-ink",
+    icon: XCircle,
+  },
+  info: {
+    wrap: "border-admin-info-ink/30 bg-admin-info/10 text-admin-info-ink",
+    icon: CheckCircle2,
+  },
 };
 
 /** Toast notifications for successful / failed operations (spec §3). */

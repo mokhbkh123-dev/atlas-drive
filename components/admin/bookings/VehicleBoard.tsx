@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Car, Eye } from "lucide-react";
 
 import { getDict, tEnum, type Locale } from "@/i18n";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { Badge } from "@/components/admin/ui";
+import { AdminPrice } from "@/components/admin/Currency";
 import type { ReservationRow } from "./types";
 
 const STATUS_TONE: Record<string, "success" | "warning" | "danger" | "neutral" | "info"> = {
@@ -29,7 +30,7 @@ export default function VehicleBoard({
   if (rows.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-admin-line bg-admin-surface px-6 py-14 text-center">
-        <Car className="mx-auto h-8 w-8 text-admin-gold/70" aria-hidden />
+        <Car className="mx-auto h-8 w-8 text-admin-gold-ink" aria-hidden />
         <p className="mt-2 text-sm font-semibold text-admin-ink">{t.vehicleView.empty}</p>
       </div>
     );
@@ -96,13 +97,13 @@ export default function VehicleBoard({
                   {tEnum(dict, "bookingStatus", booking.status)}
                 </Badge>
                 <span className="whitespace-nowrap text-[11.5px] font-semibold text-admin-ink">
-                  {formatCurrency(booking.total, lang)}
+                  <AdminPrice amount={booking.total} lang={lang} />
                 </span>
                 <Link
                   href={`/${lang}/admin/bookings/${booking.id}`}
                   aria-label={`${t.table.view} — ${booking.ref}`}
                   title={t.table.view}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-admin-line text-admin-muted transition-colors hover:border-admin-gold/50 hover:text-admin-gold"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-admin-border-strong text-admin-muted transition-colors hover:border-admin-gold-dark hover:text-admin-gold-ink"
                 >
                   <Eye className="h-3.5 w-3.5" aria-hidden />
                 </Link>

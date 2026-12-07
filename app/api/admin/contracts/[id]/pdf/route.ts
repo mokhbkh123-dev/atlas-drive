@@ -3,7 +3,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { apiAuth } from "@/lib/rbac";
 import { buildContractPdfInput, CONTRACT_PDF_INCLUDE } from "@/lib/contract-pdf-data";
-import { renderContractPdf, type ContractPdfSignature } from "@/lib/contract-pdf";
+import {
+  renderContractPdf,
+  renderSignatureCertificatePdf,
+  type ContractPdfSignature,
+} from "@/lib/contract-pdf";
 import { getStoredDocument, parseSignaturePng, sha256 } from "@/lib/contract-signing";
 
 export const runtime = "nodejs";
@@ -41,6 +45,36 @@ export async function GET(
   }
 
   try {
+    if (req.nextUrl.searchParams.get("certificate") === "1") {
+      const parsed = contract.signatureData ? parseSignaturePng(contract.signatureData) : null;
+      if (
+        contract.signingStatus !== "SIGNED" ||
+        !contract.signedAt ||
+        !parsed
+      ) {
+        return NextResponse.json(
+          { error: "Certificat de signature indisponible", code: "CERTIFICATE_NOT_AVAILABLE" },
+          { status: 404 }
+        );
+      }
+
+      const input = await buildContractPdfInput(contract);
+      input.renderedAt = contract.signedAt;
+      input.signature = {
+        png: parsed.png,
+        signerName: contract.signedByName || contract.customerName || "",
+        signedAt: contract.signedAt,
+        source: contract.signatureSource === "LINK" ? "LINK" : "AGENCY",
+        consentText: contract.signatureConsent || "",
+        presentedHash: contract.presentedHash || "Non archivée",
+        signatureHash: sha256(parsed.png),
+        ipHash: contract.signatureIpHash,
+        userAgent: contract.signatureUserAgent,
+      };
+      const certificate = await renderSignatureCertificatePdf(input);
+      return pdfResponse(certificate, `${contract.number}-certificat-signature.pdf`, false);
+    }
+
     // The signed copy is an immutable record: once it exists, it is served as
     // stored, never re-rendered from newer data.
     if (contract.signingStatus === "SIGNED") {

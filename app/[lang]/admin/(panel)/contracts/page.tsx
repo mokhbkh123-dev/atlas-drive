@@ -5,7 +5,7 @@ import type { ContractStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireModule } from "@/lib/rbac";
 import { getDict, resolveLocale, tEnum } from "@/i18n";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { effectiveSigningStatus } from "@/lib/contract-signing";
 import {
   Badge,
@@ -19,6 +19,7 @@ import {
   inputClass,
   type BadgeTone,
 } from "@/components/admin/ui";
+import { AdminPrice } from "@/components/admin/Currency";
 
 export const dynamic = "force-dynamic";
 
@@ -122,7 +123,7 @@ export default async function AdminContractsPage({
         actions={
           <Link
             href={`/${lang}/admin/contracts/new`}
-            className="inline-flex items-center gap-2 rounded-lg bg-admin-gold px-3.5 py-2 text-xs font-semibold text-[#17191c] transition-colors hover:bg-admin-gold-light"
+            className="inline-flex items-center gap-2 rounded-lg bg-admin-gold px-3.5 py-2 text-xs font-semibold text-admin-on-gold transition-colors hover:bg-admin-gold-light"
           >
             <Plus className="h-4 w-4" aria-hidden />
             {t.new}
@@ -173,7 +174,7 @@ export default async function AdminContractsPage({
         {isFiltered ? (
           <Link
             href={`/${lang}/admin/contracts`}
-            className="rounded-lg border border-admin-line px-3 py-2 text-xs text-admin-muted hover:bg-admin-surface-2"
+            className="rounded-lg border border-admin-border-strong px-3 py-2 text-xs text-admin-muted hover:bg-admin-bg"
           >
             {t.filters.reset}
           </Link>
@@ -227,7 +228,7 @@ export default async function AdminContractsPage({
                     {formatDate(contract.startAt, lang)} → {formatDate(contract.endAt, lang)}
                   </TD>
                   <TD className="whitespace-nowrap text-end text-xs font-semibold text-admin-ink">
-                    {formatCurrency(Number(contract.total), lang)}
+                    <AdminPrice amount={Number(contract.total)} lang={lang} />
                   </TD>
                   <TD>
                     <Badge tone={STATUS_TONE[contract.status]}>
@@ -256,7 +257,7 @@ export default async function AdminContractsPage({
                   <TD className="text-end">
                     <Link
                       href={`/${lang}/admin/contracts/${contract.id}`}
-                      className="text-xs font-semibold text-admin-gold hover:underline"
+                      className="text-xs font-semibold text-admin-gold-ink hover:underline"
                     >
                       {t.table.details}
                     </Link>

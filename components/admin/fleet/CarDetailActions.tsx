@@ -14,6 +14,7 @@ export function CarDetailActions({
   status,
   canHardDelete,
   duplicateSuffix,
+  hasLinkedData,
 }: {
   lang: string;
   dict: Dictionary;
@@ -21,6 +22,7 @@ export function CarDetailActions({
   status: string;
   canHardDelete: boolean;
   duplicateSuffix: string;
+  hasLinkedData: boolean;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -89,6 +91,13 @@ export function CarDetailActions({
         toast(fleetError(dict, data.code, data.error), "error");
         return;
       }
+      // A vehicle with linked bookings/contracts/expenses/invoices cannot be
+      // hard-deleted: the API archives it instead, so it stays in the list.
+      if (data.archived) {
+        toast(dict.fleet.toasts.archivedInstead, "info");
+        router.refresh();
+        return;
+      }
       toast(dict.fleet.toasts.deleted, "success");
       router.push(`/${lang}/admin/cars`);
       router.refresh();
@@ -99,6 +108,13 @@ export function CarDetailActions({
       setDeleteOpen(false);
     }
   }
+
+  // Determine delete/archive behavior
+  const showArchive = !isArchived;
+  const showDelete = true; // Always show delete button, API will handle restrictions
+  const deleteDescription = hasLinkedData 
+    ? t.deleteDescriptionLinked 
+    : t.deleteDescription;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -138,12 +154,11 @@ export function CarDetailActions({
           {t.archive}
         </Button>
       )}
-      {/* Hard delete destroys the vehicle history: archive is the default exit. */}
-      {canHardDelete ? (
+      {showDelete && (
         <Button variant="danger" onClick={() => setDeleteOpen(true)} disabled={loading}>
           {t.delete}
         </Button>
-      ) : null}
+      )}
 
       <ConfirmDialog
         open={archiveOpen}
@@ -160,7 +175,7 @@ export function CarDetailActions({
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
         title={t.deleteTitle}
-        description={t.deleteDescription}
+        description={deleteDescription}
         confirmLabel={t.delete}
         cancelLabel={dict.fleet.form.cancel}
         destructive

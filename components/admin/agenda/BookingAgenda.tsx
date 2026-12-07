@@ -47,32 +47,32 @@ const CAR_COLUMN_WIDTH = 208;
 /** Bar colour per status family, shared by light and night modes. */
 const TONE_CLASS: Record<AgendaTone, string> = {
   pending:
-    "border border-admin-warning/40 bg-admin-warning/15 text-admin-warning hover:bg-admin-warning/25",
+    "border border-admin-warning/40 bg-admin-warning/15 text-admin-warning-ink hover:bg-admin-warning/25",
   confirmed:
-    "bg-[linear-gradient(90deg,#f6d36f,#e8bb4d)] text-[#1d1608] shadow-[0_4px_12px_-6px_rgba(212,161,31,0.8)] hover:brightness-[1.03]",
-  inProgress: "bg-[#3b82f6] text-white hover:bg-[#2f6fd8]",
+    "bg-gradient-to-r from-admin-gold-light to-admin-gold text-admin-on-gold shadow-[0_4px_12px_-6px_rgba(212,161,31,0.8)] hover:brightness-[1.03]",
+  inProgress: "bg-admin-info text-admin-on-info hover:brightness-95",
   completed:
-    "border border-admin-line bg-[#6b7280]/15 text-[#4b5563] hover:bg-[#6b7280]/20 dark:text-[#9ca3af]",
+    "border border-admin-line bg-admin-neutral/15 text-admin-neutral hover:bg-admin-neutral/20",
   cancelled:
-    "border border-admin-danger/30 bg-admin-danger/12 text-admin-danger hover:bg-admin-danger/20",
+    "border border-admin-danger/30 bg-admin-danger/12 text-admin-danger-ink hover:bg-admin-danger/20",
   maintenance:
-    "border border-[#b91c1c]/40 bg-[#fecaca] text-[#991b1b] dark:border-[#b91c1c] dark:bg-[#7f1d1d] dark:text-[#fee2e2]",
+    "border border-admin-danger/40 bg-admin-danger/15 text-admin-danger-ink hover:bg-admin-danger/25",
 };
 
 const DOT_CLASS: Record<AgendaTone, string> = {
-  pending: "bg-admin-warning",
-  confirmed: "bg-[linear-gradient(90deg,#f6d36f,#e8bb4d)]",
-  inProgress: "bg-[#3b82f6]",
-  completed: "bg-[#6b7280]",
+  pending: "bg-admin-warning-ink",
+  confirmed: "bg-admin-gold",
+  inProgress: "bg-admin-info",
+  completed: "bg-admin-neutral",
   cancelled: "bg-admin-danger",
-  maintenance: "bg-[#b91c1c]",
+  maintenance: "bg-admin-danger",
 };
 
 const STATUS_PILL: Partial<Record<AgendaTone, { icon: LucideIcon; cls: string }>> = {
-  confirmed: { icon: CheckCircle2, cls: "bg-white/85 text-[#3f2d05]" },
-  inProgress: { icon: Play, cls: "bg-white/90 text-[#1d4ed8]" },
-  pending: { icon: Clock, cls: "bg-white/75 text-[#9a5b00]" },
-  completed: { icon: CheckCircle2, cls: "bg-white/70 text-[#4b5563]" },
+  confirmed: { icon: CheckCircle2, cls: "bg-admin-surface/90 text-admin-gold-ink" },
+  inProgress: { icon: Play, cls: "bg-admin-surface/90 text-admin-info-ink" },
+  pending: { icon: Clock, cls: "bg-admin-surface/90 text-admin-warning-ink" },
+  completed: { icon: CheckCircle2, cls: "bg-admin-surface/90 text-admin-neutral" },
 };
 
 type LaneItem = {
@@ -199,6 +199,7 @@ export default function BookingAgenda({
   };
 
   const lanesByCar = useMemo(() => {
+    const laneDict = getDict(lang);
     const grouped = new Map<string, LaneItem[]>();
     const push = (carId: string, item: LaneItem) => {
       const list = grouped.get(carId);
@@ -223,8 +224,8 @@ export default function BookingAgenda({
         endMs: new Date(job.endIso).getTime(),
         tone: "maintenance",
         maintenance: job,
-        title: `${tEnum(dict, "maintenanceType", job.type)} · ${tEnum(
-          dict,
+        title: `${tEnum(laneDict, "maintenanceType", job.type)} · ${tEnum(
+          laneDict,
           "maintenanceStatus",
           job.status
         )}`,
@@ -240,7 +241,7 @@ export default function BookingAgenda({
       });
     }
     return packed;
-  }, [bookings, maintenance, dict]);
+  }, [bookings, maintenance, lang]);
 
   const availabilityByCar = useMemo(() => {
     const nowMs = new Date(nowIso).getTime();
@@ -357,7 +358,7 @@ export default function BookingAgenda({
             <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
           </Link>
           <span className="inline-flex min-w-0 items-center gap-1.5 px-1 text-[12.5px] font-bold text-admin-ink">
-            <CalendarDays className="h-4 w-4 shrink-0 text-admin-gold" aria-hidden />
+            <CalendarDays className="h-4 w-4 shrink-0 text-admin-gold-ink" aria-hidden />
             <span className="truncate">{rangeLabel}</span>
           </span>
           <Link
@@ -371,7 +372,7 @@ export default function BookingAgenda({
           <Link
             href={baseHref(view, shiftAnchor(view, anchor, 0))}
             scroll={false}
-            className="ms-2 inline-flex h-8 items-center rounded-lg border border-admin-line px-3 text-[11.5px] font-semibold text-admin-ink transition-colors hover:border-admin-gold/50 hover:text-admin-gold"
+            className="ms-2 inline-flex h-8 items-center rounded-lg border border-admin-border-strong px-3 text-[11.5px] font-semibold text-admin-ink transition-colors hover:border-admin-gold-dark hover:text-admin-gold-ink"
           >
             {t.today}
           </Link>
@@ -387,7 +388,7 @@ export default function BookingAgenda({
               aria-label={t.filters.vehicle}
               value={filters.carId ?? ""}
               onChange={(event) => applyFilters({ carId: event.target.value })}
-              className="h-9 w-[clamp(150px,12vw,190px)] appearance-none rounded-lg border border-admin-line bg-admin-surface ps-8 pe-8 text-[11.5px] font-medium text-admin-ink focus:border-admin-gold/60 focus:outline-none"
+              className="h-9 w-[clamp(150px,12vw,190px)] appearance-none rounded-lg border border-admin-border-strong bg-admin-surface ps-8 pe-8 text-[11.5px] font-medium text-admin-ink focus:border-admin-gold-dark focus:outline-none focus:ring-2 focus:ring-admin-gold-dark"
             >
               <option value="">{t.filters.allVehicles}</option>
               {carChoices.map((car) => (
@@ -411,7 +412,7 @@ export default function BookingAgenda({
               aria-label={t.filters.status}
               value={filters.status ?? ""}
               onChange={(event) => applyFilters({ status: event.target.value })}
-              className="h-9 w-[clamp(150px,10vw,168px)] appearance-none rounded-lg border border-admin-line bg-admin-surface ps-8 pe-8 text-[11.5px] font-medium text-admin-ink focus:border-admin-gold/60 focus:outline-none"
+              className="h-9 w-[clamp(150px,10vw,168px)] appearance-none rounded-lg border border-admin-border-strong bg-admin-surface ps-8 pe-8 text-[11.5px] font-medium text-admin-ink focus:border-admin-gold-dark focus:outline-none focus:ring-2 focus:ring-admin-gold-dark"
             >
               <option value="">{t.filters.allStatuses}</option>
               {["PENDING", "CONFIRMED", "READY_FOR_PICKUP", "IN_PROGRESS", "COMPLETED", "CANCELLED", "REJECTED"].map(
@@ -440,15 +441,15 @@ export default function BookingAgenda({
               aria-expanded={extraOpen}
               className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
                 filters.q || filters.locationId
-                  ? "border-admin-gold/60 bg-admin-gold-soft text-admin-gold-dark dark:text-admin-gold"
-                  : "border-admin-line text-admin-muted hover:text-admin-ink"
+                  ? "border-admin-gold-dark bg-admin-gold-soft text-admin-gold-ink"
+                  : "border-admin-border-strong text-admin-muted hover:text-admin-ink"
               }`}
             >
               <Search className="h-4 w-4" aria-hidden />
             </button>
 
             {extraOpen ? (
-              <div className="absolute end-0 top-full z-40 mt-2 w-72 rounded-xl border border-admin-line bg-admin-surface p-3 shadow-xl">
+              <div className="absolute end-0 top-full z-40 mt-2 w-72 rounded-xl border border-admin-border-strong bg-admin-surface p-3 shadow-xl">
                 <label
                   className="text-[10px] font-semibold uppercase tracking-wider text-admin-muted-2"
                   htmlFor="agenda-q"
@@ -542,7 +543,7 @@ export default function BookingAgenda({
                           <span
                             dir="ltr"
                             className={`text-[10px] font-semibold ${
-                              isToday ? "text-admin-gold" : "text-admin-muted-2"
+                              isToday ? "text-admin-gold-ink" : "text-admin-muted-2"
                             }`}
                           >
                             {hourFmt.format(column.start)}
@@ -550,7 +551,7 @@ export default function BookingAgenda({
                         ) : view === "month" ? (
                           <span
                             className={`text-[11px] font-bold ${
-                              isToday ? "text-admin-gold" : "text-admin-ink"
+                              isToday ? "text-admin-gold-ink" : "text-admin-ink"
                             }`}
                           >
                             {column.day.getDate()}
@@ -559,14 +560,14 @@ export default function BookingAgenda({
                           <>
                             <span
                               className={`text-[10px] font-semibold uppercase tracking-wide ${
-                                isToday ? "text-admin-gold" : "text-admin-muted-2"
+                                isToday ? "text-admin-gold-ink" : "text-admin-muted-2"
                               }`}
                             >
                               {weekdayFmt.format(column.day)}
                             </span>
                             <span
                               className={`flex items-center gap-1 text-[11px] font-bold ${
-                                isToday ? "text-admin-gold" : "text-admin-ink"
+                                isToday ? "text-admin-gold-ink" : "text-admin-ink"
                               }`}
                             >
                               {dayNumFmt.format(column.day)}
@@ -659,7 +660,7 @@ export default function BookingAgenda({
                             style={{ width: `${100 / range.columns.length}%` }}
                           >
                             <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                              <Plus className="h-3.5 w-3.5 text-admin-gold" aria-hidden />
+                              <Plus className="h-3.5 w-3.5 text-admin-gold-ink" aria-hidden />
                             </span>
                           </Link>
                         );
@@ -832,10 +833,10 @@ function AvailabilityBadge({
 }) {
   const cls =
     tone === "maintenance"
-      ? "border-[#dc2626]/40 bg-[#dc2626]/12 text-[#b91c1c] dark:text-[#f87171]"
+      ? "border-admin-danger/40 bg-admin-danger/12 text-admin-danger-ink"
       : tone === "rented"
-        ? "border-[#f87171]/40 bg-[#f87171]/10 text-[#b91c1c] dark:text-[#fca5a5]"
-        : "border-admin-success/35 bg-admin-success/12 text-admin-success";
+        ? "border-admin-danger/40 bg-admin-danger/10 text-admin-danger-ink"
+        : "border-admin-success/35 bg-admin-success/12 text-admin-success-ink";
   const Icon = tone === "maintenance" ? Wrench : tone === "rented" ? KeyRound : CheckCircle2;
   return (
     <span
@@ -875,7 +876,7 @@ function AgendaLegend({
           className="flex items-center gap-2 text-[11px] font-medium text-admin-muted"
         >
           {entry.tone === "maintenance" ? (
-            <Wrench className="h-3 w-3 text-[#b91c1c] dark:text-[#f87171]" aria-hidden />
+            <Wrench className="h-3 w-3 text-admin-danger-ink" aria-hidden />
           ) : (
             <span className={`h-3 w-3 rounded-full ${DOT_CLASS[entry.tone]}`} />
           )}

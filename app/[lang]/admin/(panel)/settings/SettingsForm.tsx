@@ -78,19 +78,19 @@ export default function SettingsForm({ lang, fields }: { lang: Locale; fields: F
       }}
     >
       {sections.map((section) => (
-        <section key={section.key} aria-labelledby={`${section.key}-title`} className="rounded-xl border border-[#202c3a] bg-[#0d141e] p-5">
-          <h2 id={`${section.key}-title`} className="text-sm font-semibold text-[#f4f5f7]">{section.title}</h2>
-          {section.hint && <p className="mt-1 text-xs leading-5 text-[#8190a1]">{section.hint}</p>}
+        <section key={section.key} aria-labelledby={`${section.key}-title`} className="rounded-xl border border-admin-line bg-admin-surface p-5">
+          <h2 id={`${section.key}-title`} className="text-sm font-semibold text-admin-ink">{section.title}</h2>
+          {section.hint && <p className="mt-1 text-xs leading-5 text-admin-muted-2">{section.hint}</p>}
           <fieldset disabled={saving} className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">
             {fields.filter((field) => field.section === section.key).map((field) => (
               <div key={field.key} className={field.type === "textarea" ? "min-w-0 sm:col-span-2" : "min-w-0"}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label htmlFor={field.key} className="text-xs font-medium text-[#b5c0cd]">
+                  <label htmlFor={field.key} className="text-xs font-medium text-admin-muted">
                     {field.label}
                   </label>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] ${
-                      field.stored ? "bg-[#27d99a]/10 text-[#27d99a]" : "bg-white/5 text-[#8190a1]"
+                      field.stored ? "bg-admin-success/10 text-admin-success-ink" : "bg-admin-bg text-admin-muted-2"
                     }`}
                   >
                     {field.stored ? t.sourceStored : field.section === "social" ? t.sourceHidden : t.sourceDefault}
@@ -110,7 +110,7 @@ export default function SettingsForm({ lang, fields }: { lang: Locale; fields: F
                       setSaved(false);
                       setError("");
                     }}
-                    className="mt-1.5 w-full resize-y rounded border border-[#202c3a] bg-[#0a1017] px-3 py-2 text-sm text-[#f4f5f7] outline-none focus:border-[#e5b94f] disabled:opacity-60"
+                    className="mt-1.5 w-full resize-y rounded border border-admin-border-strong bg-admin-bg px-3 py-2 text-sm text-admin-ink outline-none focus:border-admin-gold-dark focus:ring-2 focus:ring-admin-gold-dark disabled:opacity-60"
                   />
                 ) : (
                   <input
@@ -127,10 +127,10 @@ export default function SettingsForm({ lang, fields }: { lang: Locale; fields: F
                       setSaved(false);
                       setError("");
                     }}
-                    className="mt-1.5 w-full rounded border border-[#202c3a] bg-[#0a1017] px-3 py-2 text-sm text-[#f4f5f7] outline-none focus:border-[#e5b94f] disabled:opacity-60"
+                    className="mt-1.5 w-full rounded border border-admin-border-strong bg-admin-bg px-3 py-2 text-sm text-admin-ink outline-none focus:border-admin-gold-dark focus:ring-2 focus:ring-admin-gold-dark disabled:opacity-60"
                   />
                 )}
-                <p id={`${field.key}-hint`} className="mt-1 text-[11px] leading-5 text-[#8190a1]">{field.hint}</p>
+                <p id={`${field.key}-hint`} className="mt-1 text-[11px] leading-5 text-admin-muted-2">{field.hint}</p>
               </div>
             ))}
           </fieldset>
@@ -138,22 +138,22 @@ export default function SettingsForm({ lang, fields }: { lang: Locale; fields: F
       ))}
 
       {error && (
-        <p role="alert" className="rounded-md bg-[#fa655e]/10 px-3 py-2 text-xs text-[#fa655e]">{error}</p>
+        <p role="alert" className="rounded-md bg-admin-danger/10 px-3 py-2 text-xs text-admin-danger-ink">{error}</p>
       )}
       {saved && !error && (
-        <p role="status" className="rounded-md bg-[#27d99a]/10 px-3 py-2 text-xs text-[#27d99a]">{t.saved}</p>
+        <p role="status" className="rounded-md bg-admin-success/10 px-3 py-2 text-xs text-admin-success-ink">{t.saved}</p>
       )}
 
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
           disabled={saving || !dirty}
-          className="rounded bg-[#e5b94f] px-4 py-2 text-xs font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f6d57a] disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded bg-admin-gold px-4 py-2 text-xs font-semibold text-admin-on-gold transition-colors hover:bg-admin-gold-light disabled:cursor-not-allowed disabled:opacity-40"
         >
           {saving ? t.saving : t.save}
         </button>
         {!dirty && !saved && (
-          <span className="text-[11px] text-[#8190a1]">{t.noChanges}</span>
+          <span className="text-[11px] text-admin-muted-2">{t.noChanges}</span>
         )}
       </div>
     </form>

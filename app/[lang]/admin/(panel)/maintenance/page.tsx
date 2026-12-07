@@ -4,7 +4,7 @@ import { Plus, Wrench } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireModule } from "@/lib/rbac";
 import { getDict, resolveLocale, tEnum } from "@/i18n";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import {
   Badge,
   buttonClass,
@@ -16,6 +16,7 @@ import {
   TR,
 } from "@/components/admin/ui";
 import { maintenanceStatusTone } from "@/components/admin/fleet/helpers";
+import { AdminPrice } from "@/components/admin/Currency";
 
 export default async function AdminMaintenancePage({
   params,
@@ -87,7 +88,7 @@ export default async function AdminMaintenancePage({
                         <Link
                           href={`/${lang}/admin/cars/${m.car.id}`}
                           aria-label={`${t.viewVehicle} — ${carName}`}
-                          className="text-sm font-medium text-admin-ink hover:text-admin-navy"
+                          className="text-sm font-medium text-admin-ink hover:text-admin-gold-ink"
                         >
                           {carName}
                         </Link>
@@ -107,7 +108,7 @@ export default async function AdminMaintenancePage({
                       </Badge>
                     </TD>
                     <TD className="text-end whitespace-nowrap">
-                      {formatCurrency(Number(m.cost), lang)}
+                      <AdminPrice amount={Number(m.cost)} lang={lang} />
                     </TD>
                   </TR>
                 );

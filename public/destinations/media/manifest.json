@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-28T11:05:29.340Z",
+  "brand": "Nombre Cars",
+  "assetCount": 24,
+  "videoGenerated": false,
+  "formats": {
+    "website": {
+      "width": 1600,
+      "height": 1000,
+      "mime": "image/jpeg",
+      "status": "generated",
+      "generated": true
+    },
+    "facebook": {
+      "width": 1200,
+      "height": 630,
+      "mime": "image/jpeg",
+      "status": "generated",
+      "generated": true
+    },
+    "instagram": {
+      "width": 1080,
+      "height": 1080,
+      "mime": "image/jpeg",
+      "status": "generated",
+      "generated": true
+    },
+    "story": {
+      "width": 1080,
+      "height": 1920,
+      "mime": "image/jpeg",
+      "status": "generated",
+      "generated": true
+    },
+    "reel": {
+      "width": 1080,
+      "height": 1920,
+      "mime": "video/mp4",
+      "status": "video-source-required",
+      "generated": false
+    }
+  },
+  "processing": {
+    "fit": "cover",
+    "position": "attention",
+    "withoutEnlargement": true,
+    "quality": 84,
+    "mozjpeg": true,
+    "paddingColor": "#0B1220",
+    "paddingPolicy": "pad only when an unenlarged source cannot fill the target canvas"
+  },
+  "briefs": [
+    "car with surfboards on roof",
+    "car at Taghazout beach",
+    "car at Imsouane Bay",
+    "car on a coastal road",
+    "car with surfers",
+    "car at sunset",
+    "car during a surf road trip"
+  ],
+  "briefStatus": {
+    "status": "concepts-only",
+    "vehicleAssetsGenerated": false,
+    "sourceRequirement": "owner-approved-real-vehicle-photo-required",
+    "accessoryClaims": [],
+    "note": "The roof-board brief is not evidence of a roof rack or included surf accessory. Default assets are licensed backgrounds only."
+  },
+  "assets": [
+    {
+      "slug": "taghazout",
+      "format": "website",
+      "path": "/destinations/media/taghazout/website.jpg",
+      "width": 1600,
+      "height": 1000,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Heather Cowper",
+        "license": "CC BY 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Panorama_beach_at_Taghazout.jpg",
+        "authorUrl": "https://www.heatheronhertravels.com/",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "taghazout",
+      "format": "facebook",
+      "path": "/destinations/media/taghazout/facebook.jpg",
+      "width": 1200,
+      "height": 630,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Heather Cowper",
+        "license": "CC BY 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Panorama_beach_at_Taghazout.jpg",
+        "authorUrl": "https://www.heatheronhertravels.com/",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "taghazout",
+      "format": "instagram",
+      "path": "/destinations/media/taghazout/instagram.jpg",
+      "width": 1080,
+      "height": 1080,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Heather Cowper",
+        "license": "CC BY 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Panorama_beach_at_Taghazout.jpg",
+        "authorUrl": "https://www.heatheronhertravels.com/",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "taghazout",
+      "format": "story",
+      "path": "/destinations/media/taghazout/story.jpg",
+      "width": 1080,
+      "height": 1920,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Heather Cowper",
+        "license": "CC BY 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Panorama_beach_at_Taghazout.jpg",
+        "authorUrl": "https://www.heatheronhertravels.com/",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "imsouane",
+      "format": "website",
+      "path": "/destinations/media/imsouane/website.jpg",
+      "width": 1600,
+      "height": 1000,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Mounir Neddi",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Imsouane_beach_Morocco_12.jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "imsouane",
+      "format": "facebook",
+      "path": "/destinations/media/imsouane/facebook.jpg",
+      "width": 1200,
+      "height": 630,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Mounir Neddi",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Imsouane_beach_Morocco_12.jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "imsouane",
+      "format": "instagram",
+      "path": "/destinations/media/imsouane/instagram.jpg",
+      "width": 1080,
+      "height": 1080,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Mounir Neddi",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Imsouane_beach_Morocco_12.jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "imsouane",
+      "format": "story",
+      "path": "/destinations/media/imsouane/story.jpg",
+      "width": 1080,
+      "height": 1920,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Mounir Neddi",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Imsouane_beach_Morocco_12.jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "tamraght",
+      "format": "website",
+      "path": "/destinations/media/tamraght/website.jpg",
+      "width": 1600,
+      "height": 1000,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Roy Egloff",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:MA.SS.Tamraght_1404_16x9-R_6K.jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "tamraght",
+      "format": "facebook",
+      "path": "/destinations/media/tamraght/facebook.jpg",
+      "width": 1200,
+      "height": 630,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Roy Egloff",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:MA.SS.Tamraght_1404_16x9-R_6K.jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "tamraght",
+      "format": "instagram",
+      "path": "/destinations/media/tamraght/instagram.jpg",
+      "width": 1080,
+      "height": 1080,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Roy Egloff",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:MA.SS.Tamraght_1404_16x9-R_6K.jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "tamraght",
+      "format": "story",
+      "path": "/destinations/media/tamraght/story.jpg",
+      "width": 1080,
+      "height": 1920,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Roy Egloff",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:MA.SS.Tamraght_1404_16x9-R_6K.jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "anza",
+      "format": "website",
+      "path": "/destinations/media/anza/website.jpg",
+      "width": 1600,
+      "height": 1000,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Ulises Icardi",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mezquita_en_Anza_(entre_Agadir_y_Aourir).jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "anza",
+      "format": "facebook",
+      "path": "/destinations/media/anza/facebook.jpg",
+      "width": 1200,
+      "height": 630,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Ulises Icardi",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mezquita_en_Anza_(entre_Agadir_y_Aourir).jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "anza",
+      "format": "instagram",
+      "path": "/destinations/media/anza/instagram.jpg",
+      "width": 1080,
+      "height": 1080,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Ulises Icardi",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mezquita_en_Anza_(entre_Agadir_y_Aourir).jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "anza",
+      "format": "story",
+      "path": "/destinations/media/anza/story.jpg",
+      "width": 1080,
+      "height": 1920,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Ulises Icardi",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mezquita_en_Anza_(entre_Agadir_y_Aourir).jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "aourir",
+      "format": "website",
+      "path": "/destinations/media/aourir/website.jpg",
+      "width": 1600,
+      "height": 1000,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Ulises Icardi",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Playa_Roches_du_Diable_(Aourir).jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "aourir",
+      "format": "facebook",
+      "path": "/destinations/media/aourir/facebook.jpg",
+      "width": 1200,
+      "height": 630,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Ulises Icardi",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Playa_Roches_du_Diable_(Aourir).jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "aourir",
+      "format": "instagram",
+      "path": "/destinations/media/aourir/instagram.jpg",
+      "width": 1080,
+      "height": 1080,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Ulises Icardi",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Playa_Roches_du_Diable_(Aourir).jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "aourir",
+      "format": "story",
+      "path": "/destinations/media/aourir/story.jpg",
+      "width": 1080,
+      "height": 1920,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "Ulises Icardi",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Playa_Roches_du_Diable_(Aourir).jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "tamri",
+      "format": "website",
+      "path": "/destinations/media/tamri/website.jpg",
+      "width": 1600,
+      "height": 1000,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "karel291",
+        "license": "CC BY 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tamri,_Morocco_-_panoramio_(3).jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "tamri",
+      "format": "facebook",
+      "path": "/destinations/media/tamri/facebook.jpg",
+      "width": 1200,
+      "height": 630,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "karel291",
+        "license": "CC BY 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tamri,_Morocco_-_panoramio_(3).jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "tamri",
+      "format": "instagram",
+      "path": "/destinations/media/tamri/instagram.jpg",
+      "width": 1080,
+      "height": 1080,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "karel291",
+        "license": "CC BY 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tamri,_Morocco_-_panoramio_(3).jpg",
+        "changes": "recadrage et compression"
+      }
+    },
+    {
+      "slug": "tamri",
+      "format": "story",
+      "path": "/destinations/media/tamri/story.jpg",
+      "width": 1080,
+      "height": 1920,
+      "vehicleIncluded": false,
+      "vehicleModel": null,
+      "vehicleColor": null,
+      "accessoryClaims": [],
+      "credit": {
+        "author": "karel291",
+        "license": "CC BY 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tamri,_Morocco_-_panoramio_(3).jpg",
+        "changes": "recadrage et compression"
+      }
+    }
+  ],
+  "vehicleImportRequirements": [
+    "vehicleModel",
+    "vehicleColor",
+    "capturedBy",
+    "rightsConfirmed",
+    "approvedAt"
+  ]
+}

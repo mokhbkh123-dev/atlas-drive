@@ -1,6 +1,12 @@
+import "@/components/HomeTop.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { resolveLocale } from "@/i18n";
+
+// Public pages read live data (fleet, availability, settings). Render every
+// request against the database so admin edits are visible on the next refresh,
+// without waiting for a redeploy or an ISR revalidation.
+export const dynamic = "force-dynamic";
 
 /** Public website shell: cream theme, forest green navbar and footer. */
 export default async function PublicLayout({

@@ -1,18 +1,18 @@
-# PRD — ATLAS DRIVE
+# PRD — Nombre Cars
 ## Plateforme professionnelle de location de voitures
 
 **Version :** 1.1  
 **Date :** 20 octobre 2026  
 **Stack imposée :** Next.js + TypeScript  
 **Langues :** Français et arabe  
-**Marché cible :** Maroc  
+**Marché cible :** Agadir et région, Maroc
 **Devise :** MAD (dirham marocain)
 
 ---
 
 ## 1. Présentation du projet
 
-ATLAS DRIVE est une plateforme web responsive de location de voitures destinée au marché marocain. Elle permet aux visiteurs de consulter les véhicules, de vérifier leur disponibilité, d'estimer le coût d'une location et d'envoyer une demande de réservation.
+Nombre Cars est une plateforme web responsive de location de voitures basée à Agadir, au Maroc, avec prise en charge à l'aéroport Agadir-Al Massira. Elle permet aux visiteurs de consulter les véhicules, de vérifier leur disponibilité, d'estimer le coût d'une location et d'envoyer une demande de réservation.
 
 Une interface d'administration sécurisée permet au propriétaire ou à l'équipe de gérer les véhicules, les images, les réservations, les clients, les tarifs et les paramètres du site.
 
@@ -427,4 +427,4 @@ Une fonctionnalité est terminée uniquement si :
 
 ---
 
-**Fin du PRD ATLAS DRIVE — Version 1.1**
+**Fin du PRD Nombre Cars — Version 1.1**

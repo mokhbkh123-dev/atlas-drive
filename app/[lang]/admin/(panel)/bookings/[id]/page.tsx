@@ -1,11 +1,12 @@
 import { prisma } from "@/lib/prisma";
-import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { formatDateTime } from "@/lib/utils";
 import { requireModule } from "@/lib/rbac";
 import { notFound } from "next/navigation";
 import BookingActions from "./BookingActions";
 import PaymentForm from "./PaymentForm";
 import InvoiceAction from "./InvoiceAction";
 import { invoiceTaxRate } from "@/lib/invoicing";
+import { AdminPrice } from "@/components/admin/Currency";
 
 import { resolveLocale, getDict, tEnum } from "@/i18n";
 
@@ -103,7 +104,7 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
             <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
               <dt className="text-sm font-medium text-admin-muted">{dict.admin.bookingDetail.totalAmount}</dt>
               <dd className="mt-1 text-sm text-admin-ink sm:mt-0 sm:col-span-2 font-semibold">
-                {formatCurrency(Number(booking.totalPrice), lang)}
+                <AdminPrice amount={Number(booking.totalPrice)} lang={lang} />
               </dd>
             </div>
           </dl>
@@ -125,7 +126,7 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
                   <span className="text-admin-muted-2">{tEnum(dict, "paymentMethod", payment.method)}</span>
                   <span className="text-admin-muted">{payment.reference || "-"}</span>
                   <span className="font-medium text-admin-ink">
-                    {formatCurrency(Number(payment.amount), lang)}
+                    <AdminPrice amount={Number(payment.amount)} lang={lang} />
                   </span>
                 </li>
               ))}
@@ -135,17 +136,17 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
           <dl className="mt-4 space-y-2 border-t border-admin-line pt-4 text-sm">
             <div className="flex items-center justify-between">
               <dt className="text-admin-muted">{t.collected}</dt>
-              <dd className="font-medium text-admin-ink">{formatCurrency(collected, lang)}</dd>
+              <dd className="font-medium text-admin-ink"><AdminPrice amount={collected} lang={lang} /></dd>
             </div>
             {!closed && (
               <div className="flex items-center justify-between">
                 <dt className="text-admin-muted">{t.remaining}</dt>
-                <dd className="font-medium text-admin-ink">{formatCurrency(remaining, lang)}</dd>
+                <dd className="font-medium text-admin-ink"><AdminPrice amount={remaining} lang={lang} /></dd>
               </div>
             )}
           </dl>
           {!closed && remaining <= 0.001 && (
-            <p className="mt-3 text-sm text-admin-success">{t.fullyPaid}</p>
+            <p className="mt-3 text-sm text-admin-success-ink">{t.fullyPaid}</p>
           )}
         </div>
       </div>

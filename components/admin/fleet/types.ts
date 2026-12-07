@@ -1,6 +1,10 @@
 /** Serializable shapes shared by the fleet server pages and client components. */
 
-export type FleetAvailability = "rented" | "maintenance" | "available";
+export type FleetAvailability =
+  | "rented"
+  | "maintenance"
+  | "unavailable"
+  | "available";
 
 export type FleetRow = {
   id: string;
@@ -15,6 +19,8 @@ export type FleetRow = {
   seats: number;
   doors: number;
   dailyPrice: number;
+  dailyPrice1to6: number | null;
+  dailyPrice7plus: number | null;
   status: string;
   locationId: string | null;
   locationName: string | null;
@@ -24,6 +30,12 @@ export type FleetRow = {
   bookingsCount: number;
   maintenancesCount: number;
   createdAt: string;
+  // Advantages
+  hasInsurance: boolean;
+  isExcellentCondition: boolean;
+  hasBabySeat: boolean;
+  hasSecondDriver: boolean;
+  hasRoofBars: boolean;
 };
 
 export type FleetLocationOption = {
@@ -50,6 +62,8 @@ export type CarFormCar = {
   seats: number;
   doors: number;
   dailyPrice: number;
+  dailyPrice1to6: number | null;
+  dailyPrice7plus: number | null;
   weeklyPrice: number | null;
   monthlyPrice: number | null;
   deposit: number;
@@ -69,6 +83,11 @@ export type CarFormCar = {
   locationName: string | null;
   status: string;
   images: CarFormImage[];
+  hasInsurance: boolean;
+  isExcellentCondition: boolean;
+  hasBabySeat: boolean;
+  hasSecondDriver: boolean;
+  hasRoofBars: boolean;
 };
 
 export type FleetBookingRow = {

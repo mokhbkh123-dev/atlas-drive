@@ -1,7 +1,7 @@
 ﻿import type { Locale } from "../config";
 
 const fr = {
-  heroBadge: "GESTCAR • Maroc",
+  heroBadge: "Nombre Cars • Agadir",
   heroTitleLine1: "Explorez le Maroc",
   heroTitleLine1Desktop: "Louez votre voiture",
   heroTitleLine2: "en toute liberté",
@@ -17,13 +17,14 @@ const fr = {
     "Des berlines aux supercars, explorez chaque univers de notre flotte et trouvez le véhicule qui vous correspond.",
   categoriesCta: "Voir les voitures",
   categories: {
-    sport: { name: "Sport", desc: "Performance et sensations fortes à chaque accélération." },
+    economy: { name: "Économiques", desc: "Le meilleur rapport qualité-prix." },
+    city: { name: "Citadines", desc: "Agiles et faciles à garer en ville." },
+    compact: { name: "Compactes", desc: "Le juste équilibre entre espace et maniabilité." },
     sedan: { name: "Berlines", desc: "Confort et élégance au quotidien." },
     suv: { name: "SUV & 4x4", desc: "Espace et robustesse pour tous les terrains." },
-    supercar: { name: "Supercars", desc: "L'exception automobile à l'état pur." },
-    automatic: { name: "Boîtes automatiques", desc: "Une conduite fluide, sans effort et sans compromis." },
+    family: { name: "Familiales", desc: "De la place pour toute la famille et ses bagages." },
     utility: { name: "Utilitaires", desc: "Volume et praticité au quotidien." },
-    budget: { name: "Économiques", desc: "Le meilleur rapport qualité-prix." },
+    premium: { name: "Premium", desc: "Une expérience de conduite haut de gamme." },
   },
 
   fleetEyebrow: "Notre Flotte",
@@ -33,13 +34,13 @@ const fr = {
   pricePerDay: "{price}/jour",
 
   destinationsEyebrow: "Explorez les plus belles destinations du Maroc",
-  destinationsTitle: "Découvrez le Maroc avec GESTCAR",
+  destinationsTitle: "Découvrez le Maroc avec Nombre Cars",
   destinationsText:
-    "Nos agences et nos véhicules vous suivent à Marrakech, Agadir, Fès, Tanger et dans le désert.",
+    "Basés à Agadir, nous desservons l'aéroport Agadir-Al Massira et vous accompagnons à travers le Maroc.",
   destinationsCta: "Voir les destinations",
 
   advantagesEyebrow: "Avantages",
-  advantagesTitle: "Pourquoi choisir GESTCAR",
+  advantagesTitle: "Pourquoi choisir Nombre Cars",
   advantagesText: "Une expérience de location premium à chaque étape",
   advantages: [
     { title: "Véhicules vérifiés", desc: "Entretien rigoureux et contrôle qualité" },
@@ -86,7 +87,7 @@ const fr = {
 export const home: Record<Locale, typeof fr> = {
   fr,
   en: {
-    heroBadge: "GESTCAR • Morocco",
+    heroBadge: "Nombre Cars • Agadir",
     heroTitleLine1: "Explore Morocco",
     heroTitleLine1Desktop: "Rent your car",
     heroTitleLine2: "in complete freedom",
@@ -101,13 +102,14 @@ export const home: Record<Locale, typeof fr> = {
       "From sedans to supercars, explore every side of our fleet and find the vehicle that suits you.",
     categoriesCta: "Explore cars",
     categories: {
-      sport: { name: "Sport", desc: "Performance and pure thrills with every acceleration." },
+      economy: { name: "Economy", desc: "The best value for money." },
+      city: { name: "City cars", desc: "Agile and easy to park in town." },
+      compact: { name: "Compact", desc: "The right balance of space and maneuverability." },
       sedan: { name: "Sedans", desc: "Comfort and elegance, every day." },
       suv: { name: "SUV & 4x4", desc: "Space and capability for every terrain." },
-      supercar: { name: "Supercars", desc: "The purest automotive exception." },
-      automatic: { name: "Automatic", desc: "Smooth, effortless and uncompromising driving." },
+      family: { name: "Family", desc: "Room for the whole family and their luggage." },
       utility: { name: "Vans & utility", desc: "Space and practicality, every day." },
-      budget: { name: "Budget-friendly", desc: "The best value for money." },
+      premium: { name: "Premium", desc: "A high-end driving experience." },
     },
 
     fleetEyebrow: "Our Fleet",
@@ -118,13 +120,13 @@ export const home: Record<Locale, typeof fr> = {
     pricePerDay: "{price}/day",
 
     destinationsEyebrow: "Explore Morocco's Most Beautiful Destinations",
-    destinationsTitle: "Discover Morocco with GESTCAR",
+    destinationsTitle: "Discover Morocco with Nombre Cars",
     destinationsText:
-      "Our offices and our vehicles follow you to Marrakech, Agadir, Fès, Tanger and into the desert.",
+      "Our service is based in Agadir, serving Agadir-Al Massira Airport as well as Marrakech, Fès, Tanger and the desert.",
     destinationsCta: "Discover our destinations",
 
     advantagesEyebrow: "Advantages",
-    advantagesTitle: "Why choose GESTCAR",
+    advantagesTitle: "Why choose Nombre Cars",
     advantagesText: "A premium rental experience at every step",
     advantages: [
       { title: "Verified vehicles", desc: "Rigorous maintenance and quality control" },
@@ -164,7 +166,7 @@ export const home: Record<Locale, typeof fr> = {
     ctaSecondary: "Contact us",
   },
   ar: {
-    heroBadge: "GESTCAR • المغرب",
+    heroBadge: "Nombre Cars • أكادير",
     heroTitleLine1: "اكتشفوا المغرب",
     heroTitleLine1Desktop: "استأجروا سيارتكم",
     heroTitleLine2: "بكل حرية",
@@ -179,13 +181,14 @@ export const home: Record<Locale, typeof fr> = {
       "من سيارات السيدان إلى السيارات الخارقة، استكشف كل جوانب أسطولنا واعثر على السيارة التي تناسبك.",
     categoriesCta: "استكشف السيارات",
     categories: {
-      sport: { name: "رياضية", desc: "أداء وإحساس حقيقي بالقيادة مع كل تسارع." },
+      economy: { name: "سيارات اقتصادية", desc: "أفضل قيمة مقابل السعر." },
+      city: { name: "سيارات حضرية", desc: "خفيفة وسهلة الركن في المدينة." },
+      compact: { name: "سيارات مدمجة", desc: "توازن مثالي بين المساحة والسهولة في القيادة." },
       sedan: { name: "سيدان", desc: "راحة وأناقة كل يوم." },
       suv: { name: "SUV و 4x4", desc: "مساحة وقوة لكل التضاريس." },
-      supercar: { name: "سيارات خارقة", desc: "الاستثناء في عالم السيارات." },
-      automatic: { name: "ناقل أوتوماتيكي", desc: "قيادة سلسة دون عناء أو تنازلات." },
+      family: { name: "سيارات عائلية", desc: "مساحة للعائلة بأكملها وحقائبها." },
       utility: { name: "سيارات نفعية", desc: "مساحة وعملية لكل الاحتياجات." },
-      budget: { name: "سيارات اقتصادية", desc: "أفضل قيمة مقابل السعر." },
+      premium: { name: "سيارات فاخرة", desc: "تجربة قودة راقية." },
     },
 
     fleetEyebrow: "أسطولنا",
@@ -195,13 +198,13 @@ export const home: Record<Locale, typeof fr> = {
     pricePerDay: "{price}/اليوم",
 
     destinationsEyebrow: "اكتشفوا أجمل وجهات المغرب",
-    destinationsTitle: "اكتشفوا المغرب مع GESTCAR",
+    destinationsTitle: "اكتشفوا المغرب مع Nombre Cars",
     destinationsText:
-      "مكاتبنا وسياراتنا ترافقكم إلى مراكش وأكادير وفاس وطنجة والصحراء.",
+      "خدمتنا مقرها أكادير، ونحن نخدم مطار أكادير المسيرة إضافة إلى مراكش وفاس وطنجة والصحراء.",
     destinationsCta: "اكتشف الوجهات",
 
     advantagesEyebrow: "المزايا",
-    advantagesTitle: "لماذا تختار GESTCAR",
+    advantagesTitle: "لماذا تختار Nombre Cars",
     advantagesText: "تجربة إيجار فاخرة في كل مرحلة",
     advantages: [
       { title: "سيارات موثقة", desc: "صيانة دقيقة وفحص جودة" },

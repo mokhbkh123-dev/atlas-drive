@@ -42,7 +42,7 @@ export default async function AdminInvoicePage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/${lang}/admin/invoices`}
-          className="inline-flex items-center gap-2 text-xs text-admin-muted hover:text-admin-gold"
+          className="inline-flex items-center gap-2 text-xs text-admin-muted hover:text-admin-gold-ink"
         >
           <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
           {t.document.back}

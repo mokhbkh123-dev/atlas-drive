@@ -10,7 +10,8 @@ const CONTENT_ROUTES = [
   { path: "/about", changeFrequency: "monthly" as const, priority: 0.6 },
   { path: "/cars", changeFrequency: "weekly" as const, priority: 0.9 },
   { path: "/booking", changeFrequency: "weekly" as const, priority: 0.8 },
-  { path: "/destinations", changeFrequency: "monthly" as const, priority: 0.6 },
+  { path: "/destinations", changeFrequency: "weekly" as const, priority: 0.9 },
+  { path: "/destinations/surf", changeFrequency: "weekly" as const, priority: 1 },
   { path: "/services", changeFrequency: "monthly" as const, priority: 0.6 },
   { path: "/gallery", changeFrequency: "weekly" as const, priority: 0.6 },
   { path: "/faq", changeFrequency: "monthly" as const, priority: 0.5 },
@@ -44,7 +45,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const published = fleetChangedAt.getTime() > 0 ? fleetChangedAt : undefined;
 
   const alternates = (path: string) => ({
-    languages: Object.fromEntries(locales.map((lang) => [lang, url(lang, path)])),
+    languages: {
+      ...Object.fromEntries(locales.map((lang) => [lang, url(lang, path)])),
+      "x-default": url(defaultLocale, path),
+    },
   });
 
   const entries: MetadataRoute.Sitemap = [

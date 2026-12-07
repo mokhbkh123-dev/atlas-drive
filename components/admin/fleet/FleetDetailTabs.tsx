@@ -6,7 +6,8 @@ import { Tabs, TabPanel, Card, CardHeader, CardTitle, CardContent, DataTable, Em
 import { tEnum } from "@/i18n";
 import { bookingStatusTone, maintenanceStatusTone } from "./helpers";
 import type { FleetBookingRow, FleetMaintenanceRow, FleetRevenue } from "./types";
-import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { formatDateTime } from "@/lib/utils";
+import { AdminPrice } from "@/components/admin/Currency";
 import { Badge } from "@/components/admin/ui/badge";
 
 export function FleetDetailTabs({
@@ -50,7 +51,7 @@ export function FleetDetailTabs({
       key: "totalPrice",
       header: dict.fleet.detail.tabs.total,
       className: "text-end font-medium",
-      cell: (r) => <span className="text-end block">{formatCurrency(r.totalPrice, lang)}</span>,
+      cell: (r) => <span className="text-end block"><AdminPrice amount={r.totalPrice} lang={lang} /></span>,
     },
   ];
 
@@ -70,7 +71,7 @@ export function FleetDetailTabs({
       key: "cost",
       header: dict.fleet.detail.tabs.maintenanceCost,
       className: "text-end font-medium",
-      cell: (r) => <span className="text-end block">{formatCurrency(r.cost, lang)}</span>,
+      cell: (r) => <span className="text-end block"><AdminPrice amount={r.cost} lang={lang} /></span>,
     },
     {
       key: "status",
@@ -151,7 +152,7 @@ export function FleetDetailTabs({
               </CardHeader>
               <CardContent>
                 <div className="text-xl font-semibold">
-                  {formatCurrency(revenue.completedRevenue, lang)}
+                  <AdminPrice amount={revenue.completedRevenue} lang={lang} />
                 </div>
                 <div className="mt-1 text-xs text-admin-muted">
                   {revenue.completedCount} {dict.fleet.detail.tabs.completedRentals}
@@ -166,7 +167,7 @@ export function FleetDetailTabs({
               </CardHeader>
               <CardContent>
                 <div className="text-xl font-semibold">
-                  {formatCurrency(revenue.paymentsReceived, lang)}
+                  <AdminPrice amount={revenue.paymentsReceived} lang={lang} />
                 </div>
               </CardContent>
             </Card>

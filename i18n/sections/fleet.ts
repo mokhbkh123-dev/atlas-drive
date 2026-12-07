@@ -33,8 +33,9 @@ const fr = {
       actions: "Actions",
     },
     availability: {
-      rented: "Loué",
+      rented: "Réservé",
       maintenance: "En maintenance",
+      unavailable: "Indisponible",
       available: "Disponible",
     },
     counts: "{bookings} réservations · {maintenance} maintenances",
@@ -53,7 +54,7 @@ const fr = {
     noResultsTitle: "Aucun résultat",
     noResultsDescription: "Aucun véhicule ne correspond à vos filtres.",
     csv: {
-      filename: "gestcar-flotte",
+      filename: "nombre-cars-flotte",
       headers: {
         name: "Nom",
         brand: "Marque",
@@ -87,10 +88,13 @@ const fr = {
       specs: "Caractéristiques",
       specsHint: "Motorisation, capacité et équipements de série.",
       pricing: "Tarification",
-      pricingHint: "Les prix sont exprimés en MAD.",
+      pricingHint: "Les prix sont convertis selon la devise sélectionnée.",
       features: "Équipements",
       featuresHint:
         "Ajoutez les équipements affichés sur la fiche publique du véhicule.",
+      advantages: "Avantages",
+      advantagesHint:
+        "Atouts mis en avant sur la fiche publique du véhicule.",
       description: "Description",
       location: "Agence",
       locationHint: "Affectez le véhicule à une agence de location.",
@@ -100,7 +104,8 @@ const fr = {
       documentsHint:
         "Dates officielles utilisées pour les alertes d'assurance et de visite technique.",
       status: "Statut",
-      statusHint: "Les véhicules publiés apparaissent sur le site public.",
+      statusHint:
+        "Les véhicules publiés apparaissent sur le site public. La disponibilité est synchronisée avec les réservations confirmées et la maintenance.",
     },
     fields: {
       brand: "Marque",
@@ -117,6 +122,8 @@ const fr = {
       airConditioning: "Climatisation",
       mileage: "Kilométrage",
       dailyPrice: "Prix journalier",
+      dailyPrice1to6: "Prix journalier (1-6 jours)",
+      dailyPrice7plus: "Prix journalier (7+ jours)",
       weeklyPrice: "Prix hebdomadaire",
       monthlyPrice: "Prix mensuel",
       deposit: "Caution",
@@ -128,10 +135,15 @@ const fr = {
       imageAlt: "Texte alternatif",
       internalCode: "Code interne",
       internalNotes: "Notes internes",
-      operationalStatus: "Disponibilité manuelle",
+      operationalStatus: "Statut de disponibilité",
       registrationDate: "Date d'immatriculation",
       insuranceExpiryAt: "Échéance assurance",
       technicalInspectionAt: "Visite technique",
+      hasInsurance: "Assurance tous risques",
+      isExcellentCondition: "Véhicule en excellent état",
+      hasBabySeat: "Siège bébé",
+      hasSecondDriver: "Deuxième conducteur",
+      hasRoofBars: "Barres de toit",
     },
     placeholders: {
       brand: "Ex. BMW",
@@ -210,6 +222,8 @@ const fr = {
     deleteTitle: "Supprimer ce véhicule ?",
     deleteDescription:
       "Cette action est définitive. Les photos et l'historique de maintenance seront supprimés.",
+    deleteDescriptionLinked:
+      "Ce véhicule possède des réservations, contrats ou factures liés. La suppression est interdite pour préserver l'historique. Utilisez l'archivage à la place.",
     confirmArchive: "Archiver",
     confirmUnarchive: "Désarchiver",
     confirmDelete: "Supprimer",
@@ -226,6 +240,8 @@ const fr = {
     pricing: {
       title: "Tarification",
       daily: "Par jour",
+      daily1to6: "1 à 6 jours",
+      daily7plus: "7 jours et +",
       weekly: "Par semaine",
       monthly: "Par mois",
       deposit: "Caution",
@@ -335,6 +351,8 @@ const fr = {
     unarchived: "Véhicule désarchivé",
     published: "Véhicule publié sur le site",
     deleted: "Véhicule supprimé",
+    archivedInstead:
+      "Véhicule archivé au lieu d'être supprimé : il possède des réservations, contrats ou factures liés.",
   },
 };
 
@@ -377,8 +395,9 @@ export const fleet: Record<Locale, typeof fr> = {
         actions: "Actions",
       },
       availability: {
-        rented: "Rented",
+        rented: "Reserved",
         maintenance: "In maintenance",
+        unavailable: "Unavailable",
         available: "Available",
       },
       counts: "{bookings} bookings · {maintenance} maintenance jobs",
@@ -397,7 +416,7 @@ export const fleet: Record<Locale, typeof fr> = {
       noResultsTitle: "No results",
       noResultsDescription: "No vehicle matches your filters.",
       csv: {
-        filename: "gestcar-fleet",
+        filename: "nombre-cars-fleet",
         headers: {
           name: "Name",
           brand: "Brand",
@@ -429,10 +448,13 @@ export const fleet: Record<Locale, typeof fr> = {
         specs: "Specifications",
         specsHint: "Powertrain, capacity and standard equipment.",
         pricing: "Pricing",
-        pricingHint: "Prices are expressed in MAD.",
+        pricingHint: "Prices are converted using the selected currency.",
         features: "Features",
         featuresHint:
           "Add the features displayed on the vehicle's public page.",
+        advantages: "Advantages",
+        advantagesHint:
+          "Highlights shown on the vehicle's public page.",
         description: "Description",
         location: "Location",
         locationHint: "Assign the vehicle to a rental location.",
@@ -442,7 +464,8 @@ export const fleet: Record<Locale, typeof fr> = {
         documentsHint:
           "Official dates feeding the insurance and technical-inspection alerts.",
         status: "Status",
-        statusHint: "Published vehicles appear on the public website.",
+        statusHint:
+          "Published vehicles appear on the public website. Availability is synced with confirmed bookings and maintenance.",
       },
       fields: {
         brand: "Brand",
@@ -459,6 +482,8 @@ export const fleet: Record<Locale, typeof fr> = {
         airConditioning: "Air conditioning",
         mileage: "Mileage",
         dailyPrice: "Daily price",
+        dailyPrice1to6: "Daily price (1-6 days)",
+        dailyPrice7plus: "Daily price (7+ days)",
         weeklyPrice: "Weekly price",
         monthlyPrice: "Monthly price",
         deposit: "Deposit",
@@ -470,10 +495,15 @@ export const fleet: Record<Locale, typeof fr> = {
         imageAlt: "Alt text",
         internalCode: "Internal code",
         internalNotes: "Internal notes",
-        operationalStatus: "Manual availability",
+        operationalStatus: "Availability status",
         registrationDate: "Registration date",
         insuranceExpiryAt: "Insurance expiry",
         technicalInspectionAt: "Technical inspection",
+        hasInsurance: "Full insurance",
+        isExcellentCondition: "Excellent condition",
+        hasBabySeat: "Baby seat",
+        hasSecondDriver: "Second driver",
+        hasRoofBars: "Roof bars",
       },
       placeholders: {
         brand: "e.g. BMW",
@@ -551,6 +581,8 @@ export const fleet: Record<Locale, typeof fr> = {
       deleteTitle: "Delete this vehicle?",
       deleteDescription:
         "This action is permanent. Photos and maintenance history will be deleted.",
+      deleteDescriptionLinked:
+        "This vehicle has linked bookings, contracts, or invoices. Deletion is not allowed to preserve history. Use archiving instead.",
       confirmArchive: "Archive",
       confirmUnarchive: "Unarchive",
       confirmDelete: "Delete",
@@ -567,6 +599,8 @@ export const fleet: Record<Locale, typeof fr> = {
       pricing: {
         title: "Pricing",
         daily: "Per day",
+        daily1to6: "1 to 6 days",
+        daily7plus: "7 days and +",
         weekly: "Per week",
         monthly: "Per month",
         deposit: "Deposit",
@@ -675,6 +709,8 @@ export const fleet: Record<Locale, typeof fr> = {
       unarchived: "Vehicle unarchived",
       published: "Vehicle published on the website",
       deleted: "Vehicle deleted",
+      archivedInstead:
+        "Vehicle archived instead of deleted: it has linked bookings, contracts or invoices.",
     },
   },
   ar: {
@@ -709,8 +745,9 @@ export const fleet: Record<Locale, typeof fr> = {
         actions: "إجراءات",
       },
       availability: {
-        rented: "مؤجرة",
+        rented: "محجوزة",
         maintenance: "في الصيانة",
+        unavailable: "غير متاحة",
         available: "متاحة",
       },
       counts: "{bookings} حجز · {maintenance} صيانة",
@@ -728,7 +765,7 @@ export const fleet: Record<Locale, typeof fr> = {
       noResultsTitle: "لا توجد نتائج",
       noResultsDescription: "لا توجد سيارة تطابق عوامل التصفية.",
       csv: {
-        filename: "gestcar-fleet",
+        filename: "nombre-cars-fleet",
         headers: {
           name: "الاسم",
           brand: "العلامة التجارية",
@@ -760,9 +797,11 @@ export const fleet: Record<Locale, typeof fr> = {
         specs: "الخصائص",
         specsHint: "المحرك والسعة والتجهيزات القياسية.",
         pricing: "التسعير",
-        pricingHint: "الأسعار بالدرهم المغربي.",
+        pricingHint: "تُحوَّل الأسعار تلقائيًا حسب العملة المختارة.",
         features: "التجهيزات",
         featuresHint: "أضف التجهيزات التي تظهر في صفحة السيارة العامة.",
+        advantages: "المزايا",
+        advantagesHint: "نقاط القوة التي تظهر في صفحة السيارة العامة.",
         description: "الوصف",
         location: "الفرع",
         locationHint: "عيّن السيارة إلى فرع تأجير.",
@@ -772,7 +811,8 @@ export const fleet: Record<Locale, typeof fr> = {
         documentsHint:
           "التواريخ الرسمية المستخدمة في تنبيهات التأمين والفحص التقني.",
         status: "الحالة",
-        statusHint: "السيارات المنشورة تظهر على الموقع العام.",
+        statusHint:
+          "السيارات المنشورة تظهر على الموقع العام. يتم مزامنة التوفر مع الحجوزات المؤكدة والصيانة.",
       },
       fields: {
         brand: "العلامة التجارية",
@@ -800,10 +840,17 @@ export const fleet: Record<Locale, typeof fr> = {
         imageAlt: "النص البديل",
         internalCode: "الرمز الداخلي",
         internalNotes: "ملاحظات داخلية",
-        operationalStatus: "التوفر اليدوي",
+        operationalStatus: "حالة التوفر",
         registrationDate: "تاريخ التسجيل",
         insuranceExpiryAt: "انتهاء التأمين",
         technicalInspectionAt: "الفحص التقني",
+        dailyPrice1to6: "السعر اليومي (1-6 أيام)",
+        dailyPrice7plus: "السعر اليومي (7+ أيام)",
+        hasInsurance: "تأمين شامل",
+        isExcellentCondition: "حالة ممتازة",
+        hasBabySeat: "مقعد للأطفال",
+        hasSecondDriver: "سائق ثاني",
+        hasRoofBars: "أشرطة سقف",
       },
       placeholders: {
         brand: "مثال: BMW",
@@ -881,6 +928,8 @@ export const fleet: Record<Locale, typeof fr> = {
       deleteTitle: "حذف هذه السيارة؟",
       deleteDescription:
         "هذا الإجراء نهائي. ستُحذف الصور وسجل الصيانة.",
+      deleteDescriptionLinked:
+        "تحتوي هذه السيارة على حجوزات أو عقود أو فواتير مرتبطة. يُمنع الحذف للحفاظ على السجل. استخدم الأرشفة بدلاً من ذلك.",
       confirmArchive: "أرشفة",
       confirmUnarchive: "إلغاء الأرشفة",
       confirmDelete: "حذف",
@@ -897,6 +946,8 @@ export const fleet: Record<Locale, typeof fr> = {
       pricing: {
         title: "التسعير",
         daily: "لليوم",
+        daily1to6: "من 1 إلى 6 أيام",
+        daily7plus: "7 أيام وأكثر",
         weekly: "للأسبوع",
         monthly: "للشهر",
         deposit: "التأمين",
@@ -1004,6 +1055,8 @@ export const fleet: Record<Locale, typeof fr> = {
       unarchived: "تم إلغاء أرشفة السيارة",
       published: "تم نشر السيارة على الموقع",
       deleted: "تم حذف السيارة",
+      archivedInstead:
+        "تمت أرشفة السيارة بدلًا من حذفها: لديها حجوزات أو عقود أو فواتير مرتبطة بها.",
     },
   },
 };

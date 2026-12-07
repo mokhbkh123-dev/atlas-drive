@@ -58,13 +58,13 @@ export default function ReservationPagination({
           <Link
             href={href(page - 1)}
             scroll={false}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-admin-line px-2.5 text-[11.5px] font-medium text-admin-muted transition-colors hover:border-admin-gold/50 hover:text-admin-gold"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-admin-border-strong px-2.5 text-[11.5px] font-medium text-admin-muted transition-colors hover:border-admin-gold-dark hover:text-admin-gold-ink"
           >
             <ChevronLeft className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
             {t.previous}
           </Link>
         ) : (
-          <span className="inline-flex h-8 cursor-not-allowed items-center gap-1 rounded-lg border border-admin-line px-2.5 text-[11.5px] font-medium text-admin-muted-2 opacity-60">
+          <span className="inline-flex h-8 cursor-not-allowed items-center gap-1 rounded-lg border border-admin-border-strong px-2.5 text-[11.5px] font-medium text-admin-muted-2 opacity-60">
             <ChevronLeft className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
             {t.previous}
           </span>
@@ -85,8 +85,8 @@ export default function ReservationPagination({
               className={cn(
                 "inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 text-[11.5px] font-semibold transition-colors",
                 item === page
-                  ? "border-transparent bg-[linear-gradient(90deg,#f7d97d,#e6b94e,#d4a11f)] text-[#17191c]"
-                  : "border-admin-line text-admin-muted hover:border-admin-gold/50 hover:text-admin-gold"
+                  ? "border-transparent bg-[linear-gradient(90deg,#f7d97d,#e6b94e,#d4a11f)] text-admin-on-gold"
+                  : "border-admin-line text-admin-muted hover:border-admin-gold-dark hover:text-admin-gold-ink"
               )}
             >
               {item}
@@ -98,13 +98,13 @@ export default function ReservationPagination({
           <Link
             href={href(page + 1)}
             scroll={false}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-admin-line px-2.5 text-[11.5px] font-medium text-admin-muted transition-colors hover:border-admin-gold/50 hover:text-admin-gold"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-admin-border-strong px-2.5 text-[11.5px] font-medium text-admin-muted transition-colors hover:border-admin-gold-dark hover:text-admin-gold-ink"
           >
             {t.next}
             <ChevronRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
           </Link>
         ) : (
-          <span className="inline-flex h-8 cursor-not-allowed items-center gap-1 rounded-lg border border-admin-line px-2.5 text-[11.5px] font-medium text-admin-muted-2 opacity-60">
+          <span className="inline-flex h-8 cursor-not-allowed items-center gap-1 rounded-lg border border-admin-border-strong px-2.5 text-[11.5px] font-medium text-admin-muted-2 opacity-60">
             {t.next}
             <ChevronRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
           </span>

@@ -8,9 +8,12 @@
 // online backup API, then checked structurally (quick_check) and compared row
 // by row with the database it came from. Any mismatch exits non-zero.
 
+// This script is executed directly by Node as CommonJS.
+/* eslint-disable @typescript-eslint/no-require-imports */
 const fs = require("node:fs");
 const path = require("node:path");
 const Database = require("better-sqlite3");
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 function loadEnv() {
   if (process.env.DATABASE_URL) return;
@@ -95,7 +98,7 @@ async function backup(outDir) {
   }
 
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const target = path.join(outDir, `gestcar-${stamp}.db`);
+  const target = path.join(outDir, `nombre-cars-${stamp}.db`);
 
   const before = new Database(source, { readonly: true });
   let tables;

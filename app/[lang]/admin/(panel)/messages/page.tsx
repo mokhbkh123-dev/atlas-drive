@@ -108,11 +108,11 @@ export default async function AdminMessagesPage({
             defaultValue={q}
             placeholder={t.filters.search}
             aria-label={t.filters.search}
-            className="h-8 w-48 rounded-lg border border-admin-line bg-admin-surface px-3 text-xs text-admin-ink placeholder:text-admin-muted/60 focus:border-admin-gold focus:outline-none focus:ring-2 focus:ring-admin-gold/20"
+            className="h-8 w-48 rounded-lg border border-admin-border-strong bg-admin-surface px-3 text-xs text-admin-ink placeholder:text-admin-muted-2 focus:border-admin-gold-dark focus:outline-none focus:ring-2 focus:ring-admin-gold-dark"
           />
           <button
             type="submit"
-            className="h-8 rounded-lg border border-admin-line bg-admin-surface px-3 text-[11px] font-medium text-admin-ink transition-colors hover:bg-admin-bg"
+            className="h-8 rounded-lg border border-admin-border-strong bg-admin-surface px-3 text-[11px] font-medium text-admin-ink transition-colors hover:bg-admin-bg"
           >
             {t.filters.apply}
           </button>

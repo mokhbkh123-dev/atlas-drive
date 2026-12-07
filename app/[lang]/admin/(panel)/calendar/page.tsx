@@ -4,7 +4,7 @@ import { CalendarDays } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireModule } from "@/lib/rbac";
 import { getDict, resolveLocale, tEnum } from "@/i18n";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import {
   Badge,
   EmptyState,
@@ -15,6 +15,7 @@ import {
   TR,
 } from "@/components/admin/ui";
 import { bookingStatusTone } from "@/components/admin/fleet/helpers";
+import { AdminPrice } from "@/components/admin/Currency";
 
 export const dynamic = "force-dynamic";
 
@@ -88,7 +89,7 @@ export default async function AdminCalendarPage({
                     </div>
                   </TD>
                   <TD className="text-end whitespace-nowrap">
-                    {formatCurrency(Number(booking.totalPrice), lang)}
+                    <AdminPrice amount={Number(booking.totalPrice)} lang={lang} />
                   </TD>
                   <TD>
                     <Badge tone={bookingStatusTone(booking.status)}>
@@ -98,7 +99,7 @@ export default async function AdminCalendarPage({
                   <TD className="text-end whitespace-nowrap">
                     <Link
                       href={`/${lang}/admin/bookings/${booking.id}`}
-                      className="text-admin-gold hover:text-admin-gold-light"
+                      className="text-admin-gold-ink hover:text-admin-ink"
                     >
                       {dict.admin.bookings.details}
                     </Link>

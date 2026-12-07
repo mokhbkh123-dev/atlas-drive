@@ -20,7 +20,12 @@ export const RESERVED_BOOKING_STATUSES: BookingStatus[] = ["CONFIRMED", "READY_F
 /** Maintenance jobs that still hold the vehicle. */
 const ACTIVE_MAINTENANCE_STATUSES = ["SCHEDULED", "IN_PROGRESS"];
 
-export type PeriodConflict = "BOOKING_CONFLICT" | "MAINTENANCE_CONFLICT";
+export type PeriodConflict =
+  | "BOOKING_CONFLICT"
+  | "MAINTENANCE_CONFLICT"
+  | "CAR_UNAVAILABLE";
+
+const BLOCKING_OPERATIONAL_STATUSES = ["RENTED", "MAINTENANCE", "UNAVAILABLE"] as const;
 
 export async function findPeriodConflict(
   client: Prisma.TransactionClient,
@@ -34,6 +39,17 @@ export async function findPeriodConflict(
   }
 ): Promise<PeriodConflict | null> {
   const { carId, pickupAt, returnAt, bookingStatuses, ignoreBookingId } = input;
+
+  const car = await client.car.findUnique({
+    where: { id: carId },
+    select: { operationalStatus: true },
+  });
+  if (
+    !car ||
+    (BLOCKING_OPERATIONAL_STATUSES as readonly string[]).includes(car.operationalStatus)
+  ) {
+    return "CAR_UNAVAILABLE";
+  }
 
   // Half-open interval [pickup, return): a return at 10:00 and a pickup at
   // 10:00 on the same day do not overlap.
@@ -77,7 +93,7 @@ export async function findUnavailableCarIds(
   input: { pickupAt: Date; returnAt: Date }
 ): Promise<Set<string>> {
   const { pickupAt, returnAt } = input;
-  const [bookings, jobs] = await Promise.all([
+  const [bookings, jobs, blockedCars] = await Promise.all([
     client.booking.findMany({
       where: {
         status: { in: RESERVED_BOOKING_STATUSES },
@@ -94,6 +110,47 @@ export async function findUnavailableCarIds(
       },
       select: { carId: true },
     }),
+    client.car.findMany({
+      where: { operationalStatus: { in: [...BLOCKING_OPERATIONAL_STATUSES] } },
+      select: { id: true },
+    }),
   ]);
-  return new Set([...bookings, ...jobs].map((row) => row.carId));
+  return new Set([
+    ...bookings.map((row) => row.carId),
+    ...jobs.map((row) => row.carId),
+    ...blockedCars.map((row) => row.id),
+  ]);
+}
+
+export async function findCurrentlyUnavailableCarIds(
+  client: Prisma.TransactionClient,
+  now = new Date()
+): Promise<Set<string>> {
+  const [bookings, jobs, blockedCars] = await Promise.all([
+    client.booking.findMany({
+      where: {
+        status: { in: RESERVED_BOOKING_STATUSES },
+        pickupAt: { lte: now },
+        returnAt: { gt: now },
+      },
+      select: { carId: true },
+    }),
+    client.maintenance.findMany({
+      where: {
+        status: { in: ACTIVE_MAINTENANCE_STATUSES },
+        startAt: { lte: now },
+        endAt: { gt: now },
+      },
+      select: { carId: true },
+    }),
+    client.car.findMany({
+      where: { operationalStatus: { in: [...BLOCKING_OPERATIONAL_STATUSES] } },
+      select: { id: true },
+    }),
+  ]);
+  return new Set([
+    ...bookings.map((row) => row.carId),
+    ...jobs.map((row) => row.carId),
+    ...blockedCars.map((row) => row.id),
+  ]);
 }

@@ -67,7 +67,7 @@ export default function BookingsPerDayChart({
               />
               <Tooltip
                 {...TOOLTIP_PROPS}
-                cursor={{ fill: "rgba(11, 22, 48, 0.04)" }}
+                cursor={{ fill: "var(--admin-gold-soft)" }}
                 formatter={(value) => formatNumber(Number(value), lang)}
                 labelFormatter={(label) => String(label)}
               />

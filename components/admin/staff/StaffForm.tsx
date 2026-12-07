@@ -40,8 +40,8 @@ export default function StaffForm({ lang }: { lang: Locale }) {
       toast(t.messages.created);
       router.push(`/${lang}/admin/staff`);
       router.refresh();
-    } catch (err: any) {
-      toast(err.message || t.errors.MISSING_FIELDS);
+    } catch (err) {
+      toast(err instanceof Error && err.message ? err.message : t.errors.MISSING_FIELDS);
     } finally {
       setLoading(false);
     }
@@ -89,7 +89,7 @@ export default function StaffForm({ lang }: { lang: Locale }) {
             >
               {ROLES.map((v) => (
                 <option key={v} value={v}>
-                  {(dict.enums as any)?.role?.[v] || v}
+                  {tEnum(dict, "role", v)}
                 </option>
               ))}
             </Select>
@@ -100,9 +100,9 @@ export default function StaffForm({ lang }: { lang: Locale }) {
               type="checkbox"
               checked={form.isActive}
               onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
-              className="h-4 w-4 rounded border-[#35404d] bg-[#0d141e] text-[#e5b94f] focus:ring-[#e5b94f]/20"
+              className="h-4 w-4 rounded border-admin-border-strong bg-admin-surface text-admin-gold-ink focus:ring-admin-gold-dark"
             />
-            <label htmlFor="staff-active" className="text-sm text-[#f4f5f7]">
+            <label htmlFor="staff-active" className="text-sm text-admin-ink">
               {t.form.active}
             </label>
           </div>

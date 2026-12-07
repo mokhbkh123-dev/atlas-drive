@@ -5,12 +5,13 @@ import { ArrowLeft, Download, FileText, Printer } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireModule } from "@/lib/rbac";
 import { getDict, resolveLocale, tEnum } from "@/i18n";
-import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { formatDateTime } from "@/lib/utils";
 import { Badge, Card, type BadgeTone } from "@/components/admin/ui";
 import ContractActions from "@/components/admin/contracts/ContractActions";
 import ContractEditor, { type ContractEditorData } from "@/components/admin/contracts/ContractEditor";
 import SigningPanel from "@/components/admin/contracts/SigningPanel";
 import { effectiveSigningStatus } from "@/lib/contract-signing";
+import { AdminPrice } from "@/components/admin/Currency";
 
 export const dynamic = "force-dynamic";
 
@@ -128,8 +129,8 @@ export default async function ContractDetailPage({
         ? `${contract.customer.name}${contract.customer.phone ? ` · ${contract.customer.phone}` : ""}`
         : contract.booking?.customerName ?? "—",
     },
-    { label: t.rate, value: formatCurrency(Number(contract.dailyRate), lang) },
-    { label: t.deposit, value: formatCurrency(Number(contract.deposit), lang) },
+    { label: t.rate, value: <AdminPrice amount={Number(contract.dailyRate)} lang={lang} /> },
+    { label: t.deposit, value: <AdminPrice amount={Number(contract.deposit)} lang={lang} /> },
     {
       label: t.locations,
       value: `${t.pickup}: ${contract.pickupLocation ?? "—"} · ${t.return}: ${contract.returnLocation ?? "—"}`,
@@ -139,7 +140,7 @@ export default async function ContractDetailPage({
       value: contract.booking ? (
         <Link
           href={`/${lang}/admin/bookings/${contract.booking.id}`}
-          className="font-mono text-admin-gold hover:underline"
+          className="font-mono text-admin-gold-ink hover:underline"
           dir="ltr"
         >
           {contract.booking.publicRef}
@@ -158,13 +159,13 @@ export default async function ContractDetailPage({
         <div>
           <Link
             href={`/${lang}/admin/contracts`}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-admin-muted transition-colors hover:text-admin-gold"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-admin-muted transition-colors hover:text-admin-gold-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
             {t.back}
           </Link>
           <h1 className="mt-2 flex flex-wrap items-center gap-2.5 text-lg font-semibold text-admin-ink">
-            <FileText className="h-5 w-5 text-admin-gold" aria-hidden />
+            <FileText className="h-5 w-5 text-admin-gold-ink" aria-hidden />
             <span dir="ltr" className="font-mono">
               {contract.number}
             </span>
@@ -176,7 +177,7 @@ export default async function ContractDetailPage({
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <a
             href={`/api/admin/contracts/${contract.id}/pdf`}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-gradient-to-r from-admin-gold to-[#b8943a] px-3 text-xs font-semibold text-black transition-colors hover:from-admin-gold-soft hover:to-admin-gold"
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-gradient-to-r from-admin-gold to-[#b8943a] px-3 text-xs font-semibold text-admin-on-gold transition-colors hover:from-admin-gold-light hover:to-admin-gold"
           >
             <Download className="h-4 w-4" aria-hidden />
             {t.downloadPdf}
@@ -185,7 +186,7 @@ export default async function ContractDetailPage({
             href={`/api/admin/contracts/${contract.id}/pdf?inline=1#toolbar=0&navpanes=0&statusbar=0&view=Fit`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-admin-line bg-admin-surface px-3 text-xs font-semibold text-admin-ink transition-colors hover:border-admin-gold/45"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-admin-border-strong bg-admin-surface px-3 text-xs font-semibold text-admin-ink transition-colors hover:border-admin-gold-dark"
           >
             <Printer className="h-4 w-4" aria-hidden />
             {t.printA4}
@@ -261,7 +262,7 @@ export default async function ContractDetailPage({
         <iframe
           src={`/api/admin/contracts/${contract.id}/pdf?inline=1#toolbar=0&navpanes=0&statusbar=0&view=Fit`}
           title={t.previewTitle}
-          className="h-[900px] w-full bg-admin-surface-2 print:hidden"
+          className="h-[900px] w-full bg-admin-surface-elevated print:hidden"
         />
       </Card>
 
@@ -281,7 +282,7 @@ export default async function ContractDetailPage({
                 {t.total}
               </dt>
               <dd className="mt-1 text-xl font-bold text-admin-ink" dir="ltr">
-                {formatCurrency(Number(contract.total), lang)}
+                <AdminPrice amount={Number(contract.total)} lang={lang} />
               </dd>
             </div>
           </dl>

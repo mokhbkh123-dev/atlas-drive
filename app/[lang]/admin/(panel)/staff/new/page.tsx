@@ -18,12 +18,12 @@ export default async function NewStaffPage({
       <div className="flex items-center gap-3">
         <Link
           href={`/${lang}/admin/staff`}
-          className="inline-flex items-center gap-1 text-xs text-[#8190a1] hover:text-[#f4f5f7]"
+          className="inline-flex items-center gap-1 text-xs text-admin-muted-2 hover:text-admin-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
           {t.back}
         </Link>
-        <h1 className="text-lg font-semibold text-[#f4f5f7]">{t.newTitle}</h1>
+        <h1 className="text-lg font-semibold text-admin-ink">{t.newTitle}</h1>
       </div>
       <StaffForm lang={lang} />
     </div>

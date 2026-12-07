@@ -43,7 +43,7 @@ export default function BookingActions({ lang, bookingId, status }: { lang: Loca
         {error ? (
           <p
             role="alert"
-            className="rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-4 py-3 text-sm text-admin-danger"
+            className="rounded-lg border border-admin-danger/30 bg-admin-danger/10 px-4 py-3 text-sm text-admin-danger-ink"
           >
             {error}
           </p>

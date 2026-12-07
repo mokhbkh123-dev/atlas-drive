@@ -114,7 +114,7 @@ export default async function AdminAvailabilityPage({
                             <li key={booking.id} className="text-xs text-admin-muted">
                               <Link
                                 href={`/${lang}/admin/bookings/${booking.id}`}
-                                className="font-medium text-admin-ink hover:text-admin-gold"
+                                className="font-medium text-admin-ink hover:text-admin-gold-ink"
                               >
                                 {booking.publicRef}
                               </Link>

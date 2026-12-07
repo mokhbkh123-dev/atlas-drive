@@ -46,9 +46,9 @@ function DeltaLine({
       <span
         className={cn(
           "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold",
-          positive && "bg-emerald-50 text-emerald-700",
-          negative && "bg-red-50 text-admin-red",
-          !positive && !negative && "bg-slate-100 text-admin-muted"
+          positive && "bg-admin-success/10 text-admin-success-ink",
+          negative && "bg-admin-danger/10 text-admin-danger-ink",
+          !positive && !negative && "bg-admin-neutral/10 text-admin-muted"
         )}
       >
         <Icon className="h-3.5 w-3.5" aria-hidden />
@@ -85,7 +85,7 @@ function KpiCard({
         </div>
         <span
           className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ring-1 ring-white/60 shadow-[0_10px_40px_-20px_rgba(201,169,97,0.6)]",
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ring-1 ring-admin-line shadow-[0_10px_40px_-20px_rgba(201,169,97,0.6)]",
             iconClass
           )}
         >
@@ -111,7 +111,7 @@ export default function DashboardKpiCards({
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <KpiCard
         icon={Wallet}
-        iconClass="bg-gradient-to-br from-[#f5f3ee] to-white text-admin-ink ring-1 ring-admin-gold/20"
+        iconClass="bg-gradient-to-br from-admin-gold-soft to-admin-surface text-admin-ink ring-1 ring-admin-gold/20"
         label={t.kpi.revenue}
         value={formatCurrency(kpis.revenue.value, lang)}
       >
@@ -121,7 +121,7 @@ export default function DashboardKpiCards({
 
       <KpiCard
         icon={CircleAlert}
-        iconClass="bg-gradient-to-br from-[#f5f3ee] to-white text-admin-red ring-1 ring-admin-red/20"
+        iconClass="bg-gradient-to-br from-admin-danger/10 to-admin-surface text-admin-danger-ink ring-1 ring-admin-danger/20"
         label={t.kpi.outstanding}
         value={formatCurrency(kpis.outstanding.value, lang)}
       >
@@ -130,12 +130,12 @@ export default function DashboardKpiCards({
             count: formatNumber(kpis.outstanding.count, lang),
           })}
         </p>
-        <p className="text-[11px] text-admin-muted/80">{t.kpi.currentSnapshot}</p>
+        <p className="text-[11px] text-admin-muted-2">{t.kpi.currentSnapshot}</p>
       </KpiCard>
 
       <KpiCard
         icon={CalendarCheck2}
-        iconClass="bg-gradient-to-br from-[#f5f3ee] to-white text-admin-ink ring-1 ring-admin-gold/20"
+        iconClass="bg-gradient-to-br from-admin-gold-soft to-admin-surface text-admin-ink ring-1 ring-admin-gold/20"
         label={t.kpi.bookings}
         value={formatNumber(kpis.bookings.value, lang)}
       >
@@ -156,7 +156,7 @@ export default function DashboardKpiCards({
 
       <KpiCard
         icon={Gauge}
-        iconClass="bg-gradient-to-br from-[#f5f3ee] to-white text-admin-ink ring-1 ring-admin-gold/20"
+        iconClass="bg-gradient-to-br from-admin-gold-soft to-admin-surface text-admin-ink ring-1 ring-admin-gold/20"
         label={t.kpi.utilization}
         value={formatPercent(kpis.utilization.percent / 100, lang)}
       >
@@ -175,7 +175,7 @@ export default function DashboardKpiCards({
 
       <KpiCard
         icon={Car}
-        iconClass="bg-gradient-to-br from-[#f5f3ee] to-white text-admin-gold ring-1 ring-admin-gold/25"
+        iconClass="bg-gradient-to-br from-admin-gold-soft to-admin-surface text-admin-gold-ink ring-1 ring-admin-gold/25"
         label={t.kpi.fleet}
         value={formatNumber(kpis.fleet.published, lang)}
       >
@@ -184,17 +184,17 @@ export default function DashboardKpiCards({
             {
               label: t.kpi.rentedNow,
               value: kpis.fleet.rented,
-              dot: "bg-admin-navy",
+              dot: "bg-admin-info",
             },
             {
               label: t.kpi.availableNow,
               value: kpis.fleet.available,
-              dot: "bg-emerald-500",
+              dot: "bg-admin-success",
             },
             {
               label: t.kpi.maintenanceNow,
               value: kpis.fleet.maintenance,
-              dot: "bg-amber-500",
+              dot: "bg-admin-warning",
             },
           ].map((item) => (
             <div key={item.label} className="rounded-lg bg-admin-bg px-2 py-1.5">
@@ -208,12 +208,12 @@ export default function DashboardKpiCards({
             </div>
           ))}
         </div>
-        <p className="text-[11px] text-admin-muted/80">{t.kpi.currentSnapshot}</p>
+        <p className="text-[11px] text-admin-muted-2">{t.kpi.currentSnapshot}</p>
       </KpiCard>
 
       <KpiCard
         icon={UserPlus}
-        iconClass="bg-gradient-to-br from-[#f5f3ee] to-white text-admin-ink ring-1 ring-admin-gold/15"
+        iconClass="bg-gradient-to-br from-admin-gold-soft to-admin-surface text-admin-ink ring-1 ring-admin-gold/15"
         label={t.kpi.newCustomers}
         value={formatNumber(kpis.newCustomers.value, lang)}
       >

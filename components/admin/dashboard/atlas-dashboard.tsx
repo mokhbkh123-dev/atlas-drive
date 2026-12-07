@@ -56,13 +56,13 @@ type Stats = {
 
 /** Badge colour per status; the wording always comes from the dictionary. */
 const statusTone: Record<string, { dot: string; badge: string }> = {
-  PENDING: { dot: "#e0a62d", badge: "bg-[#e0a62d]/12 text-[#f2c757]" },
-  CONFIRMED: { dot: "#2fd07f", badge: "bg-[#2fd07f]/12 text-[#2fd07f]" },
-  READY_FOR_PICKUP: { dot: "#4aa3ff", badge: "bg-[#4aa3ff]/12 text-[#4aa3ff]" },
-  IN_PROGRESS: { dot: "#f2c757", badge: "bg-[#f2c757]/12 text-[#f2c757]" },
-  COMPLETED: { dot: "#a78bfa", badge: "bg-[#a78bfa]/12 text-[#a78bfa]" },
-  REJECTED: { dot: "#7d9385", badge: "bg-[#7d9385]/12 text-[#a9bcaf]" },
-  CANCELLED: { dot: "#ef5350", badge: "bg-[#ef5350]/12 text-[#ef5350]" },
+  PENDING: { dot: "var(--admin-warning)", badge: "bg-admin-warning/12 text-admin-warning-ink" },
+  CONFIRMED: { dot: "var(--admin-success)", badge: "bg-admin-success/12 text-admin-success-ink" },
+  READY_FOR_PICKUP: { dot: "var(--admin-info)", badge: "bg-admin-info/12 text-admin-info-ink" },
+  IN_PROGRESS: { dot: "var(--admin-gold)", badge: "bg-admin-gold/12 text-admin-gold-ink" },
+  COMPLETED: { dot: "var(--admin-neutral)", badge: "bg-admin-neutral/12 text-admin-neutral" },
+  REJECTED: { dot: "var(--admin-muted)", badge: "bg-admin-muted/12 text-admin-muted" },
+  CANCELLED: { dot: "var(--admin-danger)", badge: "bg-admin-danger/12 text-admin-danger-ink" },
 };
 
 const tone = (status: string) => statusTone[status] ?? statusTone.PENDING;
@@ -85,7 +85,7 @@ function initials(name: string): string {
 function RevenueGlyph() {
   return (
     <svg viewBox="0 0 44 36" className="h-12 w-14" aria-hidden>
-      <g fill="#e0a62d">
+      <g fill="var(--admin-gold)">
         <rect x="2" y="24" width="7" height="10" rx="1.5" opacity="0.45" />
         <rect x="12" y="18" width="7" height="16" rx="1.5" opacity="0.65" />
         <rect x="22" y="12" width="7" height="22" rx="1.5" opacity="0.85" />
@@ -94,12 +94,12 @@ function RevenueGlyph() {
       <path
         d="M4 17 L15 10 L24 14 L38 2"
         fill="none"
-        stroke="#f2c757"
+        stroke="var(--admin-gold-light)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M31 2 h8 v8" fill="none" stroke="#f2c757" strokeWidth="2" strokeLinecap="round" />
+      <path d="M31 2 h8 v8" fill="none" stroke="var(--admin-gold-light)" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -156,12 +156,16 @@ export default function AtlasDashboard({
   const peak = Math.max(...monthly.map((bucket) => bucket.count), 0);
   const ticks = Array.from({ length: peak + 1 }, (_, index) => peak - index);
 
-  let offset = 25;
-  const arcs = statusCounts.map((row) => {
+  const arcs = statusCounts.map((row, index) => {
     const pct = totalBookings ? (row.count / totalBookings) * 100 : 0;
-    const arc = { ...row, pct, offset };
-    offset -= pct;
-    return arc;
+    const offset = statusCounts
+      .slice(0, index)
+      .reduce(
+        (total, item) =>
+          total - (totalBookings ? (item.count / totalBookings) * 100 : 0),
+        25
+      );
+    return { ...row, pct, offset };
   });
 
   const quickActions = (
@@ -276,7 +280,7 @@ export default function AtlasDashboard({
       delta: trends.bookings,
       fallback: `${t.ongoingRentals}: ${stats.ongoingRentals}`,
       glyph: (
-        <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#2fd07f]/12 ring-1 ring-panel-success/35">
+        <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-admin-success/12 ring-1 ring-panel-success/35">
           <Check className="h-7 w-7 text-panel-success" aria-hidden />
         </span>
       ),
@@ -437,7 +441,7 @@ export default function AtlasDashboard({
           ) : (
             <div className="mt-5 flex flex-col items-center gap-6 sm:flex-row">
               <svg viewBox="0 0 42 42" className="h-36 w-36 shrink-0" role="img" aria-label={t.statusTitle}>
-                <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#0c2219" strokeWidth="6" />
+                <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="var(--admin-line)" strokeWidth="6" />
                 {arcs.map((arc) => (
                   <circle
                     key={arc.status}

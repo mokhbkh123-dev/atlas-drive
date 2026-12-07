@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { apiAuth } from "@/lib/rbac";
 import { logActivity } from "@/lib/activity";
 import { nextContractNumber } from "@/lib/contract-number";
+import { parseContractState } from "@/lib/contract-fields";
 
 function parseDate(value: unknown): Date | null {
   if (!value) return null;
@@ -117,6 +118,13 @@ export async function POST(req: NextRequest) {
   const customerFullName = booking?.customerName || party?.name || null;
   const customerNameParts = splitName(customerFullName);
 
+  // The one-page form sends the editor fields together with the rental data.
+  const state = parseContractState(body, {
+    customerFirstName: customerNameParts.firstName,
+    customerLastName: customerNameParts.lastName,
+  });
+  if (!state.ok) return state.response;
+
   try {
     const contract = await prisma.contract.create({
       data: {
@@ -150,6 +158,7 @@ export async function POST(req: NextRequest) {
         carCategory: car.category,
         carFuel: car.fuelType,
         kmStart: car.mileage ?? null,
+        ...state.data,
         createdById: auth.user.id,
       },
     });
