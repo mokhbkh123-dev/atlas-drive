@@ -1,5 +1,5 @@
 import { intlLocaleOf, type Locale } from "@/i18n/config";
-import { convertFromMad, DEFAULT_CURRENCY, type Currency } from "@/lib/currency";
+import { convertFromEur, DEFAULT_CURRENCY, type Currency } from "@/lib/currency";
 
 /**
  * `ar-MA` wraps every date/currency segment in U+200F marks, which makes the
@@ -23,7 +23,7 @@ export function formatCurrency(
       style: "currency",
       currency,
       currencyDisplay: currency === "USD" ? "narrowSymbol" : "symbol",
-    }).format(convertFromMad(num, currency)),
+    }).format(convertFromEur(num, currency)),
     locale
   );
 }

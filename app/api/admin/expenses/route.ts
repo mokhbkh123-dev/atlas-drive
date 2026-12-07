@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
     action: "expense.created",
     entityType: "Expense",
     entityId: expense.id,
-    summary: `Dépense ${description} (${amount} MAD)`,
+    summary: `Dépense ${description} (${amount} €)`,
   });
 
   return NextResponse.json({ success: true, expense }, { status: 201 });

@@ -11,7 +11,7 @@ import {
 } from "recharts";
 
 import { getDict, type Locale } from "@/i18n";
-import { convertFromMad, DEFAULT_CURRENCY } from "@/lib/currency";
+import { convertFromEur, DEFAULT_CURRENCY } from "@/lib/currency";
 import { formatCurrency } from "@/lib/utils";
 
 import { formatCompact } from "../format";
@@ -72,7 +72,7 @@ export default function RevenueTrendChart({
                 axisLine={false}
                 width={56}
                 tickFormatter={(value) =>
-                  formatCompact(convertFromMad(Number(value), DEFAULT_CURRENCY), lang)
+                  formatCompact(convertFromEur(Number(value), DEFAULT_CURRENCY), lang)
                 }
               />
               <Tooltip

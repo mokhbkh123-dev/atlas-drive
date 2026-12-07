@@ -97,7 +97,7 @@ export async function POST(
     if (amount > remaining + 0.001) {
       return NextResponse.json(
         {
-          error: `Le paiement dépasse le reste dû (${remaining.toFixed(2)} MAD)`,
+          error: `Le paiement dépasse le reste dû (${remaining.toFixed(2)} €)`,
           code: "AMOUNT_EXCEEDS_REMAINING",
         },
         { status: 400 }

@@ -37,7 +37,7 @@ const locations = [
 ];
 
 const cars = [
-  // Véhicules demandés par l'utilisateur avec tarifs en MAD (30€ = ~320 MAD, 25€ = ~265 MAD)
+  // Véhicules demandés par l'utilisateur, tarifs en EUR (devise native)
   {
     id: "demo-dacia-sandero",
     slug: "dacia-sandero",
@@ -50,12 +50,12 @@ const cars = [
     fuelType: "Essence",
     seats: 5,
     doors: 5,
-    dailyPrice: 320,         // 30€
-    dailyPrice1to6: 320,     // 30€ (1-6 jours)
-    dailyPrice7plus: 265,    // 25€ (7+ jours)
-    weeklyPrice: 1850,
-    monthlyPrice: 6800,
-    deposit: 1000,
+    dailyPrice: 29.63,       // ≈ 30€ (320 MAD / 10,8)
+    dailyPrice1to6: 29.63,   // ≈ 30€ (1-6 jours)
+    dailyPrice7plus: 24.54,  // ≈ 25€ (7+ jours)
+    weeklyPrice: 171.30,
+    monthlyPrice: 629.63,
+    deposit: 92.59,
     description: "Citadine polyvalente et économique, idéale pour la ville et les trajets courts.",
     features: JSON.stringify(["Climatisation", "Bluetooth", "5 places", "Régulateur de vitesse"]),
     locationId: "demo-agadir",
@@ -84,7 +84,7 @@ const cars = [
     dailyPrice7plus: 265,    // 25€
     weeklyPrice: 1850,
     monthlyPrice: 6800,
-    deposit: 1000,
+    deposit: 92.59,
     description: "Berline spacieuse et économique pour vos déplacements au Maroc.",
     features: JSON.stringify(["Climatisation", "Bluetooth", "5 places", "Grand coffre"]),
     locationId: "demo-agadir",
@@ -112,7 +112,7 @@ const cars = [
     dailyPrice7plus: 265,    // 25€
     weeklyPrice: 1850,
     monthlyPrice: 6800,
-    deposit: 1200,
+    deposit: 111.11,
     description: "Berline confortable et fiable pour les longs trajets.",
     features: JSON.stringify(["Climatisation", "Bluetooth", "5 places", "Régulateur de vitesse", "Aide au stationnement"]),
     locationId: "demo-agadir",
@@ -140,7 +140,7 @@ const cars = [
     dailyPrice7plus: 265,    // 25€
     weeklyPrice: 1850,
     monthlyPrice: 6800,
-    deposit: 1200,
+    deposit: 111.11,
     description: "Compacte dynamique avec boîte automatique pour un confort optimal.",
     features: JSON.stringify(["Climatisation", "Boîte automatique", "Bluetooth", "Caméra de recul", "Sièges sport"]),
     locationId: "demo-agadir-airport",
@@ -168,7 +168,7 @@ const cars = [
     dailyPrice7plus: 265,    // 25€
     weeklyPrice: 1850,
     monthlyPrice: 6800,
-    deposit: 1000,
+    deposit: 92.59,
     description: "Citadine moderne et agile, parfaite pour la conduite urbaine.",
     features: JSON.stringify(["Climatisation", "Boîte automatique", "Bluetooth", "CarPlay/Android Auto", "Caméra de recul"]),
     locationId: "demo-agadir",
@@ -191,12 +191,12 @@ const cars = [
     fuelType: "Diesel",
     seats: 5,
     doors: 5,
-    dailyPrice: 375,         // 35€
-    dailyPrice1to6: 375,     // 35€
-    dailyPrice7plus: 320,    // 30€
-    weeklyPrice: 2200,
-    monthlyPrice: 8000,
-    deposit: 1500,
+    dailyPrice: 34.72,       // ≈ 35€ (375 MAD / 10,8)
+    dailyPrice1to6: 34.72,   // ≈ 35€
+    dailyPrice7plus: 29.63,  // ≈ 30€
+    weeklyPrice: 203.70,
+    monthlyPrice: 740.74,
+    deposit: 138.89,
     description: "Utilitaire compact pour les trajets professionnels et le transport.",
     features: JSON.stringify(["Climatisation", "Grand volume", "5 places", "Économique", "Porte latérale coulissante"]),
     locationId: "demo-agadir",

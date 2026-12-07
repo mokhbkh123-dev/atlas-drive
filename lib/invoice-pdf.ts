@@ -3,7 +3,6 @@ import path from "node:path";
 import PDFDocument from "pdfkit";
 
 import { getRentalDays } from "@/lib/booking-pricing";
-import { madToEur } from "@/lib/currency";
 import type { InvoiceLine } from "@/lib/invoicing";
 
 /**
@@ -72,10 +71,9 @@ export type InvoicePdfInput = {
   company: InvoicePdfCompany;
 };
 
-/** French money in EUR: stored MAD value is converted, comma decimal, nbsp thousands. */
+/** French money, EUR (native currency): comma decimal, non-breaking thousands. */
 function money(value: number, suffix = true): string {
-  const eur = madToEur(value);
-  const rounded = Math.round((eur + Number.EPSILON) * 100) / 100;
+  const rounded = Math.round((value + Number.EPSILON) * 100) / 100;
   const fixed = Math.abs(rounded).toFixed(2);
   const [whole, cents] = fixed.split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");

@@ -88,8 +88,8 @@ export async function POST(
       return NextResponse.json(
         {
           error:
-            `Le détail facturé (${priced.totals.subtotal - priced.totals.discount} MAD HT) ` +
-            `ne correspond plus au total de la réservation (${Number(booking.totalPrice)} MAD)`,
+            `Le détail facturé (${priced.totals.subtotal - priced.totals.discount} € HT) ` +
+            `ne correspond plus au total de la réservation (${Number(booking.totalPrice)} €)`,
           code: "INVOICE_AMOUNT_MISMATCH",
         },
         { status: 409 }

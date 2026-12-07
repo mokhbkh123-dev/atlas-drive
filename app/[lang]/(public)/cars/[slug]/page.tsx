@@ -159,9 +159,9 @@ export default async function CarDetailPage({
 
   const label = car.name || `${car.brand} ${car.model}`;
   const deposit = Number(car.deposit);
-  const dailyPriceMAD = Number(car.dailyPrice);
-  const dailyPrice1to6MAD = car.dailyPrice1to6 ? Number(car.dailyPrice1to6) : dailyPriceMAD;
-  const dailyPrice7plusMAD = car.dailyPrice7plus ? Number(car.dailyPrice7plus) : dailyPriceMAD;
+  const dailyPriceEUR = Number(car.dailyPrice);
+  const dailyPrice1to6EUR = car.dailyPrice1to6 ? Number(car.dailyPrice1to6) : dailyPriceEUR;
+  const dailyPrice7plusEUR = car.dailyPrice7plus ? Number(car.dailyPrice7plus) : dailyPriceEUR;
   const images: GalleryImage[] = car.images.map((image) => ({
     src: image.url,
     alt: image.alt || label,
@@ -428,7 +428,7 @@ export default async function CarDetailPage({
                   </p>
                   <p className="mt-1 flex items-center justify-center gap-1">
                     <span className="whitespace-nowrap font-display text-[24px] sm:text-[28px] font-extrabold leading-none text-ink">
-                      <PublicPrice amount={dailyPrice1to6MAD} lang={lang} />
+                      <PublicPrice amount={dailyPrice1to6EUR} lang={lang} />
                     </span>
                     <span className="whitespace-nowrap text-[11px] font-semibold text-muted">
                       {dict.cars.perDayShort}
@@ -442,7 +442,7 @@ export default async function CarDetailPage({
                   </p>
                   <p className="mt-1 flex items-center justify-center gap-1">
                     <span className="whitespace-nowrap font-display text-[24px] sm:text-[28px] font-extrabold leading-none text-ink">
-                      <PublicPrice amount={dailyPrice7plusMAD} lang={lang} />
+                      <PublicPrice amount={dailyPrice7plusEUR} lang={lang} />
                     </span>
                     <span className="whitespace-nowrap text-[11px] font-semibold text-ink/80">
                       {dict.cars.perDayShort}
@@ -451,7 +451,7 @@ export default async function CarDetailPage({
                 </div>
               </div>
               {/* A zero deposit means the agency has not set one; showing
-                  "0,00 MAD" would read as a claim rather than as missing data. */}
+                  "0,00 €" would read as a claim rather than as missing data. */}
               {deposit > 0 && (
                 <p className="mt-4 flex flex-wrap items-baseline gap-2 text-sm">
                   <span className="font-semibold text-muted">

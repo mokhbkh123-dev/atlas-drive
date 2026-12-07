@@ -37,10 +37,10 @@ export default function FleetListingCard({
   const detailHref = withSearchContext(`/${lang}/cars/${car.slug}`, searchContext ?? {});
   const bookHref = withSearchContext(`/${lang}/booking?carId=${car.id}`, searchContext ?? {});
 
-  // Calculate prices: dailyPrice is stored in MAD, convert to display currency
-  const dailyPriceMAD = Number(car.dailyPrice);
-  const dailyPrice1to6MAD = car.dailyPrice1to6 != null ? Number(car.dailyPrice1to6) : dailyPriceMAD;
-  const dailyPrice7plusMAD = car.dailyPrice7plus != null ? Number(car.dailyPrice7plus) : dailyPriceMAD;
+  // Calculate prices: dailyPrice is stored in EUR, converted to display currency
+  const dailyPriceEUR = Number(car.dailyPrice);
+  const dailyPrice1to6EUR = car.dailyPrice1to6 != null ? Number(car.dailyPrice1to6) : dailyPriceEUR;
+  const dailyPrice7plusEUR = car.dailyPrice7plus != null ? Number(car.dailyPrice7plus) : dailyPriceEUR;
 
   return (
     <article className="fleet-card group flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-[#E6E8ED] bg-white shadow-[0_3px_10px_rgba(0,0,0,0.06)] transition-all duration-200 hover:shadow-[0_12px_26px_rgba(6,27,53,0.12)] dark:border-line dark:bg-paper">
@@ -142,7 +142,7 @@ export default function FleetListingCard({
             </p>
             <p className="mt-1 flex items-center justify-center gap-1">
               <span className="whitespace-nowrap font-display text-[20px] font-extrabold leading-none text-[#061B34] dark:text-ink">
-                <PublicPrice amount={dailyPrice1to6MAD} lang={lang} />
+                <PublicPrice amount={dailyPrice1to6EUR} lang={lang} />
               </span>
               <span className="whitespace-nowrap text-[11px] font-semibold text-[#536174] dark:text-muted">
                 {dict.cars.perDayShort}
@@ -157,7 +157,7 @@ export default function FleetListingCard({
             </p>
             <p className="mt-1 flex items-center justify-center gap-1">
               <span className="whitespace-nowrap font-display text-[20px] font-extrabold leading-none text-[#061B34]">
-                <PublicPrice amount={dailyPrice7plusMAD} lang={lang} />
+                <PublicPrice amount={dailyPrice7plusEUR} lang={lang} />
               </span>
               <span className="whitespace-nowrap text-[11px] font-semibold text-[#061B34]/80">
                 {dict.cars.perDayShort}

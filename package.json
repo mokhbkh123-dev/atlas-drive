@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
-    "build:demo": "prisma db push && prisma generate && node scripts/migrate-vehicle-categories.mjs && node scripts/seed-demo.mjs --demo && next build",
+    "build:demo": "prisma db push && prisma generate && node scripts/migrate-vehicle-categories.mjs && node scripts/migrate-currency-eur-db.mjs && node scripts/seed-demo.mjs --demo && next build",
     "migrate:categories": "node scripts/migrate-vehicle-categories.mjs",
+    "migrate:currency": "node scripts/migrate-currency-eur-db.mjs",
     "start": "next start",
     "lint": "eslint",
     "backup": "node scripts/backup.js"

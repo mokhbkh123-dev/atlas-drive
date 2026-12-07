@@ -26,9 +26,9 @@ export type InvoiceLine = {
 };
 
 export type InvoiceTotals = {
-  /** Rental + extras, before the discount, in MAD. */
+  /** Rental + extras, before the discount, in EUR. */
   subtotal: number;
-  /** Positive discount, in MAD. */
+  /** Positive discount, in EUR. */
   discount: number;
   /** Percentage taken from the settings, never guessed. */
   taxRate: number;

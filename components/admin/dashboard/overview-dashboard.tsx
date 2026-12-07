@@ -37,7 +37,7 @@ import { usePublicCurrency } from "@/components/PublicCurrency";
 import { cn } from "@/components/admin/ui";
 import { can, type ModuleId } from "@/lib/access";
 import { getDict, intlLocaleOf, tEnum, type Locale } from "@/i18n";
-import { convertFromMad } from "@/lib/currency";
+import { convertFromEur } from "@/lib/currency";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 type FleetStatus = "AVAILABLE" | "RENTED" | "MAINTENANCE" | "UNAVAILABLE";
@@ -539,7 +539,7 @@ export default function OverviewDashboard({
                       tickLine={false}
                       axisLine={false}
                       width={40}
-                      tickFormatter={(value) => compact(convertFromMad(Number(value), currency))}
+                      tickFormatter={(value) => compact(convertFromEur(Number(value), currency))}
                     />
                     <YAxis
                       yAxisId="bookings"

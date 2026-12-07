@@ -25,7 +25,7 @@ export function toMoney(value: MoneyInput): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 }
 
-/** Round to the smallest currency unit (2 decimals) for MAD. */
+/** Round to the smallest currency unit (2 decimals) for EUR. */
 export function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
@@ -42,13 +42,13 @@ export type RentalDuration = {
 };
 
 export type RentalQuote = RentalDuration & {
-  /** Catalogue daily rate of the vehicle, in MAD (for 1-6 days). */
+  /** Catalogue daily rate of the vehicle, in EUR (for 1-6 days). */
   dailyPrice: number;
-  /** Catalogue daily rate for 7+ days, in MAD. */
+  /** Catalogue daily rate for 7+ days, in EUR. */
   dailyPrice7plus: number;
-  /** Caution collected separately at pickup, in MAD. Not part of `total`. */
+  /** Caution collected separately at pickup, in EUR. Not part of `total`. */
   deposit: number;
-  /** Calculated total based on tiered pricing, in MAD. */
+  /** Calculated total based on tiered pricing, in EUR. */
   total: number;
 };
 

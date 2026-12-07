@@ -49,10 +49,10 @@ export default function CarCard({
   const label = car.name || `${car.brand} ${car.model}`;
   const detailHref = withSearchContext(`/${lang}/cars/${car.slug}`, searchContext ?? {});
 
-  // Calculate tiered prices: dailyPrice is stored in MAD
-  const dailyPriceMAD = Number(car.dailyPrice);
-  const dailyPrice1to6MAD = car.dailyPrice1to6 != null ? Number(car.dailyPrice1to6) : dailyPriceMAD;
-  const dailyPrice7plusMAD = car.dailyPrice7plus != null ? Number(car.dailyPrice7plus) : dailyPriceMAD;
+  // Calculate tiered prices: dailyPrice is stored in EUR
+  const dailyPriceEUR = Number(car.dailyPrice);
+  const dailyPrice1to6EUR = car.dailyPrice1to6 != null ? Number(car.dailyPrice1to6) : dailyPriceEUR;
+  const dailyPrice7plusEUR = car.dailyPrice7plus != null ? Number(car.dailyPrice7plus) : dailyPriceEUR;
 
   const specs = [
     {
@@ -158,7 +158,7 @@ export default function CarCard({
               </p>
               <p className="mt-0.5 flex items-center justify-center gap-0.5">
                 <span className="whitespace-nowrap font-display text-[14px] font-extrabold leading-none text-ink">
-                  <PublicPrice amount={dailyPrice1to6MAD} lang={lang} />
+                  <PublicPrice amount={dailyPrice1to6EUR} lang={lang} />
                 </span>
                 <span className="whitespace-nowrap text-[9px] font-semibold text-muted">
                   {dict.cars.perDayShort}
@@ -171,7 +171,7 @@ export default function CarCard({
               </p>
               <p className="mt-0.5 flex items-center justify-center gap-0.5">
                 <span className="whitespace-nowrap font-display text-[14px] font-extrabold leading-none text-ink">
-                  <PublicPrice amount={dailyPrice7plusMAD} lang={lang} />
+                  <PublicPrice amount={dailyPrice7plusEUR} lang={lang} />
                 </span>
                 <span className="whitespace-nowrap text-[9px] font-semibold text-ink/80">
                   {dict.cars.perDayShort}

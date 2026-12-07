@@ -179,7 +179,7 @@ export function parseCarPayload(input: unknown): CarParseResult {
   const monthlyPrice = optionalPrice("monthlyPrice", "Le prix mensuel");
   if (monthlyPrice !== null && typeof monthlyPrice === "object") return monthlyPrice;
 
-  // Tiered pricing (EUR reference, stored as MAD)
+  // Tiered pricing (stored as EUR)
   const dailyPrice1to6 = optionalPrice("dailyPrice1to6", "Le prix 1-6 jours");
   if (dailyPrice1to6 !== null && typeof dailyPrice1to6 === "object") return dailyPrice1to6;
 

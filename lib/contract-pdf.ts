@@ -3,7 +3,6 @@ import path from "node:path";
 import PDFDocument from "pdfkit";
 
 import { CONTRACT_TERMS, type ContractTermsArticle } from "@/lib/contract-terms";
-import { madToEur } from "@/lib/currency";
 
 /**
  * A4 portrait rental agreement, redrawn as a real printable document.
@@ -135,8 +134,7 @@ export type ContractPdfInput = {
 };
 
 function money(value: number): string {
-  const eur = madToEur(value);
-  const rounded = Math.round((eur + Number.EPSILON) * 100) / 100;
+  const rounded = Math.round((value + Number.EPSILON) * 100) / 100;
   const fixed = Math.abs(rounded).toFixed(2);
   const [whole, cents] = fixed.split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
