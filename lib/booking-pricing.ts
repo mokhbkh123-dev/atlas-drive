@@ -113,24 +113,20 @@ export function calculateRentalDuration(pickupAt: string | Date, returnAt: strin
  * component of the rental price.
  *
  * Pricing rules:
- * - 1-6 days: uses dailyPrice (or dailyPrice1to6 if set)
- * - 7+ days: uses dailyPrice7plus if set, otherwise falls back to dailyPrice
+ * - 1-6 days: uses dailyPrice1to6
+ * - 7+ days: uses dailyPrice7plus
  */
 export function quoteRental(
-  car: Pick<Car, "dailyPrice" | "dailyPrice1to6" | "dailyPrice7plus" | "deposit">,
+  car: Pick<Car, "dailyPrice1to6" | "dailyPrice7plus" | "deposit">,
   pickupAt: string | Date,
   returnAt: string | Date
 ): RentalQuote {
   const duration = calculateRentalDuration(pickupAt, returnAt);
   
-  // Tiered pricing: use dailyPrice1to6 for 1-6 days, dailyPrice7plus for 7+ days
-  // Fallback to dailyPrice if tiered prices are not set
-  const dailyPrice1to6 = toMoney(car.dailyPrice1to6);
-  const dailyPrice7plus = toMoney(car.dailyPrice7plus);
-  const fallbackDailyPrice = toMoney(car.dailyPrice);
-  
-  const price1to6 = dailyPrice1to6 > 0 ? dailyPrice1to6 : fallbackDailyPrice;
-  const price7plus = dailyPrice7plus > 0 ? dailyPrice7plus : fallbackDailyPrice;
+  // Tiered pricing: dailyPrice1to6 for 1-6 days, dailyPrice7plus for 7+ days
+  // Both fields are now required
+  const price1to6 = toMoney(car.dailyPrice1to6);
+  const price7plus = toMoney(car.dailyPrice7plus);
 
   // Calculate total based on duration
   let total = 0;

@@ -26,6 +26,7 @@ type Car = {
   model: string;
   plateNumber: string | null;
   dailyPrice: number;
+  dailyPrice1to6: number;
   status: string;
 };
 
@@ -206,8 +207,8 @@ export default function BookingForm({ lang, cars, initial }: Props) {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (field === "carId") {
       const car = cars.find((c) => c.id === value);
-      if (car && car.dailyPrice) {
-        setForm((prev) => ({ ...prev, carId: value, dailyPrice: String(car.dailyPrice) }));
+      if (car && car.dailyPrice1to6) {
+        setForm((prev) => ({ ...prev, carId: value, dailyPrice: String(car.dailyPrice1to6) }));
       }
     }
   }

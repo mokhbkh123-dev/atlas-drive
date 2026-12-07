@@ -45,9 +45,9 @@ export type CarPayload = {
   fuelType: string;
   seats: number;
   doors: number;
-  dailyPrice: number;
-  dailyPrice1to6: number | null;
-  dailyPrice7plus: number | null;
+  dailyPrice: number; // auto-set from dailyPrice1to6
+  dailyPrice1to6: number; // required
+  dailyPrice7plus: number; // required
   weeklyPrice: number | null;
   monthlyPrice: number | null;
   deposit: number;
@@ -155,11 +155,24 @@ export function parseCarPayload(input: unknown): CarParseResult {
     }
   }
 
-  const dailyPrice = numberFrom(input.dailyPrice);
-  if (!Number.isFinite(dailyPrice) || dailyPrice < 0) {
-    return fail("Le prix journalier doit être un montant positif ou nul");
+  // Tiered pricing (stored as EUR) - both required
+  const dailyPrice1to6 = numberFrom(input.dailyPrice1to6);
+  if (!Number.isFinite(dailyPrice1to6) || dailyPrice1to6 <= 0) {
+    return fail("Le prix journalier (1-6 jours) est obligatoire et doit être positif");
   }
 
+  const dailyPrice7plus = numberFrom(input.dailyPrice7plus);
+  if (!Number.isFinite(dailyPrice7plus) || dailyPrice7plus <= 0) {
+    return fail("Le prix journalier (7+ jours) est obligatoire et doit être positif");
+  }
+
+  // dailyPrice is optional - will be auto-set from dailyPrice1to6 if not provided
+  const dailyPrice = numberFrom(input.dailyPrice);
+  if (!Number.isFinite(dailyPrice) || dailyPrice < 0) {
+    // Allow 0 or missing - will be derived from dailyPrice1to6
+  }
+
+  // Helper for optional price fields
   const optionalPrice = (
     key: string,
     label: string
@@ -173,19 +186,14 @@ export function parseCarPayload(input: unknown): CarParseResult {
     return value;
   };
 
+  // weeklyPrice and monthlyPrice are optional (deprecated, kept for historical data)
   const weeklyPrice = optionalPrice("weeklyPrice", "Le prix hebdomadaire");
   if (weeklyPrice !== null && typeof weeklyPrice === "object") return weeklyPrice;
 
   const monthlyPrice = optionalPrice("monthlyPrice", "Le prix mensuel");
   if (monthlyPrice !== null && typeof monthlyPrice === "object") return monthlyPrice;
 
-  // Tiered pricing (stored as EUR)
-  const dailyPrice1to6 = optionalPrice("dailyPrice1to6", "Le prix 1-6 jours");
-  if (dailyPrice1to6 !== null && typeof dailyPrice1to6 === "object") return dailyPrice1to6;
-
-  const dailyPrice7plus = optionalPrice("dailyPrice7plus", "Le prix 7+ jours");
-  if (dailyPrice7plus !== null && typeof dailyPrice7plus === "object") return dailyPrice7plus;
-
+  // deposit is optional, defaults to 0
   let deposit = 0;
   if (input.deposit !== undefined && input.deposit !== null && input.deposit !== "") {
     deposit = numberFrom(input.deposit);
@@ -350,6 +358,9 @@ export function parseCarPayload(input: unknown): CarParseResult {
 
   const locationId = text("locationId");
 
+  // Auto-set dailyPrice from dailyPrice1to6 if not provided (for backward compat)
+  const finalDailyPrice = Number.isFinite(dailyPrice) && dailyPrice >= 0 ? dailyPrice : dailyPrice1to6;
+
   return {
     ok: true,
     value: {
@@ -362,7 +373,7 @@ export function parseCarPayload(input: unknown): CarParseResult {
       fuelType,
       seats,
       doors,
-      dailyPrice,
+      dailyPrice: finalDailyPrice,
       dailyPrice1to6,
       dailyPrice7plus,
       weeklyPrice,

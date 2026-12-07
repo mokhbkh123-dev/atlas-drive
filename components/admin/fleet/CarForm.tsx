@@ -68,15 +68,11 @@ type FormValues = {
   technicalInspectionAt: string;
   airConditioning: boolean;
   mileage: string;
-  dailyPrice: string;
-  weeklyPrice: string;
-  monthlyPrice: string;
-  deposit: string;
+  dailyPrice1to6: string;
+  dailyPrice7plus: string;
   description: string;
   status: string;
   locationId: string;
-  dailyPrice1to6: string;
-  dailyPrice7plus: string;
   hasInsurance: boolean;
   isExcellentCondition: boolean;
   hasBabySeat: boolean;
@@ -105,15 +101,11 @@ function initialValues(car?: CarFormCar): FormValues {
     technicalInspectionAt: car?.technicalInspectionAt ?? "",
     airConditioning: car?.airConditioning ?? false,
     mileage: car?.mileage != null ? String(car.mileage) : "",
-    dailyPrice: car ? String(car.dailyPrice) : "",
-    weeklyPrice: car?.weeklyPrice != null ? String(car.weeklyPrice) : "",
-    monthlyPrice: car?.monthlyPrice != null ? String(car.monthlyPrice) : "",
-    deposit: car ? String(car.deposit) : "",
+    dailyPrice1to6: car?.dailyPrice1to6 != null ? String(car.dailyPrice1to6) : "",
+    dailyPrice7plus: car?.dailyPrice7plus != null ? String(car.dailyPrice7plus) : "",
     description: car?.description ?? "",
     status: car?.status ?? "DRAFT",
     locationId: car?.locationId ?? "",
-    dailyPrice1to6: car?.dailyPrice1to6 != null ? String(car.dailyPrice1to6) : "",
-    dailyPrice7plus: car?.dailyPrice7plus != null ? String(car.dailyPrice7plus) : "",
     hasInsurance: car?.hasInsurance ?? false,
     isExcellentCondition: car?.isExcellentCondition ?? false,
     hasBabySeat: car?.hasBabySeat ?? false,
@@ -136,6 +128,44 @@ function TextField({
   return (
     <Field label={label} htmlFor={id} error={error}>
       <Input id={id} className={className} {...props} />
+    </Field>
+  );
+}
+
+/**
+ * Money input in EUR (the storage currency) with a fixed € sign on the right.
+ * The € is native to the field and independent of the admin currency switcher.
+ */
+function PriceField({
+  id,
+  label,
+  error,
+  ...props
+}: {
+  id: string;
+  label: string;
+  error?: string;
+} & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <Field label={label} htmlFor={id} error={error}>
+      <div className="relative">
+        <Input
+          id={id}
+          type="number"
+          min={0}
+          step="0.01"
+          inputMode="decimal"
+          placeholder="0.00"
+          className="pe-9"
+          {...props}
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-admin-muted"
+        >
+          €
+        </span>
+      </div>
     </Field>
   );
 }
@@ -435,10 +465,6 @@ export default function CarForm({
 
     const nonNegative = (
       key:
-        | "dailyPrice"
-        | "weeklyPrice"
-        | "monthlyPrice"
-        | "deposit"
         | "dailyPrice1to6"
         | "dailyPrice7plus",
       required = false
@@ -453,12 +479,8 @@ export default function CarForm({
         next[key] = v.nonNegative;
       }
     };
-    nonNegative("dailyPrice", true);
-    nonNegative("weeklyPrice");
-    nonNegative("monthlyPrice");
-    nonNegative("deposit");
-    nonNegative("dailyPrice1to6");
-    nonNegative("dailyPrice7plus");
+    nonNegative("dailyPrice1to6", true);
+    nonNegative("dailyPrice7plus", true);
 
     const mileage = values.mileage.trim();
     if (mileage) {
@@ -527,14 +549,10 @@ export default function CarForm({
         technicalInspectionAt: values.technicalInspectionAt || null,
         airConditioning: values.airConditioning,
         mileage: values.mileage.trim() ? Number(values.mileage) : null,
-        dailyPrice: Number(values.dailyPrice),
-        weeklyPrice: values.weeklyPrice.trim()
-          ? Number(values.weeklyPrice)
-          : null,
-        monthlyPrice: values.monthlyPrice.trim()
-          ? Number(values.monthlyPrice)
-          : null,
-        deposit: values.deposit.trim() ? Number(values.deposit) : 0,
+        dailyPrice: values.dailyPrice1to6.trim() ? Number(values.dailyPrice1to6) : 0,
+        weeklyPrice: null,
+        monthlyPrice: null,
+        deposit: 0,
         description: values.description.trim() || null,
         features: features.map((feature) => feature.trim()).filter(Boolean),
         locationId: values.locationId || null,
@@ -885,78 +903,20 @@ export default function CarForm({
             </p>
           </div>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <TextField
-            id="car-daily-price"
-            label={`${t.fields.dailyPrice} *`}
-            error={errors.dailyPrice}
-            type="number"
-            min={0}
-            step="0.01"
-            value={values.dailyPrice}
-            onChange={(event) => update("dailyPrice", event.target.value)}
-            placeholder="0.00"
-            inputMode="decimal"
-          />
-          <TextField
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <PriceField
             id="car-daily-price-1to6"
             label={`${t.fields.dailyPrice1to6} *`}
             error={errors.dailyPrice1to6}
-            type="number"
-            min={0}
-            step="0.01"
             value={values.dailyPrice1to6}
             onChange={(event) => update("dailyPrice1to6", event.target.value)}
-            placeholder="0.00"
-            inputMode="decimal"
           />
-          <TextField
+          <PriceField
             id="car-daily-price-7plus"
             label={`${t.fields.dailyPrice7plus} *`}
             error={errors.dailyPrice7plus}
-            type="number"
-            min={0}
-            step="0.01"
             value={values.dailyPrice7plus}
             onChange={(event) => update("dailyPrice7plus", event.target.value)}
-            placeholder="0.00"
-            inputMode="decimal"
-          />
-          <TextField
-            id="car-weekly-price"
-            label={t.fields.weeklyPrice}
-            error={errors.weeklyPrice}
-            type="number"
-            min={0}
-            step="0.01"
-            value={values.weeklyPrice}
-            onChange={(event) => update("weeklyPrice", event.target.value)}
-            placeholder="0.00"
-            inputMode="decimal"
-          />
-          <TextField
-            id="car-monthly-price"
-            label={t.fields.monthlyPrice}
-            error={errors.monthlyPrice}
-            type="number"
-            min={0}
-            step="0.01"
-            value={values.monthlyPrice}
-            onChange={(event) => update("monthlyPrice", event.target.value)}
-            placeholder="0.00"
-            inputMode="decimal"
-          />
-          <TextField
-            id="car-deposit"
-            label={t.fields.deposit}
-            error={errors.deposit}
-            type="number"
-            min={0}
-            step="0.01"
-            value={values.deposit}
-            onChange={(event) => update("deposit", event.target.value)}
-            placeholder="0.00"
-            inputMode="decimal"
           />
         </CardContent>
       </Card>

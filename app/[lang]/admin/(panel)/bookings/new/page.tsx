@@ -30,6 +30,7 @@ export default async function NewBookingPage({
       model: true,
       plateNumber: true,
       dailyPrice: true,
+      dailyPrice1to6: true,
       status: true,
     },
   });
@@ -37,6 +38,7 @@ export default async function NewBookingPage({
   const carsForForm = cars.map((car) => ({
     ...car,
     dailyPrice: Number(car.dailyPrice),
+    dailyPrice1to6: Number(car.dailyPrice1to6 || car.dailyPrice),
   }));
 
   // Coming from an agenda slot: the vehicle, the period and the agency are
