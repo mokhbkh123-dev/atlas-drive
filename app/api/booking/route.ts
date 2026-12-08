@@ -159,7 +159,7 @@ export async function POST(req: NextRequest) {
           returnAt: ret,
           pickupLocation,
           returnLocation,
-          dailyPriceSnapshot: rental.dailyPrice,
+          dailyPriceSnapshot: rental.applicableDailyPrice,
           extrasTotal: 0,
           deposit: rental.deposit,
           totalPrice: rental.total,

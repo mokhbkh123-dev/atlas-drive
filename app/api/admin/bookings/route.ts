@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePublicPages } from "@/lib/revalidate-public";
 import { apiAuth } from "@/lib/rbac";
 import { generateRef } from "@/lib/booking-ref";
-import { calculateRentalDuration, MIN_RENTAL_DAYS } from "@/lib/booking-pricing";
+import { quoteRental, MIN_RENTAL_DAYS } from "@/lib/booking-pricing";
 import { findPeriodConflict, RESERVED_BOOKING_STATUSES } from "@/lib/booking-availability";
 import type { BookingSource, BookingStatus } from "@prisma/client";
 
@@ -26,7 +26,6 @@ export async function POST(req: NextRequest) {
       internalNotes,
       source = "WALK_IN",
       status = "CONFIRMED",
-      dailyPrice,
       discount = 0,
       deposit = 0,
       extrasTotal = 0,
@@ -52,7 +51,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const rental = calculateRentalDuration(pickupAt, returnAt);
+    const car = await prisma.car.findUnique({ where: { id: carId } });
+    if (!car) {
+      return NextResponse.json({ code: "CAR_NOT_FOUND", error: "Véhicule introuvable" }, { status: 400 });
+    }
+
+    const rental = quoteRental(car, pickupAt, returnAt);
     if (!rental.meetsMinimum) {
       return NextResponse.json(
         { code: "MIN_RENTAL_DAYS", error: `La durée minimale de location est de ${MIN_RENTAL_DAYS} jours`, minDays: MIN_RENTAL_DAYS, days: rental.days },
@@ -69,15 +73,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ code: "INVALID_STATUS", error: "Statut invalide" }, { status: 400 });
     }
 
-    const car = await prisma.car.findUnique({ where: { id: carId } });
-    if (!car) {
-      return NextResponse.json({ code: "CAR_NOT_FOUND", error: "Véhicule introuvable" }, { status: 400 });
-    }
-
     const result = await prisma.$transaction(async (tx) => {
       const carRecord = await tx.car.findUnique({
         where: { id: carId },
-        select: { operationalStatus: true, status: true, dailyPrice: true },
+        select: { operationalStatus: true, status: true },
       });
       if (!carRecord) {
         throw new Error("CAR_NOT_FOUND");
@@ -98,11 +97,11 @@ export async function POST(req: NextRequest) {
         throw new Error(conflict);
       }
 
-      const daily = dailyPrice !== undefined && dailyPrice !== null ? Number(dailyPrice) : Number(carRecord.dailyPrice);
+      const daily = rental.applicableDailyPrice;
       const extras = Number(extrasTotal || 0);
       const disc = Number(discount || 0);
       const dep = Number(deposit || 0);
-      const total = Math.max(0, daily * rental.days + extras - disc);
+      const total = Math.max(0, rental.total + extras - disc);
 
       const booking = await tx.booking.create({
         data: {

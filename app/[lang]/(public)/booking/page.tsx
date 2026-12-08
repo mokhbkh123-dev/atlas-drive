@@ -74,7 +74,7 @@ export default async function BookingPage({
     orderBy: { name: "asc" },
   });
 
-  // Catalogue prices stay on the server: the request form shows duration only.
+  // Pass pricing fields so the form can display real-time totals.
   const serializedCars = cars.map((c) => ({
     id: c.id,
     slug: c.slug,
@@ -85,6 +85,8 @@ export default async function BookingPage({
       url: img.url,
       isPrimary: img.isPrimary,
     })),
+    dailyPrice1to6: c.dailyPrice1to6 ? Number(c.dailyPrice1to6) : Number(c.dailyPrice),
+    dailyPrice7plus: c.dailyPrice7plus ? Number(c.dailyPrice7plus) : Number(c.dailyPrice),
   }));
 
   return (

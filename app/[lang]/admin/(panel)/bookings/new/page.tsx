@@ -31,6 +31,7 @@ export default async function NewBookingPage({
       plateNumber: true,
       dailyPrice: true,
       dailyPrice1to6: true,
+      dailyPrice7plus: true,
       status: true,
     },
   });
@@ -39,6 +40,7 @@ export default async function NewBookingPage({
     ...car,
     dailyPrice: Number(car.dailyPrice),
     dailyPrice1to6: Number(car.dailyPrice1to6 || car.dailyPrice),
+    dailyPrice7plus: Number(car.dailyPrice7plus || car.dailyPrice),
   }));
 
   // Coming from an agenda slot: the vehicle, the period and the agency are

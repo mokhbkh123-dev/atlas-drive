@@ -170,6 +170,15 @@ const fr = {
     status: "Statut",
     totalAmount: "Montant total",
   },
+  bookingForm: {
+    dailyPriceLabel: "Tarif journalier applicable :",
+    pricing1to6Label: "1-6 jours",
+    pricing7plusLabel: "7+ jours",
+    durationLabel: "Durée :",
+    daysLabel: "jours",
+    totalLabel: "Total :",
+    minDurationError: "Minimum {min} jours requis",
+  },
   bookingPayments: {
     title: "Paiements",
     date: "Date",
@@ -376,6 +385,15 @@ export const admin: Record<Locale, typeof fr> = {
       status: "Status",
       totalAmount: "Total amount",
     },
+    bookingForm: {
+      dailyPriceLabel: "Applicable daily rate:",
+      pricing1to6Label: "1-6 days",
+      pricing7plusLabel: "7+ days",
+      durationLabel: "Duration:",
+      daysLabel: "days",
+      totalLabel: "Total:",
+      minDurationError: "Minimum {min} days required",
+    },
     bookingPayments: {
       title: "Payments",
       date: "Date",
@@ -572,6 +590,15 @@ export const admin: Record<Locale, typeof fr> = {
       returnLabel: "الإرجاع",
       status: "الحالة",
       totalAmount: "المبلغ الإجمالي",
+    },
+    bookingForm: {
+      dailyPriceLabel: "السعر اليومي المطبق:",
+      pricing1to6Label: "1-6 أيام",
+      pricing7plusLabel: "7+ أيام",
+      durationLabel: "المدة:",
+      daysLabel: "أيام",
+      totalLabel: "الإجمالي:",
+      minDurationError: "الحد الأدنى {min} أيام مطلوبة",
     },
     bookingPayments: {
       title: "الاداءات",

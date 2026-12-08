@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
   Button,
@@ -18,6 +18,7 @@ import { getDict, tApiError, tEnum, type Locale } from "@/i18n";
 const PAYMENT_METHODS = ["CASH", "BANK_TRANSFER", "CARD", "CHECK", "OTHER"];
 const SOURCES = ["WALK_IN", "PHONE", "ADMIN"];
 const OPEN_STATUSES = ["CONFIRMED", "PENDING", "READY_FOR_PICKUP"];
+const MIN_RENTAL_DAYS = 3;
 
 type Car = {
   id: string;
@@ -25,8 +26,8 @@ type Car = {
   brand: string;
   model: string;
   plateNumber: string | null;
-  dailyPrice: number;
   dailyPrice1to6: number;
+  dailyPrice7plus: number;
   status: string;
 };
 
@@ -58,6 +59,40 @@ type FormValues = {
   customerNotes: string;
   internalNotes: string;
 };
+
+/** Calendar-day difference between two ISO date strings (YYYY-MM-DD or datetime-local). */
+function getRentalDays(pickupAt: string, returnAt: string): number {
+  if (!pickupAt || !returnAt) return 0;
+  const pickupDay = Date.UTC(
+    Number(pickupAt.slice(0, 4)),
+    Number(pickupAt.slice(5, 7)) - 1,
+    Number(pickupAt.slice(8, 10))
+  );
+  const returnDay = Date.UTC(
+    Number(returnAt.slice(0, 4)),
+    Number(returnAt.slice(5, 7)) - 1,
+    Number(returnAt.slice(8, 10))
+  );
+  const diff = Math.round((returnDay - pickupDay) / (1000 * 60 * 60 * 24));
+  return diff > 0 ? diff : 0;
+}
+
+/** Calculate pricing based on tiered rates (client-side mirror of server logic). */
+function calculateBookingTotal(
+  dailyPrice1to6: number,
+  dailyPrice7plus: number,
+  pickupAt: string,
+  returnAt: string,
+  discount: number,
+  extrasTotal: number
+): { days: number; applicableDailyPrice: number; total: number; meetsMinimum: boolean } {
+  const days = getRentalDays(pickupAt, returnAt);
+  if (days <= 0) return { days: 0, applicableDailyPrice: 0, total: 0, meetsMinimum: false };
+  const applicableDailyPrice = days <= 6 ? dailyPrice1to6 : dailyPrice7plus;
+  const baseTotal = applicableDailyPrice * days;
+  const total = Math.max(0, baseTotal + extrasTotal - discount);
+  return { days, applicableDailyPrice, total, meetsMinimum: days >= MIN_RENTAL_DAYS };
+}
 
 const labels = {
   fr: {
@@ -196,6 +231,7 @@ export default function BookingForm({ lang, cars, initial }: Props) {
   const router = useRouter();
   const dict = getDict(lang);
   const t = labels[lang];
+  const tf = dict.admin.bookingForm;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<FormValues>(() => withDefaults(initial));
@@ -203,13 +239,42 @@ export default function BookingForm({ lang, cars, initial }: Props) {
   const selectedCar = cars.find((c) => c.id === form.carId);
   const isRtl = lang === "ar";
 
+  // Calculate pricing in real-time based on selected car and dates
+  const pricing = useMemo(() => {
+    if (!selectedCar || !form.pickupAt || !form.returnAt) {
+      return { days: 0, applicableDailyPrice: 0, total: 0, meetsMinimum: false };
+    }
+    const discount = Number(form.discount || 0);
+    const extrasTotal = Number(form.extrasTotal || 0);
+    return calculateBookingTotal(
+      selectedCar.dailyPrice1to6,
+      selectedCar.dailyPrice7plus,
+      form.pickupAt,
+      form.returnAt,
+      discount,
+      extrasTotal
+    );
+  }, [selectedCar, form.pickupAt, form.returnAt, form.discount, form.extrasTotal]);
+
   function update(field: string, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (field === "carId") {
       const car = cars.find((c) => c.id === value);
-      if (car && car.dailyPrice1to6) {
-        setForm((prev) => ({ ...prev, carId: value, dailyPrice: String(car.dailyPrice1to6) }));
+      if (car) {
+        // Update dailyPrice to the applicable rate based on current dates
+        const days = getRentalDays(form.pickupAt, form.returnAt);
+        const applicablePrice = days <= 6 ? car.dailyPrice1to6 : car.dailyPrice7plus;
+        setForm((prev) => ({ ...prev, carId: value, dailyPrice: String(applicablePrice) }));
       }
+    }
+    // When dates change, auto-update dailyPrice to the applicable rate.
+    // The changed field carries its new value in `value`; the other keeps `form`'s.
+    if ((field === "pickupAt" || field === "returnAt") && selectedCar) {
+      const newPickup = field === "pickupAt" ? value : form.pickupAt;
+      const newReturn = field === "returnAt" ? value : form.returnAt;
+      const days = getRentalDays(newPickup, newReturn);
+      const applicablePrice = days <= 6 ? selectedCar.dailyPrice1to6 : selectedCar.dailyPrice7plus;
+      setForm((prev) => ({ ...prev, dailyPrice: String(applicablePrice) }));
     }
   }
 
@@ -318,52 +383,84 @@ export default function BookingForm({ lang, cars, initial }: Props) {
         <CardHeader>
           <CardTitle>{t.pricing}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-3">
-          <Field label={t.dailyPrice} htmlFor="booking-daily-price">
-            <Input id="booking-daily-price" type="number" min="0" step="0.01" value={form.dailyPrice} onChange={(e) => update("dailyPrice", e.target.value)} />
-          </Field>
-          <Field label={t.discount} htmlFor="booking-discount">
-            <Input id="booking-discount" type="number" min="0" step="0.01" value={form.discount} onChange={(e) => update("discount", e.target.value)} />
-          </Field>
-          <Field label={t.deposit} htmlFor="booking-deposit">
-            <Input id="booking-deposit" type="number" min="0" step="0.01" value={form.deposit} onChange={(e) => update("deposit", e.target.value)} />
-          </Field>
-          <Field label={t.extrasTotal} htmlFor="booking-extras">
-            <Input id="booking-extras" type="number" min="0" step="0.01" value={form.extrasTotal} onChange={(e) => update("extrasTotal", e.target.value)} />
-          </Field>
-          <Field label={t.paymentAmount} htmlFor="booking-payment-amount">
-            <Input id="booking-payment-amount" type="number" min="0" step="0.01" value={form.paymentAmount} onChange={(e) => update("paymentAmount", e.target.value)} />
-          </Field>
-          <Field label={t.paymentMethod} htmlFor="booking-payment-method">
-            <Select id="booking-payment-method" value={form.paymentMethod} onChange={(e) => update("paymentMethod", e.target.value)}>
-              {PAYMENT_METHODS.map((value) => (
-                <option key={value} value={value}>
-                  {tEnum(dict, "paymentMethod", value)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label={t.paymentReference} htmlFor="booking-payment-reference">
-            <Input id="booking-payment-reference" maxLength={60} value={form.paymentReference} onChange={(e) => update("paymentReference", e.target.value)} />
-          </Field>
-          <Field label={t.source} htmlFor="booking-source">
-            <Select id="booking-source" value={form.source} onChange={(e) => update("source", e.target.value)}>
-              {SOURCES.map((value) => (
-                <option key={value} value={value}>
-                  {tEnum(dict, "bookingSource", value)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label={t.status} htmlFor="booking-status">
-            <Select id="booking-status" value={form.status} onChange={(e) => update("status", e.target.value)}>
-              {OPEN_STATUSES.map((value) => (
-                <option key={value} value={value}>
-                  {tEnum(dict, "bookingStatus", value)}
-                </option>
-              ))}
-            </Select>
-          </Field>
+        <CardContent className="space-y-4">
+          {/* Auto-calculated pricing summary */}
+          {selectedCar && form.pickupAt && form.returnAt && pricing.days > 0 && (
+            <div className="rounded-lg border border-admin-gold/30 bg-admin-gold/5 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
+                <div className="flex items-center gap-4 font-medium text-admin-ink">
+                  <span>{tf.dailyPriceLabel}</span>
+                  <span className="font-semibold">
+                    {pricing.applicableDailyPrice.toFixed(2)} €
+                    {pricing.days <= 6
+                      ? ` (${tf.pricing1to6Label})`
+                      : ` (${tf.pricing7plusLabel})`}
+                  </span>
+                </div>
+                <div className="flex items-center gap-4 font-medium text-admin-ink">
+                  <span>{tf.durationLabel}</span>
+                  <span className="font-semibold">{pricing.days} {tf.daysLabel}</span>
+                </div>
+                <div className="flex items-center gap-2 font-semibold text-admin-gold-dark">
+                  <span>{tf.totalLabel}</span>
+                  <span>{pricing.total.toFixed(2)} €</span>
+                </div>
+                {!pricing.meetsMinimum && (
+                  <span className="text-admin-danger-ink text-xs font-medium">
+                    {tf.minDurationError?.replace("{min}", String(MIN_RENTAL_DAYS)) || `Minimum ${MIN_RENTAL_DAYS} ${tf.daysLabel}`}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+          
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label={t.dailyPrice} htmlFor="booking-daily-price">
+              <Input id="booking-daily-price" type="number" min="0" step="0.01" value={form.dailyPrice} onChange={(e) => update("dailyPrice", e.target.value)} />
+            </Field>
+            <Field label={t.discount} htmlFor="booking-discount">
+              <Input id="booking-discount" type="number" min="0" step="0.01" value={form.discount} onChange={(e) => update("discount", e.target.value)} />
+            </Field>
+            <Field label={t.deposit} htmlFor="booking-deposit">
+              <Input id="booking-deposit" type="number" min="0" step="0.01" value={form.deposit} onChange={(e) => update("deposit", e.target.value)} />
+            </Field>
+            <Field label={t.extrasTotal} htmlFor="booking-extras">
+              <Input id="booking-extras" type="number" min="0" step="0.01" value={form.extrasTotal} onChange={(e) => update("extrasTotal", e.target.value)} />
+            </Field>
+            <Field label={t.paymentAmount} htmlFor="booking-payment-amount">
+              <Input id="booking-payment-amount" type="number" min="0" step="0.01" value={form.paymentAmount} onChange={(e) => update("paymentAmount", e.target.value)} />
+            </Field>
+            <Field label={t.paymentMethod} htmlFor="booking-payment-method">
+              <Select id="booking-payment-method" value={form.paymentMethod} onChange={(e) => update("paymentMethod", e.target.value)}>
+                {PAYMENT_METHODS.map((value) => (
+                  <option key={value} value={value}>
+                    {tEnum(dict, "paymentMethod", value)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label={t.paymentReference} htmlFor="booking-payment-reference">
+              <Input id="booking-payment-reference" maxLength={60} value={form.paymentReference} onChange={(e) => update("paymentReference", e.target.value)} />
+            </Field>
+            <Field label={t.source} htmlFor="booking-source">
+              <Select id="booking-source" value={form.source} onChange={(e) => update("source", e.target.value)}>
+                {SOURCES.map((value) => (
+                  <option key={value} value={value}>
+                    {tEnum(dict, "bookingSource", value)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label={t.status} htmlFor="booking-status">
+              <Select id="booking-status" value={form.status} onChange={(e) => update("status", e.target.value)}>
+                {OPEN_STATUSES.map((value) => (
+                  <option key={value} value={value}>
+                    {tEnum(dict, "bookingStatus", value)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
         </CardContent>
       </Card>
 

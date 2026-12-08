@@ -4,10 +4,10 @@
  * Duration rules are shared by the client-side form and the server-side API so
  * the browser can never submit a total that the server would disagree with.
  *
- * Pricing is server-side only: the public booking form must not display a
- * daily rate or a total, because a request is only an enquiry until the agency
- * confirms it. `quoteRental` is therefore called from API routes and is used to
- * store the agreed tariff on the booking record.
+ * `quoteRental` is the single source of truth for the applicable rate and total.
+ * It is called server-side to store the agreed tariff on the booking record and is
+ * mirrored client-side (with the vehicle's catalogue rates) so the public form can
+ * show the daily rate, duration and total the moment the customer picks dates.
  */
 
 import type { Car } from "@prisma/client";
@@ -46,6 +46,8 @@ export type RentalQuote = RentalDuration & {
   dailyPrice: number;
   /** Catalogue daily rate for 7+ days, in EUR. */
   dailyPrice7plus: number;
+  /** The applicable daily rate for this rental's duration (all days use this rate). */
+  applicableDailyPrice: number;
   /** Caution collected separately at pickup, in EUR. Not part of `total`. */
   deposit: number;
   /** Calculated total based on tiered pricing, in EUR. */
@@ -113,8 +115,8 @@ export function calculateRentalDuration(pickupAt: string | Date, returnAt: strin
  * component of the rental price.
  *
  * Pricing rules:
- * - 1-6 days: uses dailyPrice1to6
- * - 7+ days: uses dailyPrice7plus
+ * - 1-6 days: uses dailyPrice1to6 for ALL days
+ * - 7+ days: uses dailyPrice7plus for ALL days (from day 1)
  */
 export function quoteRental(
   car: Pick<Car, "dailyPrice1to6" | "dailyPrice7plus" | "deposit">,
@@ -128,20 +130,16 @@ export function quoteRental(
   const price1to6 = toMoney(car.dailyPrice1to6);
   const price7plus = toMoney(car.dailyPrice7plus);
 
-  // Calculate total based on duration
-  let total = 0;
-  if (duration.days <= 6) {
-    total = price1to6 * duration.days;
-  } else {
-    // First 6 days at 1-6 rate, remaining at 7+ rate
-    total = price1to6 * 6 + price7plus * (duration.days - 6);
-  }
+  // Determine which rate applies for the ENTIRE rental
+  const applicableDailyPrice = duration.days <= 6 ? price1to6 : price7plus;
+  const total = roundMoney(applicableDailyPrice * duration.days);
 
   return {
     ...duration,
     dailyPrice: price1to6,
     dailyPrice7plus: price7plus,
     deposit: toMoney(car.deposit),
-    total: roundMoney(total),
+    applicableDailyPrice,
+    total,
   };
 }

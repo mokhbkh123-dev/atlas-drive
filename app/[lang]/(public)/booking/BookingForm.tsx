@@ -15,6 +15,8 @@ type Car = {
   brand: string;
   model: string;
   images?: { url: string; isPrimary: boolean }[];
+  dailyPrice1to6?: number;
+  dailyPrice7plus?: number;
 };
 
 export default function BookingForm({
@@ -77,9 +79,24 @@ export default function BookingForm({
   const pickupAt = withTime(formData.pickupDate, formData.pickupTime);
   const returnAt = withTime(formData.returnDate, formData.returnTime);
 
-  // Duration only: the total is priced on the server, never shown here.
+  // Duration
   const rental = calculateRentalDuration(pickupAt ?? "", returnAt ?? "");
   const days = rental.days;
+
+  // Client-side pricing calculation (mirrors server logic)
+  const price1to6 = selectedCar?.dailyPrice1to6 ?? 0;
+  const price7plus = selectedCar?.dailyPrice7plus ?? 0;
+  const is7plus = days > 6;
+  const pricing = {
+    applicableDailyPrice: days > 0 ? (is7plus ? price7plus : price1to6) : 0,
+    total: (days > 0 ? (is7plus ? price7plus : price1to6) : 0) * days,
+    rateLabel:
+      days <= 0
+        ? ""
+        : is7plus
+          ? dict.booking.summary.pricing7plusLabel
+          : dict.booking.summary.pricing1to6Label,
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -493,7 +510,34 @@ export default function BookingForm({
         <div className="card-site p-5">
           <h3 className="eyebrow">{dict.booking.summary.heading}</h3>
 
-          {formData.pickupDate && formData.returnDate ? (
+          {selectedCar && formData.pickupDate && formData.returnDate && days > 0 ? (
+            <div className="mt-4 space-y-3">
+              <div className="rounded-lg border border-bronze/30 bg-bronze-soft p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <div className="flex items-center gap-2 font-medium text-ink">
+                    <span>{dict.booking.summary.dailyRate || "Tarif journalier :"}</span>
+                    <span className="font-semibold">
+                      {pricing.applicableDailyPrice.toFixed(2)} €
+                      <span className="text-xs font-normal text-muted"> ({pricing.rateLabel})</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 font-medium text-ink">
+                    <span>{dict.booking.summary.duration || "Durée :"}</span>
+                    <span className="font-semibold">{days} {dict.booking.summary.daysLabel || "jours"}</span>
+                  </div>
+                  <div className="flex items-center gap-2 font-semibold text-bronze-dark">
+                    <span>{dict.booking.summary.total || "Total :"}</span>
+                    <span>{pricing.total.toFixed(2)} €</span>
+                  </div>
+                </div>
+              </div>
+              {!rental.meetsMinimum && (
+                <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium leading-5 text-amber-800">
+                  {dict.booking.errors.minDuration}
+                </p>
+              )}
+            </div>
+          ) : formData.pickupDate && formData.returnDate ? (
             <div className="mt-4 space-y-2.5 text-sm">
               <p className="font-medium text-ink">
                 {dict.booking.summary.days.replace("{days}", String(days))}
@@ -506,18 +550,10 @@ export default function BookingForm({
             <p className="mt-3 text-sm leading-6 text-muted">{dict.booking.minDurationHint}</p>
           )}
 
-          {formData.pickupDate && formData.returnDate && (
-            <>
-              {!rental.validRange ? (
-                <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium leading-5 text-amber-800">
-                  {dict.booking.errors.invalidDates}
-                </p>
-              ) : !rental.meetsMinimum ? (
-                <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium leading-5 text-amber-800">
-                  {dict.booking.errors.minDuration}
-                </p>
-              ) : null}
-            </>
+          {formData.pickupDate && formData.returnDate && !rental.validRange && (
+            <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium leading-5 text-amber-800">
+              {dict.booking.errors.invalidDates}
+            </p>
           )}
 
           <p className="mt-4 border-t border-line pt-3 text-[11px] leading-5 text-muted">
