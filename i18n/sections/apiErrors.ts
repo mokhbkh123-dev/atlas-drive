@@ -42,6 +42,8 @@ const fr = {
     "Le détail facturé ne correspond plus au total de la réservation",
   INVALID_INVOICE_STATUS: "Statut de facture invalide",
   INVALID_TAX_RATE: "Taux de TVA invalide (0 à 100)",
+  HAS_FINANCIAL_DOCUMENTS:
+    "Cette réservation possède des documents financiers liés (facture, contrat ou paiements). L'archivage sécurisé est requis au lieu de la suppression.",
   SERVER_ERROR: "Erreur serveur",
   GENERIC_ERROR: "Erreur",
 };
@@ -86,6 +88,8 @@ export const apiErrors: Record<Locale, typeof fr> = {
       "The invoice lines no longer match the booking total",
     INVALID_INVOICE_STATUS: "Invalid invoice status",
     INVALID_TAX_RATE: "Invalid VAT rate (0 to 100)",
+    HAS_FINANCIAL_DOCUMENTS:
+      "This reservation has linked financial documents (invoice, contract, or payments). Secure archiving is required instead of deletion.",
     SERVER_ERROR: "Server error",
     GENERIC_ERROR: "Error",
   },
@@ -122,6 +126,8 @@ export const apiErrors: Record<Locale, typeof fr> = {
     INVOICE_AMOUNT_MISMATCH: "تفاصيل الفوترة لم تعد مطابقة لمجموع الحجز",
     INVALID_INVOICE_STATUS: "حالة الفاتورة غير صالحة",
     INVALID_TAX_RATE: "نسبة الضريبة غير صالحة (0 إلى 100)",
+    HAS_FINANCIAL_DOCUMENTS:
+      "هذا الحجز يحتوي على وثائق مالية مرتبطة (فاتورة، عقد أو أداءات). الأرشفة الآمنة مطلوبة بدلاً من الحذف.",
     SERVER_ERROR: "خطأ في الخادم",
     GENERIC_ERROR: "خطأ",
   },
