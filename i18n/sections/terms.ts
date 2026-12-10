@@ -16,12 +16,12 @@ type TermsContent = {
 const fr: TermsContent = {
   title: "Conditions générales",
   intro:
-    "Les présentes conditions générales définissent les règles applicables aux services de location de voitures proposés par Nombre Cars et précisent les droits et obligations de la société et des clients, afin de garantir une expérience de location transparente, sûre et professionnelle.",
+    "Les présentes conditions générales définissent les règles applicables aux services de location de voitures proposés par Number Cars et précisent les droits et obligations de la société et des clients, afin de garantir une expérience de location transparente, sûre et professionnelle.",
   sections: [
     {
       title: "Article 1 – Présentation de la société",
       paragraphs: [
-        "Nombre Cars est une société marocaine spécialisée dans la location de voitures, basée à Agadir, qui propose des services de location aux clients marocains et étrangers.",
+        "Number Cars est une société marocaine spécialisée dans la location de voitures, basée à Agadir, qui propose des services de location aux clients marocains et étrangers.",
       ],
     },
     {
@@ -46,7 +46,7 @@ const fr: TermsContent = {
     {
       title: "Article 4 – Réservation et confirmation",
       paragraphs: [
-        "La réservation peut être effectuée via le site officiel de Nombre Cars.",
+        "La réservation peut être effectuée via le site officiel de Number Cars.",
         "Elle reste soumise à la disponibilité du véhicule demandé et à sa confirmation par la société, avec précision de la durée de location, du prix et des lieux de prise en charge et de restitution.",
       ],
     },
@@ -64,7 +64,7 @@ const fr: TermsContent = {
     {
       title: "Article 6 – Location sans caution",
       paragraphs: [
-        "Nombre Cars propose un service de location de voitures sans dépôt de garantie ni caution financière.",
+        "Number Cars propose un service de location de voitures sans dépôt de garantie ni caution financière.",
         "L'absence de caution ne dégage pas le client des responsabilités liées aux dommages, aux infractions ou au non-respect des conditions du contrat de location.",
       ],
     },
@@ -86,7 +86,7 @@ const fr: TermsContent = {
     {
       title: "Article 9 – Remise du véhicule",
       paragraphs: [
-        "Nombre Cars assure la livraison gratuite des véhicules à l'aéroport international Agadir-Al Massira, selon l'horaire convenu lors de la réservation.",
+        "Number Cars assure la livraison gratuite des véhicules à l'aéroport international Agadir-Al Massira, selon l'horaire convenu lors de la réservation.",
         "L'état du véhicule est contrôlé à la remise et les observations le concernant sont consignées en présence du client.",
       ],
     },
@@ -140,7 +140,7 @@ const fr: TermsContent = {
       items: [
         "Prendre les mesures nécessaires pour assurer sa sécurité et celle des autres.",
         "Contacter les autorités compétentes lorsque cela est nécessaire.",
-        "Informer Nombre Cars dans les meilleurs délais.",
+        "Informer Number Cars dans les meilleurs délais.",
         "Fournir les documents et déclarations requis selon les conditions d'assurance.",
         "Ne pas effectuer de réparations sans l'accord de la société, sauf en cas de nécessité liée à la sécurité.",
       ],
@@ -154,7 +154,7 @@ const fr: TermsContent = {
     {
       title: "Article 17 – Protection des données personnelles",
       paragraphs: [
-        "Nombre Cars s'engage à protéger les données personnelles de ses clients et à les traiter conformément à la législation marocaine en vigueur, notamment la loi n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel.",
+        "Number Cars s'engage à protéger les données personnelles de ses clients et à les traiter conformément à la législation marocaine en vigueur, notamment la loi n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel.",
         "Les modalités de collecte, d'utilisation et de protection des données sont détaillées dans la politique de confidentialité de la société.",
       ],
     },
@@ -172,7 +172,7 @@ const fr: TermsContent = {
       ],
     },
   ],
-  closing: ["Nombre Cars", "Agadir – Royaume du Maroc."],
+  closing: ["Number Cars", "Agadir – Royaume du Maroc."],
 };
 
 /**
@@ -183,12 +183,12 @@ export const terms: Record<Locale, TermsContent> = {
   en: {
     title: "Terms & Conditions",
     intro:
-      "These terms and conditions set out the rules governing the car rental services provided by Nombre Cars and explain the company's and customers' rights and obligations, with the aim of ensuring a transparent, safe and professional rental experience.",
+      "These terms and conditions set out the rules governing the car rental services provided by Number Cars and explain the company's and customers' rights and obligations, with the aim of ensuring a transparent, safe and professional rental experience.",
     sections: [
       {
         title: "Article 1 – About the company",
         paragraphs: [
-          "Nombre Cars is a Moroccan company specializing in car rental, based in Agadir, providing rental services to Moroccan and international customers.",
+          "Number Cars is a Moroccan company specializing in car rental, based in Agadir, providing rental services to Moroccan and international customers.",
         ],
       },
       {
@@ -213,7 +213,7 @@ export const terms: Record<Locale, TermsContent> = {
       {
         title: "Article 4 – Booking and confirmation",
         paragraphs: [
-          "Bookings can be made through the official Nombre Cars website.",
+          "Bookings can be made through the official Number Cars website.",
           "A booking is subject to the availability of the requested vehicle and confirmation by the company, with the rental period, price, collection location and return location clearly specified.",
         ],
       },
@@ -231,7 +231,7 @@ export const terms: Record<Locale, TermsContent> = {
       {
         title: "Article 6 – Rental without a deposit",
         paragraphs: [
-          "Nombre Cars offers car rental without requiring a security deposit or financial guarantee.",
+          "Number Cars offers car rental without requiring a security deposit or financial guarantee.",
           "The absence of a deposit does not release the customer from responsibility for damage, traffic offences or breaches of the rental agreement.",
         ],
       },
@@ -253,7 +253,7 @@ export const terms: Record<Locale, TermsContent> = {
       {
         title: "Article 9 – Vehicle collection",
         paragraphs: [
-          "Nombre Cars provides free vehicle delivery at Agadir Al Massira International Airport, at the time agreed during booking.",
+          "Number Cars provides free vehicle delivery at Agadir Al Massira International Airport, at the time agreed during booking.",
           "The vehicle's condition is checked at collection and any observations are recorded in the customer's presence.",
         ],
       },
@@ -307,7 +307,7 @@ export const terms: Record<Locale, TermsContent> = {
         items: [
           "Take the necessary steps to ensure their own safety and the safety of others.",
           "Contact the relevant authorities where necessary.",
-          "Notify Nombre Cars as soon as possible.",
+          "Notify Number Cars as soon as possible.",
           "Provide the documents and statements required under the insurance conditions.",
           "Not carry out repairs without the company's approval, unless necessary for safety reasons.",
         ],
@@ -321,7 +321,7 @@ export const terms: Record<Locale, TermsContent> = {
       {
         title: "Article 17 – Personal data protection",
         paragraphs: [
-          "Nombre Cars is committed to protecting its customers' personal data and processing it in accordance with applicable Moroccan law, including Law No. 09-08 on the protection of individuals with regard to the processing of personal data.",
+          "Number Cars is committed to protecting its customers' personal data and processing it in accordance with applicable Moroccan law, including Law No. 09-08 on the protection of individuals with regard to the processing of personal data.",
           "The details of data collection, use and protection are set out in the company's privacy policy.",
         ],
       },
@@ -339,17 +339,17 @@ export const terms: Record<Locale, TermsContent> = {
         ],
       },
     ],
-    closing: ["Nombre Cars", "Agadir – Kingdom of Morocco."],
+    closing: ["Number Cars", "Agadir – Kingdom of Morocco."],
   },
   ar: {
     title: "الشروط والأحكام",
     intro:
-      "تحدد هذه الشروط والأحكام القواعد المنظمة لخدمات تأجير السيارات التي تقدمها شركة Nombre Cars، وتوضح حقوق والتزامات الشركة والعملاء، بهدف ضمان تجربة كراء تتسم بالشفافية والأمان والاحترافية.",
+      "تحدد هذه الشروط والأحكام القواعد المنظمة لخدمات تأجير السيارات التي تقدمها شركة Number Cars، وتوضح حقوق والتزامات الشركة والعملاء، بهدف ضمان تجربة كراء تتسم بالشفافية والأمان والاحترافية.",
     sections: [
       {
         title: "المادة 1 – التعريف بالشركة",
         paragraphs: [
-          "Nombre Cars شركة مغربية متخصصة في تأجير السيارات، مقرها مدينة أكادير، تقدم خدمات كراء السيارات للعملاء المغاربة والأجانب.",
+          "Number Cars شركة مغربية متخصصة في تأجير السيارات، مقرها مدينة أكادير، تقدم خدمات كراء السيارات للعملاء المغاربة والأجانب.",
         ],
       },
       {
@@ -374,7 +374,7 @@ export const terms: Record<Locale, TermsContent> = {
       {
         title: "المادة 4 – الحجز وتأكيده",
         paragraphs: [
-          "يمكن إجراء الحجز عبر الموقع الإلكتروني الرسمي لشركة Nombre Cars.",
+          "يمكن إجراء الحجز عبر الموقع الإلكتروني الرسمي لشركة Number Cars.",
           "يخضع الحجز لتوفر السيارة المطلوبة وتأكيده من طرف الشركة، مع توضيح مدة الكراء والسعر ومكان الاستلام والإرجاع.",
         ],
       },
@@ -392,7 +392,7 @@ export const terms: Record<Locale, TermsContent> = {
       {
         title: "المادة 6 – الكراء بدون كفالة",
         paragraphs: [
-          "تقدم Nombre Cars خدمة تأجير السيارات بدون اشتراط إيداع مبلغ ضمان أو كفالة مالية.",
+          "تقدم Number Cars خدمة تأجير السيارات بدون اشتراط إيداع مبلغ ضمان أو كفالة مالية.",
           "لا يعفي عدم اشتراط الكفالة العميل من المسؤوليات المترتبة عن الأضرار أو المخالفات أو الإخلال بشروط عقد الكراء.",
         ],
       },
@@ -414,7 +414,7 @@ export const terms: Record<Locale, TermsContent> = {
       {
         title: "المادة 9 – استلام السيارة",
         paragraphs: [
-          "توفر Nombre Cars خدمة تسليم السيارات مجاناً بمطار أكادير المسيرة الدولي، وفقاً للموعد المتفق عليه أثناء الحجز.",
+          "توفر Number Cars خدمة تسليم السيارات مجاناً بمطار أكادير المسيرة الدولي، وفقاً للموعد المتفق عليه أثناء الحجز.",
           "يتم فحص حالة السيارة عند الاستلام وتوثيق الملاحظات المتعلقة بها بحضور العميل.",
         ],
       },
@@ -468,7 +468,7 @@ export const terms: Record<Locale, TermsContent> = {
         items: [
           "اتخاذ التدابير اللازمة لضمان سلامته وسلامة الآخرين.",
           "التواصل مع الجهات المختصة عند الضرورة.",
-          "إبلاغ Nombre Cars في أقرب وقت ممكن.",
+          "إبلاغ Number Cars في أقرب وقت ممكن.",
           "تقديم الوثائق والتصريحات المطلوبة وفقاً لشروط التأمين.",
           "عدم إجراء إصلاحات دون موافقة الشركة، إلا عند الضرورة المرتبطة بالسلامة.",
         ],
@@ -482,7 +482,7 @@ export const terms: Record<Locale, TermsContent> = {
       {
         title: "المادة 17 – حماية البيانات الشخصية",
         paragraphs: [
-          "تلتزم Nombre Cars بحماية البيانات الشخصية لعملائها ومعالجتها وفقاً للتشريعات المغربية المعمول بها، ولا سيما القانون رقم 09-08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي.",
+          "تلتزم Number Cars بحماية البيانات الشخصية لعملائها ومعالجتها وفقاً للتشريعات المغربية المعمول بها، ولا سيما القانون رقم 09-08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي.",
           "يتم توضيح تفاصيل جمع البيانات واستعمالها وحمايتها في سياسة الخصوصية الخاصة بالشركة.",
         ],
       },
@@ -500,6 +500,6 @@ export const terms: Record<Locale, TermsContent> = {
         ],
       },
     ],
-    closing: ["Nombre Cars", "أكادير – المملكة المغربية."],
+    closing: ["Number Cars", "أكادير – المملكة المغربية."],
   },
 };

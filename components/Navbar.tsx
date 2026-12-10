@@ -69,12 +69,12 @@ export default function Navbar({ lang }: { lang: Locale }) {
       >
         <Link
           href={`/${lang}`}
-          aria-label="Nombre Cars"
+          aria-label="Number Cars"
           className="flex shrink-0 items-center"
         >
           <img
-            src="/brand/nombre-cars-logo.png"
-            alt="Nombre Cars"
+            src="/brand/number-cars-logo.png"
+            alt="Number Cars"
             width={2172}
             height={724}
             decoding="async"

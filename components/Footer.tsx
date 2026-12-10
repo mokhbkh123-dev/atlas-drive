@@ -9,10 +9,10 @@ import { getOwnerWhatsAppNumber } from "@/lib/whatsapp";
 /** Compact wordmark used in the first footer row. */
 function BrandLogo({ lang }: { lang: Locale }) {
   return (
-    <Link href={`/${lang}`} aria-label="Nombre Cars" className="inline-flex shrink-0 items-center">
+    <Link href={`/${lang}`} aria-label="Number Cars" className="inline-flex shrink-0 items-center">
       <img
-        src="/brand/nombre-cars-logo.png"
-        alt="Nombre Cars"
+        src="/brand/number-cars-logo.png"
+        alt="Number Cars"
         width={2172}
         height={724}
         decoding="async"
@@ -136,7 +136,7 @@ export default async function Footer({ lang }: { lang: Locale }) {
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <span className="text-white/45">
-              &copy; {new Date().getFullYear()} Nombre Cars. {dict.footer.rights}
+              &copy; {new Date().getFullYear()} Number Cars. {dict.footer.rights}
             </span>
             <span className="hidden h-3 w-px bg-footer-line sm:block" aria-hidden />
             {legalLinks.map((link) => (

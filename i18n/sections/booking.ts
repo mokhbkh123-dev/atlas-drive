@@ -71,7 +71,7 @@ const fr = {
     locations: "Lieux",
     total: "Total estimé",
     whatsappButton: "Contacter l'agence sur WhatsApp",
-    whatsappMessage: "Bonjour Nombre Cars, je vous contacte au sujet de ma demande de réservation {ref}. Merci de confirmer la disponibilité et le tarif.",
+    whatsappMessage: "Bonjour Number Cars, je vous contacte au sujet de ma demande de réservation {ref}. Merci de confirmer la disponibilité et le tarif.",
     backHome: "Retour à l'accueil",
   },
 };

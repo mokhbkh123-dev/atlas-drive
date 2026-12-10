@@ -90,8 +90,8 @@ const ATLAS_NAV: { key: NavKey; href: string; icon: LucideIcon }[] = [
 function BrandLogo({ className }: { className?: string }) {
   return (
     <img
-      src="/brand/nombre-cars-logo.png"
-      alt="Nombre Cars"
+      src="/brand/number-cars-logo.png"
+      alt="Number Cars"
       width={2172}
       height={724}
       decoding="async"

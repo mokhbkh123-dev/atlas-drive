@@ -2,7 +2,7 @@ import type { Locale } from "../config";
 
 const fr = {
   greeting: {
-    title: "Bienvenue sur Nombre Cars",
+    title: "Bienvenue sur Number Cars",
     subtitle: "Gestion complète de votre agence de location de voitures",
     cta: "Nouvelle réservation",
     viewBookings: "Voir les réservations",
@@ -88,7 +88,7 @@ export const overview: Record<Locale, typeof fr> = {
   fr,
   en: {
     greeting: {
-      title: "Welcome to Nombre Cars",
+      title: "Welcome to Number Cars",
       subtitle: "Complete management of your car rental agency",
       cta: "New reservation",
       viewBookings: "View reservations",
@@ -171,7 +171,7 @@ export const overview: Record<Locale, typeof fr> = {
   },
   ar: {
     greeting: {
-      title: "مرحبًا بكم في Nombre Cars",
+      title: "مرحبًا بكم في Number Cars",
       subtitle: "إدارة متكاملة لوكالة كراء السيارات",
       cta: "حجز جديد",
       viewBookings: "عرض الحجوزات",

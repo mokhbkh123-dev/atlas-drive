@@ -1,7 +1,7 @@
 ﻿import type { Locale } from "../config";
 
 const fr = {
-  heroBadge: "Nombre Cars • Agadir",
+  heroBadge: "Number Cars • Agadir",
   heroTitleLine1: "Explorez le Maroc",
   heroTitleLine1Desktop: "Louez votre voiture",
   heroTitleLine2: "en toute liberté",
@@ -34,13 +34,13 @@ const fr = {
   pricePerDay: "{price}/jour",
 
   destinationsEyebrow: "Explorez les plus belles destinations du Maroc",
-  destinationsTitle: "Découvrez le Maroc avec Nombre Cars",
+  destinationsTitle: "Découvrez le Maroc avec Number Cars",
   destinationsText:
     "Basés à Agadir, nous desservons l'aéroport Agadir-Al Massira et vous accompagnons à travers le Maroc.",
   destinationsCta: "Voir les destinations",
 
   advantagesEyebrow: "Avantages",
-  advantagesTitle: "Pourquoi choisir Nombre Cars",
+  advantagesTitle: "Pourquoi choisir Number Cars",
   advantagesText: "Une expérience de location premium à chaque étape",
   advantages: [
     { title: "Véhicules vérifiés", desc: "Entretien rigoureux et contrôle qualité" },
@@ -87,7 +87,7 @@ const fr = {
 export const home: Record<Locale, typeof fr> = {
   fr,
   en: {
-    heroBadge: "Nombre Cars • Agadir",
+    heroBadge: "Number Cars • Agadir",
     heroTitleLine1: "Explore Morocco",
     heroTitleLine1Desktop: "Rent your car",
     heroTitleLine2: "in complete freedom",
@@ -120,13 +120,13 @@ export const home: Record<Locale, typeof fr> = {
     pricePerDay: "{price}/day",
 
     destinationsEyebrow: "Explore Morocco's Most Beautiful Destinations",
-    destinationsTitle: "Discover Morocco with Nombre Cars",
+    destinationsTitle: "Discover Morocco with Number Cars",
     destinationsText:
       "Our service is based in Agadir, serving Agadir-Al Massira Airport as well as Marrakech, Fès, Tanger and the desert.",
     destinationsCta: "Discover our destinations",
 
     advantagesEyebrow: "Advantages",
-    advantagesTitle: "Why choose Nombre Cars",
+    advantagesTitle: "Why choose Number Cars",
     advantagesText: "A premium rental experience at every step",
     advantages: [
       { title: "Verified vehicles", desc: "Rigorous maintenance and quality control" },
@@ -166,7 +166,7 @@ export const home: Record<Locale, typeof fr> = {
     ctaSecondary: "Contact us",
   },
   ar: {
-    heroBadge: "Nombre Cars • أكادير",
+    heroBadge: "Number Cars • أكادير",
     heroTitleLine1: "اكتشفوا المغرب",
     heroTitleLine1Desktop: "استأجروا سيارتكم",
     heroTitleLine2: "بكل حرية",
@@ -198,13 +198,13 @@ export const home: Record<Locale, typeof fr> = {
     pricePerDay: "{price}/اليوم",
 
     destinationsEyebrow: "اكتشفوا أجمل وجهات المغرب",
-    destinationsTitle: "اكتشفوا المغرب مع Nombre Cars",
+    destinationsTitle: "اكتشفوا المغرب مع Number Cars",
     destinationsText:
       "خدمتنا مقرها أكادير، ونحن نخدم مطار أكادير المسيرة إضافة إلى مراكش وفاس وطنجة والصحراء.",
     destinationsCta: "اكتشف الوجهات",
 
     advantagesEyebrow: "المزايا",
-    advantagesTitle: "لماذا تختار Nombre Cars",
+    advantagesTitle: "لماذا تختار Number Cars",
     advantagesText: "تجربة إيجار فاخرة في كل مرحلة",
     advantages: [
       { title: "سيارات موثقة", desc: "صيانة دقيقة وفحص جودة" },

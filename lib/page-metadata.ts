@@ -36,7 +36,7 @@ export function pageMetadata({
     openGraph: {
       type,
       locale: lang === "ar" ? "ar_MA" : lang === "en" ? "en_US" : "fr_FR",
-      siteName: "Nombre Cars",
+      siteName: "Number Cars",
       title,
       description,
       url: canonical,

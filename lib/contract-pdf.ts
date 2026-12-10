@@ -411,7 +411,7 @@ function drawHeader(doc: PDFKit.PDFDocument, input: ContractPdfInput, logoImage:
     });
   } else {
     doc.font("Helvetica-Bold").fontSize(16).fillColor("#FFFFFF");
-    doc.text("Nombre", 36, 38, { lineBreak: false });
+    doc.text("Number", 36, 38, { lineBreak: false });
     doc.fillColor(GOLD).text("Cars", 91, 38, { lineBreak: false });
   }
   doc.font("Helvetica-Bold").fontSize(7.6).fillColor("#F1E3BD");
@@ -1339,7 +1339,7 @@ function drawSignatureCertificate(
   doc.text(
     "Toute modification du fichier après signature change son empreinte SHA-256. L'empreinte du " +
       "PDF signé est conservée dans le journal du contrat et affichée dans l'espace " +
-      "d'administration Nombre Cars.",
+      "d'administration Number Cars.",
     MARGIN,
     y,
     { width: RIGHT - MARGIN }
@@ -1367,9 +1367,9 @@ export function renderSignatureCertificatePdf(input: ContractPdfInput): Promise<
       bufferPages: true,
       info: {
         Title: `Certificat de signature ${input.number}`,
-        Author: "Nombre Cars",
+        Author: "Number Cars",
         Subject: `Certificat du contrat ${input.number}`,
-        Creator: "Nombre Cars",
+        Creator: "Number Cars",
         CreationDate: input.renderedAt ?? new Date(),
       },
     });
@@ -1397,9 +1397,9 @@ export function renderContractPdf(input: ContractPdfInput): Promise<Buffer> {
       bufferPages: true,
       info: {
         Title: `Contrat de location ${input.number}`,
-        Author: "Nombre Cars",
+        Author: "Number Cars",
         Subject: `Contrat ${input.number} — ${input.car.brand ?? ""} ${input.car.model ?? ""}`,
-        Creator: "Nombre Cars",
+        Creator: "Number Cars",
         CreationDate: input.renderedAt ?? new Date(),
       },
     });

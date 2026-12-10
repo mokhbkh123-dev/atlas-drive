@@ -18,7 +18,7 @@ const prisma = new PrismaClient({ adapter });
 const locations = [
   {
     id: "demo-agadir",
-    name: "Nombre Cars Agadir",
+    name: "Number Cars Agadir",
     city: "Agadir",
     address: "Agadir, Maroc — démonstration",
     hours: JSON.stringify({ monday: "09:00-19:00", tuesday: "09:00-19:00", wednesday: "09:00-19:00", thursday: "09:00-19:00", friday: "09:00-19:00", saturday: "09:00-19:00" }),
@@ -27,7 +27,7 @@ const locations = [
   },
   {
     id: "demo-agadir-airport",
-    name: "Nombre Cars Aéroport Agadir-Al Massira",
+    name: "Number Cars Aéroport Agadir-Al Massira",
     city: "Agadir",
     address: "Aéroport Agadir-Al Massira — démonstration",
     hours: JSON.stringify({ monday: "09:00-19:00", tuesday: "09:00-19:00", wednesday: "09:00-19:00", thursday: "09:00-19:00", friday: "09:00-19:00", saturday: "09:00-19:00" }),

@@ -302,7 +302,7 @@ function drawHeader(
     });
   } else {
     doc.font("Helvetica-Bold").fontSize(17).fillColor("#FFFFFF");
-    doc.text("Nombre", 40, 36, { lineBreak: false });
+    doc.text("Number", 40, 36, { lineBreak: false });
     doc.fillColor(GOLD).text("Cars", 94, 36, { lineBreak: false });
     doc.font("Helvetica").fontSize(6.4).fillColor("#F1E3BD");
     doc.text("Location de voitures", 40, 55, { lineBreak: false });
@@ -689,9 +689,9 @@ export function renderInvoicePdf(input: InvoicePdfInput): Promise<Buffer> {
       bufferPages: true,
       info: {
         Title: `Facture ${input.number}`,
-        Author: input.company.name || "Nombre Cars",
+        Author: input.company.name || "Number Cars",
         Subject: `Facture ${input.number} — ${input.booking.publicRef}`,
-        Creator: "Nombre Cars",
+        Creator: "Number Cars",
       },
     });
 

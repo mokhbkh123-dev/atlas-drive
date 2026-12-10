@@ -5,7 +5,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------------------------------------------------------------------------
-   Nombre Cars — public site tokens.
+   Number Cars — public site tokens.
    Light: ivory surfaces, midnight navy chrome, warm gold accents.
    Dark: same identity, inverted surfaces. Components below read these tokens
    only, so adding a rule here styles the whole public site at once.

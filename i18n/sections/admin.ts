@@ -2,7 +2,7 @@
 
 const fr = {
   layout: {
-    brand: "Nombre Cars Admin",
+    brand: "Number Cars Admin",
     dashboard: "Tableau de bord",
     cars: "Véhicules",
     bookings: "Réservations",
@@ -217,7 +217,7 @@ export const admin: Record<Locale, typeof fr> = {
   fr,
   en: {
     layout: {
-      brand: "Nombre Cars Admin",
+      brand: "Number Cars Admin",
       dashboard: "Dashboard",
       cars: "Vehicles",
       bookings: "Bookings",
@@ -424,7 +424,7 @@ export const admin: Record<Locale, typeof fr> = {
   },
   ar: {
     layout: {
-      brand: "Nombre Cars Admin",
+      brand: "Number Cars Admin",
       dashboard: "لوحة التحكم",
       cars: "السيارات",
       bookings: "الحجوزات",

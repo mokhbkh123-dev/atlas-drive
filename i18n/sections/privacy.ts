@@ -17,7 +17,7 @@ const fr: PrivacyContent = {
   title: "Politique de confidentialité",
   lead: "Votre vie privée est une priorité, votre confiance une responsabilité.",
   intro: [
-    "Chez Nombre Cars, nous savons que la confiance est à la base de la relation avec nos clients. C'est pourquoi nous veillons à respecter votre vie privée et à protéger vos informations personnelles, depuis votre visite sur notre site jusqu'à la fin de votre voyage avec nous.",
+    "Chez Number Cars, nous savons que la confiance est à la base de la relation avec nos clients. C'est pourquoi nous veillons à respecter votre vie privée et à protéger vos informations personnelles, depuis votre visite sur notre site jusqu'à la fin de votre voyage avec nous.",
     "Nous nous engageons à traiter vos données avec transparence et responsabilité afin que vous puissiez réserver votre voiture en toute sérénité.",
   ],
   sections: [
@@ -36,7 +36,7 @@ const fr: PrivacyContent = {
     {
       title: "Réservez en toute tranquillité et en toute sécurité",
       paragraphs: [
-        "Avec Nombre Cars, vous pouvez réserver votre voiture sans saisir les informations de votre carte bancaire sur le site, le paiement étant effectué à la remise du véhicule.",
+        "Avec Number Cars, vous pouvez réserver votre voiture sans saisir les informations de votre carte bancaire sur le site, le paiement étant effectué à la remise du véhicule.",
       ],
     },
     {
@@ -73,13 +73,13 @@ const fr: PrivacyContent = {
     {
       title: "Toujours à votre service",
       paragraphs: [
-        "L'équipe Nombre Cars est à votre disposition pour répondre à toutes vos questions concernant la confidentialité et la protection de vos informations, et pour vous aider à exercer vos droits facilement et en toute transparence, tout en préservant votre droit de saisir les autorités compétentes en matière de protection des données.",
+        "L'équipe Number Cars est à votre disposition pour répondre à toutes vos questions concernant la confidentialité et la protection de vos informations, et pour vous aider à exercer vos droits facilement et en toute transparence, tout en préservant votre droit de saisir les autorités compétentes en matière de protection des données.",
       ],
     },
   ],
   closing: [
-    "Chez Nombre Cars, nous pensons que votre tranquillité d'esprit compte autant que votre confort sur la route.",
-    "Merci d'avoir choisi Nombre Cars et de nous accorder votre confiance.",
+    "Chez Number Cars, nous pensons que votre tranquillité d'esprit compte autant que votre confort sur la route.",
+    "Merci d'avoir choisi Number Cars et de nous accorder votre confiance.",
   ],
 };
 
@@ -92,7 +92,7 @@ export const privacy: Record<Locale, PrivacyContent> = {
     title: "Privacy Policy",
     lead: "Your privacy is a priority, and your trust is our responsibility.",
     intro: [
-      "At Nombre Cars, we understand that trust is the foundation of our relationship with customers. That is why we are committed to respecting your privacy and protecting your personal information from the moment you visit our website until your journey with us ends.",
+      "At Number Cars, we understand that trust is the foundation of our relationship with customers. That is why we are committed to respecting your privacy and protecting your personal information from the moment you visit our website until your journey with us ends.",
       "We handle your data transparently and responsibly so that you can book your car with complete peace of mind.",
     ],
     sections: [
@@ -111,7 +111,7 @@ export const privacy: Record<Locale, PrivacyContent> = {
       {
         title: "Book with comfort and security",
         paragraphs: [
-          "With Nombre Cars, you can book your car without entering your bank card details on the website, as payment is made when the vehicle is collected.",
+          "With Number Cars, you can book your car without entering your bank card details on the website, as payment is made when the vehicle is collected.",
         ],
       },
       {
@@ -148,20 +148,20 @@ export const privacy: Record<Locale, PrivacyContent> = {
       {
         title: "Always at your service",
         paragraphs: [
-          "The Nombre Cars team is available to answer all your questions about the privacy and protection of your information and to help you exercise your rights easily and transparently, while preserving your right to contact the competent data protection authorities.",
+          "The Number Cars team is available to answer all your questions about the privacy and protection of your information and to help you exercise your rights easily and transparently, while preserving your right to contact the competent data protection authorities.",
         ],
       },
     ],
     closing: [
-      "At Nombre Cars, we believe that your peace of mind matters just as much as your comfort on the road.",
-      "Thank you for choosing Nombre Cars and placing your trust in us.",
+      "At Number Cars, we believe that your peace of mind matters just as much as your comfort on the road.",
+      "Thank you for choosing Number Cars and placing your trust in us.",
     ],
   },
   ar: {
     title: "سياسة الخصوصية",
     lead: "خصوصيتك أولوية، وثقتك مسؤوليتنا.",
     intro: [
-      "في Nombre Cars، ندرك أن الثقة هي أساس العلاقة مع عملائنا. لذلك نحرص على احترام خصوصيتك وحماية معلوماتك الشخصية منذ لحظة زيارتك لموقعنا وحتى انتهاء رحلتك معنا.",
+      "في Number Cars، ندرك أن الثقة هي أساس العلاقة مع عملائنا. لذلك نحرص على احترام خصوصيتك وحماية معلوماتك الشخصية منذ لحظة زيارتك لموقعنا وحتى انتهاء رحلتك معنا.",
       "نلتزم بالتعامل مع بياناتك بكل شفافية ومسؤولية، لتتمكن من حجز سيارتك بكل راحة واطمئنان.",
     ],
     sections: [
@@ -180,7 +180,7 @@ export const privacy: Record<Locale, PrivacyContent> = {
       {
         title: "حجز بكل راحة وأمان",
         paragraphs: [
-          "مع Nombre Cars، يمكنك حجز سيارتك دون الحاجة إلى إدخال معلومات بطاقتك البنكية عبر الموقع، حيث يتم الأداء عند استلام السيارة.",
+          "مع Number Cars، يمكنك حجز سيارتك دون الحاجة إلى إدخال معلومات بطاقتك البنكية عبر الموقع، حيث يتم الأداء عند استلام السيارة.",
         ],
       },
       {
@@ -217,13 +217,13 @@ export const privacy: Record<Locale, PrivacyContent> = {
       {
         title: "دائماً في خدمتكم",
         paragraphs: [
-          "فريق Nombre Cars رهن إشارتك للإجابة عن جميع استفساراتك المتعلقة بخصوصية معلوماتك وحمايتها، ومساعدتك في ممارسة حقوقك بكل سهولة وشفافية، مع احتفاظك بحق اللجوء إلى الجهات المختصة بحماية البيانات.",
+          "فريق Number Cars رهن إشارتك للإجابة عن جميع استفساراتك المتعلقة بخصوصية معلوماتك وحمايتها، ومساعدتك في ممارسة حقوقك بكل سهولة وشفافية، مع احتفاظك بحق اللجوء إلى الجهات المختصة بحماية البيانات.",
         ],
       },
     ],
     closing: [
-      "في Nombre Cars، نؤمن بأن راحة بالك لا تقل أهمية عن راحتك على الطريق.",
-      "شكراً لاختيارك Nombre Cars وثقتك بنا.",
+      "في Number Cars، نؤمن بأن راحة بالك لا تقل أهمية عن راحتك على الطريق.",
+      "شكراً لاختيارك Number Cars وثقتك بنا.",
     ],
   },
 };

@@ -42,7 +42,7 @@ export async function generateMetadata({
     title: dict.meta.title,
     description: dict.meta.description,
     openGraph: {
-      siteName: "Nombre Cars",
+      siteName: "Number Cars",
       locale: lang === "ar" ? "ar_MA" : lang === "en" ? "en_US" : "fr_FR",
       type: "website",
     },

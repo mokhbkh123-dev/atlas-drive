@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: DestinationsPageProps): Promi
     openGraph: {
       type: "website",
       locale: lang === "ar" ? "ar_MA" : lang === "en" ? "en_GB" : "fr_FR",
-      siteName: "Nombre Cars",
+      siteName: "Number Cars",
       title,
       description,
       url: path,
@@ -133,7 +133,7 @@ export default async function DestinationsPage({ params }: DestinationsPageProps
   const agencyJsonLd = {
     "@type": "AutoRental",
     "@id": agencyId,
-    name: "Nombre Cars",
+    name: "Number Cars",
     url: baseUrl,
     description: ui.indexMetaDescription,
     address: {
