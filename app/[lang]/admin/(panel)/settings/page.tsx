@@ -68,8 +68,6 @@ export default async function AdminSettingsPage({
 
       <SecurityCard lang={lang} />
 
-      <SecurityCard lang={lang} />
-
       <div className="rounded-xl border border-admin-line bg-admin-surface p-5">
         <h2 className="mb-3 text-sm font-semibold text-admin-ink">{t.readOnlyTitle}</h2>
         <div className="space-y-2 text-sm">
