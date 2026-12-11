@@ -2,6 +2,7 @@ import { requireModule } from "@/lib/rbac";
 import { getDict, resolveLocale } from "@/i18n";
 import { readSettings } from "@/lib/settings";
 import SettingsForm from "./SettingsForm";
+import SecurityCard from "./SecurityCard";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +65,10 @@ export default async function AdminSettingsPage({
       </div>
 
       <SettingsForm lang={lang} fields={fields} />
+
+      <SecurityCard lang={lang} />
+
+      <SecurityCard lang={lang} />
 
       <div className="rounded-xl border border-admin-line bg-admin-surface p-5">
         <h2 className="mb-3 text-sm font-semibold text-admin-ink">{t.readOnlyTitle}</h2>

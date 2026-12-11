@@ -1,10 +1,10 @@
 import type { Locale } from "../config";
 
 const fr = {
-  brand: "Nombre Cars",
+  brand: "Number Cars",
   panelBadge: "Admin Panel",
   meta: {
-    title: "Administration - Nombre Cars",
+    title: "Administration - Number Cars",
   },
   nav: {
     dashboard: "Tableau de bord",
@@ -119,10 +119,10 @@ const fr = {
 export const adminLayout: Record<Locale, typeof fr> = {
   fr,
   en: {
-    brand: "Nombre Cars",
+    brand: "Number Cars",
     panelBadge: "Admin Panel",
     meta: {
-      title: "Administration - Nombre Cars",
+      title: "Administration - Number Cars",
     },
     nav: {
       dashboard: "Dashboard",
@@ -229,10 +229,10 @@ export const adminLayout: Record<Locale, typeof fr> = {
     backToSite: "View website",
   },
   ar: {
-    brand: "Nombre Cars",
+    brand: "Number Cars",
     panelBadge: "لوحة الإدارة",
     meta: {
-      title: "الإدارة - Nombre Cars",
+      title: "الإدارة - Number Cars",
     },
     nav: {
       dashboard: "لوحة التحكم",
