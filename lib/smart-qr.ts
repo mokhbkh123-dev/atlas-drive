@@ -334,7 +334,39 @@ export async function getSmartQrConfig(): Promise<SmartQrConfig> {
   } catch {
     stored = null;
   }
-  return normalizeConfig(stored, defaults);
+  return repairStaleLinks(normalizeConfig(stored, defaults), defaults);
+}
+
+const STALE_HOST = /^(localhost|127\.0\.0\.1)(:\d+)?$/i;
+
+function isStaleUrl(value: string): boolean {
+  const m = value.match(/^https?:\/\/([^/]+)(\/.*)?$/i);
+  return Boolean(m && (STALE_HOST.test(m[1]) || /\.vercel\.app(:\d+)?$/i.test(m[1])));
+}
+
+/**
+ * A config published from a local or preview admin embeds that machine's
+ * origin in its links (localhost, or an ephemeral *.vercel.app host). Stored
+ * values are re-resolved against the live origin at read time, with the same
+ * path and the live defaults as fallback, so the public page and the QR stay
+ * correct for visitors whatever was published where.
+ */
+function repairStaleLinks(config: SmartQrConfig, live: SmartQrConfig): SmartQrConfig {
+  const liveOrigin = live.bookingUrl.replace(/\/fr\/booking$/, "");
+  const rewrite = (value: string, fallback: string): string => {
+    if (!value || !isStaleUrl(value)) return value;
+    const path = value.match(/^https?:\/\/[^/]+(\/.*)?$/i)?.[1] || "";
+    return (liveOrigin + path) || fallback;
+  };
+  return {
+    ...config,
+    logoUrl: rewrite(config.logoUrl, live.logoUrl),
+    instagram: rewrite(config.instagram, ""),
+    facebook: rewrite(config.facebook, ""),
+    website: rewrite(config.website, ""),
+    bookingUrl: rewrite(config.bookingUrl, live.bookingUrl),
+    mapsUrl: rewrite(config.mapsUrl, ""),
+  };
 }
 
 export async function saveSmartQrConfig(config: SmartQrConfig): Promise<SmartQrConfig> {
