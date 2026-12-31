@@ -53,6 +53,7 @@ import { notifications } from "./sections/notifications";
 import { content } from "./sections/content";
 import { activityLogs } from "./sections/activityLogs";
 import { settings } from "./sections/settings";
+import { smartQr } from "./sections/smartQr";
 
 export {
   defaultLocale,
@@ -108,6 +109,7 @@ const sections = {
   content,
   activityLogs,
   settings,
+  smartQr,
 };
 
 export type Dictionary = {

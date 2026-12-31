@@ -578,3 +578,33 @@ model SiteSetting {
   value     String
   updatedAt DateTime @updatedAt
 }
+
+// ---------------------------------------------------------------------------
+// Smart QR: independent module. One published config document, and the
+// visit/click counters that power the admin statistics. Nothing here is
+// related to the booking/vehicle/invoice models.
+// ---------------------------------------------------------------------------
+
+model SmartQrConfig {
+  id         Int      @id @default(1)
+  data       String // JSON document edited from /admin/smart-qr
+  publishedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model SmartQrVisit {
+  id        Int      @id @default(autoincrement())
+  day       String // UTC "YYYY-MM-DD" — the daily bucket
+  createdAt DateTime @default(now())
+
+  @@index([day])
+}
+
+model SmartQrClick {
+  id        Int      @id @default(autoincrement())
+  button    String // book | call | whatsapp | instagram | facebook | website | location | saveContact
+  day       String // UTC "YYYY-MM-DD"
+  createdAt DateTime @default(now())
+
+  @@index([button, day])
+}

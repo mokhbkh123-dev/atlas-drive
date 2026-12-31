@@ -19,6 +19,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  QrCode,
   ReceiptText,
   Settings,
   Users,
@@ -56,6 +57,7 @@ type NavKey =
   | "payments"
   | "finances"
   | "reports"
+  | "smartQr"
   | "locations"
   | "staff"
   | "settings";
@@ -82,6 +84,7 @@ const ATLAS_NAV: { key: NavKey; href: string; icon: LucideIcon }[] = [
   { key: "payments", href: "/admin/payments", icon: CreditCard },
   { key: "finances", href: "/admin/finances", icon: Wallet },
   { key: "reports", href: "/admin/reports", icon: BarChart3 },
+  { key: "smartQr", href: "/admin/smart-qr", icon: QrCode },
   { key: "locations", href: "/admin/locations", icon: MapPin },
   { key: "staff", href: "/admin/staff", icon: UserCog },
   { key: "settings", href: "/admin/settings", icon: Settings },

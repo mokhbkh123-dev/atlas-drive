@@ -68,6 +68,10 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(target, 301);
   }
 
+  // The Smart QR digital card is a permanent, locale-independent URL: the QR
+  // code printed on cards encodes /qr, so it must never be rewritten to /{lang}/qr.
+  if (pathname === "/qr" || pathname.startsWith("/qr/")) return;
+
   const pathnameHasLocale = locales.some(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)
   );
