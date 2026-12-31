@@ -131,7 +131,7 @@ export default function QrPageClient({
     .${scope}-lang button { font: 600 11px/1 inherit; letter-spacing: .04em; padding: 5px 9px; border-radius: 999px; border: 1px solid ${c.accent}33; background: transparent; color: ${c.text}; cursor: pointer; }
     .${scope}-lang button.on { background: ${c.accent}; color: ${c.accentText}; border-color: ${c.accent}; }
     .${scope}-logo { border-radius: 10px; padding: 8px 12px; }
-    .${scope}-logo img { display: block; height: ${embedded ? 34 : 44}px; width: auto; }
+    .${scope}-logo img { display: block; width: 100%; max-width: 280px; height: auto; margin: 0 auto; }
     .${scope}-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
     .${scope}-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px; text-decoration: none; color: inherit; border-radius: 14px; background: ${c.surface}; border: 1px solid ${c.accent}26; font: 500 13px/1.25 inherit; cursor: pointer; transition: transform .12s, border-color .12s; }
     .${scope}-btn:hover { transform: translateY(-1px); border-color: ${c.accent}; }
@@ -173,12 +173,6 @@ export default function QrPageClient({
               <img src={config.logoUrl} alt={config.brandName} />
             </div>
           ) : null}
-
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: embedded ? "20px" : "24px", fontWeight: 700, letterSpacing: "-0.01em" }}>
-              {config.brandName}
-            </div>
-          </div>
 
           {bookKey ? (
             <a
