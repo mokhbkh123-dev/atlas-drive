@@ -1,6 +1,7 @@
 import "server-only";
 import QRCode from "qrcode";
 import PDFDocument from "pdfkit";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { readSettings } from "@/lib/settings";
 import {
@@ -32,18 +33,39 @@ export type {
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const HTTP_URL = /^https?:\/\/[^\s]+$/i;
+const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 
-export function siteOrigin(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+/**
+ * Origin encoded by the QR and used by the default links. A real domain in
+ * NEXT_PUBLIC_SITE_URL wins; otherwise the host actually serving the request
+ * is used, so production downloads always carry the public site URL instead of
+ * the localhost fallback, while local dev keeps encoding localhost.
+ */
+export async function siteOrigin(): Promise<string> {
+  const env = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
+  if (env && !LOCAL_ORIGIN.test(env)) return env;
+  try {
+    const h = await headers();
+    const host = h.get("x-forwarded-host")?.split(",")[0]?.trim() || h.get("host")?.trim() || "";
+    if (host) {
+      const proto =
+        h.get("x-forwarded-proto")?.split(",")[0]?.trim() || (LOCAL_HOST.test(host) ? "http" : "https");
+      return `${proto}://${host}`;
+    }
+  } catch {
+    // outside a request scope (build, scripts): fall through to the static default
+  }
+  return env || "http://localhost:3000";
 }
 
 /** The permanent public URL encoded by the QR code — never changes. */
-export function publicQrUrl(): string {
-  return `${siteOrigin()}/qr`;
+export async function publicQrUrl(): Promise<string> {
+  return `${await siteOrigin()}/qr`;
 }
 
-export function defaultBookingUrl(): string {
-  return `${siteOrigin()}/fr/booking`;
+export async function defaultBookingUrl(): Promise<string> {
+  return `${await siteOrigin()}/fr/booking`;
 }
 
 export function utcDayKey(date = new Date()): string {
@@ -154,7 +176,7 @@ export function normalizeConfig(raw: unknown, base: SmartQrConfig): SmartQrConfi
 }
 
 /** Strict validation for the admin PATCH — returns a French error message. */
-export function validateConfig(input: unknown): { ok: true; config: SmartQrConfig } | { ok: false; error: string; code: string } {
+export async function validateConfig(input: unknown): Promise<{ ok: true; config: SmartQrConfig } | { ok: false; error: string; code: string }> {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     return { ok: false, error: "Configuration invalide", code: "INVALID_INPUT" };
   }
@@ -231,7 +253,7 @@ export function validateConfig(input: unknown): { ok: true; config: SmartQrConfi
 
   // Build the canonical config from the strict defaults so omitted keys still
   // resolve to safe values.
-  const base: SmartQrConfig = baseDefaults();
+  const base = await baseDefaults();
 
   return {
     ok: true,
@@ -266,7 +288,7 @@ export function validateConfig(input: unknown): { ok: true; config: SmartQrConfi
   };
 }
 
-function baseDefaults(): SmartQrConfig {
+async function baseDefaults(): Promise<SmartQrConfig> {
   return {
     brandName: "NumberCars",
     logoUrl: DEFAULT_LOGO_URL,
@@ -275,7 +297,7 @@ function baseDefaults(): SmartQrConfig {
     instagram: "",
     facebook: "",
     website: "",
-    bookingUrl: defaultBookingUrl(),
+    bookingUrl: await defaultBookingUrl(),
     mapsUrl: "",
     address: "",
     colors: { ...DEFAULT_COLORS },
@@ -287,14 +309,12 @@ function baseDefaults(): SmartQrConfig {
 /** The "as published" defaults — built from site settings and env so the QR
  * page works before the owner ever opens the editor. */
 export async function defaultConfig(): Promise<SmartQrConfig> {
-  const settings = await readSettings();
-  const origin = siteOrigin();
-  const base = baseDefaults();
+  const [settings, origin, base] = await Promise.all([readSettings(), siteOrigin(), baseDefaults()]);
   const whatsapp =
     settings.whatsapp_number || process.env.WHATSAPP_NUMBER || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
   return {
     ...base,
-    bookingUrl: defaultBookingUrl(),
+    bookingUrl: `${origin}/fr/booking`,
     logoUrl: DEFAULT_LOGO_URL,
     whatsapp,
     instagram: settings.instagram_url || "",
@@ -318,7 +338,7 @@ export async function getSmartQrConfig(): Promise<SmartQrConfig> {
 }
 
 export async function saveSmartQrConfig(config: SmartQrConfig): Promise<SmartQrConfig> {
-  const saved = normalizeConfig(config, baseDefaults());
+  const saved = normalizeConfig(config, await baseDefaults());
   await prisma.smartQrConfig.upsert({
     where: { id: 1 },
     create: { id: 1, data: JSON.stringify(saved), publishedAt: new Date() },

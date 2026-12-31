@@ -13,11 +13,12 @@ export default async function AdminSmartQrPage({
   const lang = await resolveLocale(params);
   await requireModule(lang, "smartQr");
 
-  const [config, stats, svg] = await Promise.all([
+  const [config, stats, publicUrl] = await Promise.all([
     getSmartQrConfig(),
     getSmartQrStats(),
-    qrSvg(publicQrUrl()),
+    publicQrUrl(),
   ]);
+  const svg = await qrSvg(publicUrl);
 
   return (
     <SmartQrManager
@@ -25,7 +26,7 @@ export default async function AdminSmartQrPage({
       initialConfig={config}
       initialStats={stats}
       qrSvg={svg}
-      publicUrl={publicQrUrl()}
+      publicUrl={publicUrl}
     />
   );
 }

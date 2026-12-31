@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   if (!auth.ok) return auth.response;
 
   const format = req.nextUrl.searchParams.get("format") || "png";
-  const url = publicQrUrl();
+  const url = await publicQrUrl();
 
   try {
     if (format === "svg") {
