@@ -49,6 +49,7 @@ export const IMPLEMENTED_MODULES: ModuleId[] = [
   "calendar",
   "availability",
   "maintenance",
+  "notifications",
 ];
 
 const GROUPS: NavGroup[] = [

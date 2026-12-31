@@ -608,3 +608,14 @@ model SmartQrClick {
 
   @@index([button, day])
 }
+
+// Notification settings: WhatsApp recipient number, alert toggles, reminder delay
+model NotificationSettings {
+  id                Int      @id @default(1)
+  whatsappRecipient String?  // WhatsApp number for admin notifications
+  enableDeparture   Boolean  @default(true)  // Enable departure alerts
+  enableReturn      Boolean  @default(true)  // Enable return alerts
+  enableAdmin       Boolean  @default(true)  // Enable admin notifications
+  reminderDelay     Int      @default(24)   // Hours before pickup/return for reminder
+  updatedAt         DateTime @updatedAt
+}

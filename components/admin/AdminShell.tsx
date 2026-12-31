@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
+  BellRing,
   CalendarDays,
   Car,
   ChevronDown,
@@ -60,7 +61,8 @@ type NavKey =
   | "smartQr"
   | "locations"
   | "staff"
-  | "settings";
+  | "settings"
+  | "notifications";
 
 function initials(name: string): string {
   return (
@@ -88,6 +90,7 @@ const ATLAS_NAV: { key: NavKey; href: string; icon: LucideIcon }[] = [
   { key: "locations", href: "/admin/locations", icon: MapPin },
   { key: "staff", href: "/admin/staff", icon: UserCog },
   { key: "settings", href: "/admin/settings", icon: Settings },
+  { key: "notifications", href: "/admin/notifications", icon: BellRing },
 ];
 
 function BrandLogo({ className }: { className?: string }) {
