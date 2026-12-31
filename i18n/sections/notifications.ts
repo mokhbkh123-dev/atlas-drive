@@ -19,6 +19,31 @@ const fr = {
     booking_cancelled: "Réservation annulée",
     booking_rejected: "Réservation refusée",
     payment_recorded: "Paiement enregistré",
+    // WhatsApp reminder logs
+    whatsapp_departure_sent: "Rappel départ WhatsApp envoyé",
+    whatsapp_return_sent: "Rappel retour WhatsApp envoyé",
+  },
+  // New section for WhatsApp history
+  whatsappHistory: {
+    title: "Historique des envois WhatsApp",
+    empty: "Aucun historique d'envoi WhatsApp",
+    tableHeaders: {
+      date: "Date",
+      kind: "Type",
+      recipient: "Destinataire",
+      status: "Statut",
+      actions: "Actions",
+    },
+    statusLabels: {
+      SENT: "Envoyé",
+      DELIVERED: "Reçu",
+      READ: "Lu",
+      FAILED: "Échoué",
+      SKIPPED: "Ignoré (pas de numéro)",
+    },
+    actions: {
+      view: "Voir le message",
+    },
   },
 };
 

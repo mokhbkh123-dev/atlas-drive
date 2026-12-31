@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import { apiAuth } from "@/lib/rbac";
-import { normalizeNumber } from "@/lib/whatsapp";
+import { normalizeNumber, sendWhatsAppTemplate } from "@/lib/whatsapp";
 
 /** GET /api/admin/notifications/settings — read notification settings. */
 export async function GET(req: NextRequest) {
@@ -116,11 +116,43 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Build the WhatsApp URL (we can't actually send from the server,
-    // so we return a URL the admin can click to send)
-    const waUrl = `https://wa.me/${normalizeNumber(phone)}?text=${encodeURIComponent(message)}`;
+    // Send the test message via Meta WhatsApp Business Cloud API using the departure template.
+    const templateName = process.env.WHATSAPP_TEMPLATE_DEPARTURE || "numbercars_departure";
+    const wamid = await sendWhatsAppTemplate(
+      normalizeNumber(phone),
+      templateName,
+      "fr",
+      [
+        "Test",
+        "NumberCars Test",
+        "—",
+        new Date().toLocaleString("fr-FR", {
+          timeZone: "Africa/Casablanca",
+          day: "2-digit",
+          month: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        new Date().toLocaleTimeString("fr-FR", {
+          timeZone: "Africa/Casablanca",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        "Test",
+      ]
+    );
 
-    return NextResponse.json({ success: true, waUrl });
+    if (wamid) {
+      return NextResponse.json(
+        { success: true, wamid, message: "Message de test envoyé via WhatsApp Business" },
+        { status: 200 }
+      );
+    } else {
+      return NextResponse.json(
+        { error: "Échec de l'envoi via WhatsApp Business", code: "WHATSAPP_SEND_FAILED" },
+        { status: 500 }
+      );
+    }
   } catch (error) {
     console.error("Test WhatsApp message error:", error);
     return NextResponse.json(

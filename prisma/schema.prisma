@@ -619,3 +619,22 @@ model NotificationSettings {
   reminderDelay     Int      @default(24)   // Hours before pickup/return for reminder
   updatedAt         DateTime @updatedAt
 }
+
+// WhatsApp reminder logs for the automated departure/return alerts
+model WhatsAppReminder {
+  id         String    @id @default(cuid())
+  bookingId  String   // Booking id from prisma model Booking
+  kind       String   // "departure" or "return"
+  eventDay   String   // Date in Africa/Casablanca of the reminder event (YYYY-MM-DD)
+  recipient  String   // WhatsApp number the message was sent to (E.164)
+  status     String   // PENDING | SENT | DELIVERED | READ | FAILED
+  wamid      String?   // Meta WhatsApp Cloud message ID
+  error      String?   // Error message on failure
+  sentAt     DateTime? // When the reminder was sent (or attempted)
+  updatedAt  DateTime  @updatedAt
+  createdAt  DateTime  @default(now())
+
+  @@index([bookingId, kind])
+  @@index([status])
+  @@index([eventDay])
+}

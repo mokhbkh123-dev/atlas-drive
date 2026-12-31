@@ -107,9 +107,13 @@ export default function NotificationSettingsForm({ lang }: { lang: Locale }) {
         }),
       });
       const json = await res.json().catch(() => null);
-      if (res.ok && json?.waUrl) {
-        window.open(json.waUrl, "_blank");
-        setTestResult(t.testSent);
+      if (res.ok) {
+        // The new endpoint returns { success: true, wamid } on success.
+        if (json?.wamid) {
+          setTestResult(t.testSent);
+        } else {
+          setTestResult(t.testFailed);
+        }
       } else {
         setTestResult(t.testFailed);
       }
